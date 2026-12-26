@@ -1,0 +1,2968 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stage 2: Foundation Python Lab — Bridge to Pandas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #0369a1;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #151e32;
+      --sidebar: #0f172a;
+      --border: #283548;
+      --card-border: #1e293b;
+      --foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #38bdf8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5 min-h-screen">
+  <div class="max-w-7xl mx-auto space-y-4">
+
+    <!-- Multi-Stage Academy Navigation Bar -->
+    <nav class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-bold text-[var(--muted-foreground)] uppercase tracking-wider mr-1">Learning Path:</span>
+        <a href="./index.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--sidebar)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition">
+          ✓ 1. Terminal &amp; Neovim Lab
+        </a>
+        <span class="text-[var(--muted-foreground)]">→</span>
+        <a href="./python.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          2. Python Foundations Lab
+        </a>
+        <span class="text-[var(--muted-foreground)]">→</span>
+        <span class="px-3 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] opacity-75">
+          3. Pandas Data Lab (Next)
+        </span>
+      </div>
+      <a href="./index.html" class="font-semibold text-[var(--muted-foreground)] hover:text-[var(--primary)]">
+        ← Back to Stage 1: Terminal Lab
+      </a>
+    </nav>
+
+    <!-- Header & Roadmap Banner -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--sidebar)] text-[var(--success)] border border-[var(--card-border)]">
+            ✓ Stage 1: Terminal &amp; Neovim
+          </span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+            Stage 2 of 3: Python Foundations
+          </span>
+          <span class="text-xs text-[var(--muted-foreground)]">
+            → Next: Stage 3 Pandas Data Analysis
+          </span>
+        </div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight">
+          Interactive Python 3 Foundation Lab (Editor + REPL + Live Memory Inspector)
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Run scripts with <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Ctrl+Enter</kbd> · Switch lessons with <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+1..8</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+[ / ]</kbd> · Toggle Neovim keys with <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+V</kbd>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] text-xs font-medium">
+          Progress: <span id="progress-badge" class="font-bold text-[var(--primary)]">0 / 8</span> modules
+        </div>
+        <button id="btn-toggle-cheatsheet" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs font-medium transition">
+          Python → Pandas Sheet
+        </button>
+        <button id="btn-reset-lesson" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs text-[var(--muted-foreground)] transition" title="Restore starter code for current lesson">
+          Reset Code
+        </button>
+        <button id="btn-theme-toggle" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs font-medium transition" title="Toggle Dark / Light mode">
+          ☀️ Light
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Python Foundation -> Pandas Bridge Cheat Sheet -->
+    <section id="cheatsheet-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">Python Foundations → Future Pandas Mental Model</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Every Python concept in Stage 2 maps directly to how you will manipulate tables in <strong>Stage 3: Pandas</strong>!
+          </p>
+        </div>
+        <button id="btn-close-cheatsheet" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs">Close</button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-semibold">Topic</th>
+              <th class="py-2 px-3 font-semibold">Core Python Syntax (Stage 2)</th>
+              <th class="py-2 pl-3 font-semibold">Why It Matters for Pandas (Stage 3)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--card-border)] font-mono">
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Variables &amp; f-Strings</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">f"Total: {rev * 1.1:.2f}"</td>
+              <td class="py-2 pl-3 font-sans">Clean metric reporting &amp; column names</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">String Cleaning</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">s.strip().title().replace("$", "")</td>
+              <td class="py-2 pl-3 font-sans">Maps directly to <code class="font-mono">df["col"].str.strip().str.title()</code></td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Lists &amp; Slicing</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">nums[0], nums[-1], nums[1:4]</td>
+              <td class="py-2 pl-3 font-sans">Same slicing syntax as <code class="font-mono">df.iloc[1:4]</code> &amp; Series</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Dictionaries</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">row["city"], row.get("tax", 0)</td>
+              <td class="py-2 pl-3 font-sans"><code class="font-mono">pd.DataFrame(list_of_dicts)</code> builds tables from dicts!</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Loops &amp; Filtering</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">[r for r in rows if r["rev"] &gt; 300]</td>
+              <td class="py-2 pl-3 font-sans">Mental model for boolean masks: <code class="font-mono">df[df["rev"] &gt; 300]</code></td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Functions &amp; Lambda</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">def clean(x): ... / lambda r: r["rev"]</td>
+              <td class="py-2 pl-3 font-sans">Used inside <code class="font-mono">df["col"].apply(clean)</code></td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">CSV &amp; Dict Aggregations</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">with open("sales.csv") as f: csv.DictReader(f)</td>
+              <td class="py-2 pl-3 font-sans">Under the hood of <code class="font-mono">pd.read_csv()</code> &amp; <code class="font-mono">df.groupby()</code>!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Main 12-Column Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left Column (5 cols): Guided Python Modules + Virtual Data Files + Live Memory Inspector -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- Guided Module Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">8 Foundation Python Modules</span>
+            <div class="flex items-center gap-1">
+              <button id="prev-module" type="button" class="px-2 py-1 rounded border border-[var(--border)] text-xs disabled:opacity-40">← Prev</button>
+              <button id="next-module" type="button" class="px-2 py-1 rounded border border-[var(--border)] text-xs disabled:opacity-40">Next →</button>
+            </div>
+          </div>
+
+          <div id="module-pills" class="flex flex-wrap gap-1.5"></div>
+          <div id="module-body" class="space-y-2.5 pt-2 border-t border-[var(--card-border)]"></div>
+        </div>
+
+        <!-- Live Variable Memory & DataFrame-Preview Inspector -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Live Memory &amp; Data Table Inspector
+              </h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Variables in memory after running your script or REPL commands.
+              </p>
+            </div>
+            <span id="var-count-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)]">0 vars</span>
+          </div>
+
+          <!-- Auto Table Preview when a list of dicts exists! -->
+          <div id="table-preview-box" class="hidden p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--primary)] space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-[var(--primary)]">📊 Tabular Preview (<code id="table-var-name" class="font-mono"></code>)</span>
+              <span class="text-[var(--muted-foreground)]">Stage 3 Pandas DataFrame preview!</span>
+            </div>
+            <div id="table-preview-content" class="overflow-x-auto"></div>
+          </div>
+
+          <div id="memory-inspector" class="font-mono text-xs space-y-1.5 max-h-64 overflow-y-auto pr-1">
+            <div class="text-[var(--muted-foreground)] font-sans text-xs">Press <strong>Run Script (Ctrl+Enter)</strong> to inspect live variables here.</div>
+          </div>
+        </div>
+
+        <!-- Virtual Workspace Datasets (Click to view raw CSV) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Workspace Data Files (for Module 8 &amp; REPL)</h2>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">open("...")</span>
+          </div>
+          <div id="dataset-files-list" class="flex flex-wrap gap-1.5"></div>
+          <pre id="dataset-preview" class="hidden p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] font-mono text-xs overflow-x-auto whitespace-pre"></pre>
+        </div>
+
+      </div>
+
+      <!-- Right Column (7 cols): Code Editor (with optional Neovim Mode!) + Output Console & Interactive >>> REPL -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+
+        <!-- Editor Top Bar -->
+        <div class="bg-[var(--sidebar)] border-b border-[var(--border)] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-mono font-bold text-[var(--primary)]" id="active-filename">lesson_01_types.py</span>
+            <span id="nvim-mode-indicator" class="hidden px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">NORMAL</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-toggle-nvim" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono transition" title="Toggle Neovim modal keys (Alt+V)">
+              NVIM Keys: OFF (Alt+V)
+            </button>
+            <button id="btn-load-solution" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Fill working example code">
+              Show Example
+            </button>
+            <button id="btn-run-script" type="button" class="px-3 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold transition flex items-center gap-1.5">
+              <span>▶ Run Script</span>
+              <kbd class="px-1 rounded text-[11px] font-mono opacity-85 border border-current">Ctrl+Enter</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Neovim Command Bar (when NVIM Keys: ON and ':' pressed) -->
+        <div id="nvim-ex-bar" class="hidden px-3 py-1 bg-[var(--content)] border-b border-[var(--card-border)] font-mono text-xs items-center gap-1">
+          <span class="font-bold text-[var(--primary)]">:</span>
+          <input id="nvim-ex-input" type="text" autocomplete="off" spellcheck="false" placeholder="w (run & save), wq, set nu..." class="w-full bg-transparent focus:outline-none text-xs font-mono" />
+        </div>
+
+        <!-- Python Code Editor Area with Line Numbers -->
+        <div class="relative flex bg-[var(--background)] border-b border-[var(--border)] h-[280px] overflow-hidden">
+          <div id="editor-gutter" class="w-10 py-3 pr-2 text-right font-mono text-xs text-[var(--muted-foreground)] bg-[var(--sidebar)] border-r border-[var(--card-border)] select-none overflow-hidden leading-5">
+            1
+          </div>
+          <textarea
+            id="code-editor"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            class="w-full h-full p-3 bg-transparent text-[var(--foreground)] font-mono text-xs leading-5 resize-none focus:outline-none overflow-y-auto whitespace-pre"
+          ></textarea>
+        </div>
+
+        <!-- Terminal Output + Interactive Python >>> REPL -->
+        <div class="bg-[var(--sidebar)] px-3 py-1.5 border-b border-[var(--card-border)] flex items-center justify-between text-xs">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)]">
+            Terminal Output &amp; Interactive Python 3.12 REPL (<code class="font-mono">&gt;&gt;&gt;</code>)
+          </span>
+          <button id="btn-clear-console" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            Clear Output
+          </button>
+        </div>
+
+        <div id="console-output" class="p-3.5 font-mono text-xs space-y-1.5 h-[195px] overflow-y-auto bg-[var(--background)] cursor-text"></div>
+
+        <!-- Interactive >>> REPL Form -->
+        <form id="repl-form" class="px-3.5 py-2.5 bg-[var(--sidebar)] border-t border-[var(--border)] flex items-center gap-2 font-mono text-xs">
+          <span class="font-bold text-[var(--success)] shrink-0 select-none">&gt;&gt;&gt;</span>
+          <input
+            id="repl-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Try any Python expression live (e.g. type(revenues), len(sales_rows), 1200 * 1.1)..."
+            class="w-full min-w-0 bg-transparent text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none text-xs"
+          />
+          <button type="submit" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-sans font-semibold text-xs shrink-0 hover:border-[var(--primary)]">
+            Eval
+          </button>
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById('btn-theme-toggle');
+    if (localStorage.getItem('lab-theme') === 'light') {
+      document.documentElement.classList.remove('dark');
+      themeBtn.textContent = '🌙 Dark';
+    }
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('lab-theme', isDark ? 'dark' : 'light');
+      themeBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+    });
+    // =========================================================================
+    // 1. VIRTUAL WORKSPACE DATA FILES (Shared with Python open() & csv module!)
+    // =========================================================================
+    const VIRTUAL_FILES = {
+      'datasets/sales_2026.csv':
+`order_id,city,category,revenue
+1001,Hanoi,Laptop,1200
+1002,HoChiMinh,Monitor,350
+1003,DaNang,Keyboard,85
+1004,Hanoi,Mouse,45
+1005,HoChiMinh,Laptop,1450`,
+      'datasets/customers.csv':
+`customer_id,name,city,tier
+C01,Linh,Hanoi,Gold
+C02,Minh,HoChiMinh,Silver
+C03,An,DaNang,Gold
+C04,Hoa,Hanoi,Silver`,
+      'datasets/messy_log.txt':
+`  1001 , hAnOi , $1,200 
+  1002 , hoChiMinh , $350 
+  1003 , daNang , $85 `
+    };
+
+    // =========================================================================
+    // 2. IN-BROWSER PYTHON 3 FOUNDATION INTERPRETER (Lexer -> AST -> Evaluator)
+    //    Supports: int, float, str, f-strings, bool, None, list, dict, tuple, set,
+    //    slicing, comprehensions, if/elif/else, for/while/break/continue,
+    //    def/return/lambda, tuple unpacking, with open(...), csv/math/statistics/json!
+    // =========================================================================
+    class PyError extends Error {
+      constructor(pyType, message, line = null, tip = '') {
+        super(message);
+        this.pyType = pyType;
+        this.line = line;
+        this.tip = tip;
+      }
+    }
+
+    class PyTuple {
+      constructor(items) { this.items = items; }
+    }
+    class PySet {
+      constructor(items = []) {
+        this.map = new Map();
+        for (const it of items) this.add(it);
+      }
+      _key(v) { return `${ typeof v }:${ JSON.stringify(v) }`; }
+      add(v) { this.map.set(this._key(v), v); }
+      has(v) { return this.map.has(this._key(v)); }
+      delete(v) { return this.map.delete(this._key(v)); }
+      values() { return Array.from(this.map.values()); }
+      get size() { return this.map.size; }
+    }
+    class PyDict {
+      constructor(entries = []) {
+        this.map = new Map();
+        for (const [k, v] of entries) this.set(k, v);
+      }
+      set(k, v) { this.map.set(k, v); }
+      get(k, defVal = null) { return this.map.has(k) ? this.map.get(k) : defVal; }
+      has(k) { return this.map.has(k); }
+      delete(k) {
+        if (!this.map.has(k)) return undefined;
+        const v = this.map.get(k);
+        this.map.delete(k);
+        return v;
+      }
+      keys() { return Array.from(this.map.keys()); }
+      values() { return Array.from(this.map.values()); }
+      items() { return Array.from(this.map.entries()).map(([k, v]) => new PyTuple([k, v])); }
+      get size() { return this.map.size; }
+    }
+    class PyFile {
+      constructor(path, mode, content) {
+        this.path = path;
+        this.mode = mode;
+        this.content = content;
+        this.buffer = mode === 'a' ? content : '';
+        this.closed = false;
+      }
+      read() { return this.content; }
+      readlines() {
+        if (!this.content) return [];
+        const lines = this.content.split('\n');
+        return lines.map((l, i) => (i < lines.length - 1 ? l + '\n' : l));
+      }
+      write(str) {
+        const s = String(str);
+        this.buffer += s;
+        VIRTUAL_FILES[this.path] = this.buffer;
+        return s.length;
+      }
+      close() {
+        if (this.mode === 'w' || this.mode === 'a') {
+          VIRTUAL_FILES[this.path] = this.buffer;
+        }
+        this.closed = true;
+      }
+    }
+    class PyFunction {
+      constructor(name, params, defaults, body, closureEnv) {
+        this.name = name;
+        this.params = params;
+        this.defaults = defaults; // Map paramName -> evaluated value
+        this.body = body;
+        this.closureEnv = closureEnv;
+      }
+    }
+    class PyBuiltin {
+      constructor(name, fn) {
+        this.name = name;
+        this.fn = fn;
+      }
+    }
+    class PyModule {
+      constructor(name, attrs) {
+        this.name = name;
+        this.attrs = attrs;
+      }
+    }
+
+    // Control flow signals
+    class ReturnSignal { constructor(value) { this.value = value; } }
+    class BreakSignal {}
+    class ContinueSignal {}
+
+    function pyTypeName(v) {
+      if (v === null || v === undefined) return 'NoneType';
+      if (typeof v === 'boolean') return 'bool';
+      if (typeof v === 'number') return Number.isInteger(v) && !Object.is(v, -0) ? 'int' : 'float';
+      if (typeof v === 'string') return 'str';
+      if (Array.isArray(v)) return 'list';
+      if (v instanceof PyTuple) return 'tuple';
+      if (v instanceof PySet) return 'set';
+      if (v instanceof PyDict) return 'dict';
+      if (v instanceof PyFunction || v instanceof PyBuiltin) return 'function';
+      if (v instanceof PyFile) return 'TextIOWrapper';
+      if (v instanceof PyModule) return 'module';
+      return typeof v;
+    }
+
+    function pyTruthy(v) {
+      if (v === null || v === undefined || v === false) return false;
+      if (v === 0 || v === '') return false;
+      if (Array.isArray(v)) return v.length > 0;
+      if (v instanceof PyTuple) return v.items.length > 0;
+      if (v instanceof PySet || v instanceof PyDict) return v.size > 0;
+      return true;
+    }
+
+    function pyEquals(a, b) {
+      if (a === b) return true;
+      if (Array.isArray(a) && Array.isArray(b)) {
+        return a.length === b.length && a.every((x, i) => pyEquals(x, b[i]));
+      }
+      if (a instanceof PyTuple && b instanceof PyTuple) {
+        return a.items.length === b.items.length && a.items.every((x, i) => pyEquals(x, b.items[i]));
+      }
+      if (a instanceof PyDict && b instanceof PyDict) {
+        if (a.size !== b.size) return false;
+        for (const [k, val] of a.map.entries()) {
+          if (!b.has(k) || !pyEquals(val, b.get(k))) return false;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function pyRepr(v, quoteStrings = true) {
+      if (v === null || v === undefined) return 'None';
+      if (typeof v === 'boolean') return v ? 'True' : 'False';
+      if (typeof v === 'number') return String(v);
+      if (typeof v === 'string') {
+        if (!quoteStrings) return v;
+        return `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+      }
+      if (Array.isArray(v)) return `[${v.map(x => pyRepr(x, true)).join(', ')}]`;
+      if (v instanceof PyTuple) {
+        if (v.items.length === 1) return `(${pyRepr(v.items[0], true)},)`;
+        return `(${v.items.map(x => pyRepr(x, true)).join(', ')})`;
+      }
+      if (v instanceof PySet) {
+        if (v.size === 0) return 'set()';
+        return `{${v.values().map(x => pyRepr(x, true)).join(', ')}}`;
+      }
+      if (v instanceof PyDict) {
+        const pairs = [];
+        for (const [k, val] of v.map.entries()) {
+          pairs.push(`${pyRepr(k, true)}: ${pyRepr(val, true)}`);
+        }
+        return `{${pairs.join(', ')}}`;
+      }
+      if (v instanceof PyFunction) return `<function ${v.name}>`;
+      if (v instanceof PyBuiltin) return `<built-in function ${v.name}>`;
+      if (v instanceof PyFile) return `<open file '${v.path}', mode '${v.mode}'>`;
+      if (v instanceof PyModule) return `<module '${v.name}'>`;
+      return String(v);
+    }
+
+    function pyStr(v) {
+      return typeof v === 'string' ? v : pyRepr(v, true);
+    }
+
+    function pyToIterableArray(v, line) {
+      if (Array.isArray(v)) return v;
+      if (v instanceof PyTuple) return v.items;
+      if (v instanceof PySet) return v.values();
+      if (v instanceof PyDict) return v.keys();
+      if (typeof v === 'string') return Array.from(v);
+      if (v instanceof PyFile) return v.readlines();
+      throw new PyError('TypeError', `'${pyTypeName(v)}' object is not iterable`, line);
+    }
+
+    // ---- PYTHON LEXER (with INDENT / DEDENT & F-Strings) ----
+    const KEYWORDS = new Set([
+      'False', 'None', 'True', 'and', 'as', 'break', 'continue', 'def',
+      'elif', 'else', 'for', 'from', 'if', 'import', 'in', 'is', 'lambda',
+      'not', 'or', 'pass', 'return', 'while', 'with'
+    ]);
+
+    function tokenizePython(src) {
+      const tokens = [];
+      const lines = src.replace(/\r\n/g, '\n').split('\n');
+      const indentStack = [0];
+      let parenDepth = 0;
+
+      let lineIdx = 0;
+      while (lineIdx < lines.length) {
+        let rawLine = lines[lineIdx];
+        const lineNum = lineIdx + 1;
+
+        // Calculate leading indentation only when not inside (), [], {}
+        if (parenDepth === 0) {
+          let col = 0;
+          let spaces = 0;
+          while (col < rawLine.length && (rawLine[col] === ' ' || rawLine[col] === '\t')) {
+            spaces += rawLine[col] === '\t' ? 4 : 1;
+            col++;
+          }
+          const rest = rawLine.slice(col);
+          if (rest === '' || rest.startsWith('#')) {
+            lineIdx++;
+            continue;
+          }
+          const prevIndent = indentStack[indentStack.length - 1];
+          if (spaces > prevIndent) {
+            indentStack.push(spaces);
+            tokens.push({ type: 'INDENT', value: spaces, line: lineNum });
+          } else if (spaces < prevIndent) {
+            while (indentStack.length > 1 && indentStack[indentStack.length - 1] > spaces) {
+              indentStack.pop();
+              tokens.push({ type: 'DEDENT', value: spaces, line: lineNum });
+            }
+            if (indentStack[indentStack.length - 1] !== spaces) {
+              throw new PyError(
+                'IndentationError',
+                `unindent does not match any outer indentation level (line ${lineNum})`,
+                lineNum,
+                'Make sure every indented block uses consistent 4-space indentation.'
+              );
+            }
+          }
+        }
+
+        // Scan characters on this line
+        let i = 0;
+        while (i < rawLine.length) {
+          const ch = rawLine[i];
+          if (ch === ' ' || ch === '\t') { i++; continue; }
+          if (ch === '#') break;
+
+          // F-string or normal string (single, double, triple)
+          let isFString = false;
+          if ((ch === 'f' || ch === 'F' || ch === 'r' || ch === 'R') && (rawLine[i + 1] === '"' || rawLine[i + 1] === "'")) {
+            isFString = (ch === 'f' || ch === 'F');
+            i++;
+          }
+
+          if (rawLine[i] === '"' || rawLine[i] === "'") {
+            const q = rawLine[i];
+            const isTriple = rawLine.slice(i, i + 3) === q + q + q;
+            const delim = isTriple ? q + q + q : q;
+            i += delim.length;
+            let strVal = '';
+            let closed = false;
+
+            while (lineIdx < lines.length) {
+              while (i < rawLine.length) {
+                if (!isTriple && rawLine[i] === '\\' && i + 1 < rawLine.length) {
+                  const esc = rawLine[i + 1];
+                  if (esc === 'n') strVal += '\n';
+                  else if (esc === 't') strVal += '\t';
+                  else if (esc === '\\') strVal += '\\';
+                  else if (esc === '"') strVal += '"';
+                  else if (esc === "'") strVal += "'";
+                  else strVal += esc;
+                  i += 2;
+                  continue;
+                }
+                if (rawLine.slice(i, i + delim.length) === delim) {
+                  i += delim.length;
+                  closed = true;
+                  break;
+                }
+                strVal += rawLine[i];
+                i++;
+              }
+              if (closed) break;
+              if (!isTriple) {
+                throw new PyError('SyntaxError', `unterminated string literal on line ${lineNum}`, lineNum, 'Check that every opening quote (" or \') has a matching closing quote.');
+              }
+              strVal += '\n';
+              lineIdx++;
+              rawLine = lines[lineIdx] || '';
+              i = 0;
+            }
+            if (!closed) {
+              throw new PyError('SyntaxError', `unterminated triple-quoted string starting on line ${lineNum}`, lineNum);
+            }
+            tokens.push({ type: isFString ? 'FSTRING' : 'STRING', value: strVal, line: lineNum });
+            continue;
+          }
+
+          // Numbers
+          if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(rawLine[i + 1] || ''))) {
+            let numStr = '';
+            while (i < rawLine.length && /[0-9._]/.test(rawLine[i])) {
+              if (rawLine[i] !== '_') numStr += rawLine[i];
+              i++;
+            }
+            tokens.push({ type: 'NUMBER', value: Number(numStr), isFloat: numStr.includes('.'), line: lineNum });
+            continue;
+          }
+
+          // Identifiers & Keywords
+          if (/[a-zA-Z_]/.test(ch)) {
+            let ident = '';
+            while (i < rawLine.length && /[a-zA-Z0-9_]/.test(rawLine[i])) {
+              ident += rawLine[i];
+              i++;
+            }
+            tokens.push({
+              type: KEYWORDS.has(ident) ? 'KEYWORD' : 'NAME',
+              value: ident,
+              line: lineNum
+            });
+            continue;
+          }
+
+          // Multi-char operators
+          const three = rawLine.slice(i, i + 3);
+          if (three === '//=' || three === '**=') {
+            tokens.push({ type: 'OP', value: three, line: lineNum });
+            i += 3;
+            continue;
+          }
+          const two = rawLine.slice(i, i + 2);
+          if (['==', '!=', '<=', '>=', '//', '**', '+=', '-=', '*=', '/=', '%=', '->'].includes(two)) {
+            tokens.push({ type: 'OP', value: two, line: lineNum });
+            i += 2;
+            continue;
+          }
+
+          // Brackets & Punctuation
+          if ('()[]{}'.includes(ch)) {
+            if ('([{'.includes(ch)) parenDepth++;
+            else if (')]}'.includes(ch)) parenDepth = Math.max(0, parenDepth - 1);
+            tokens.push({ type: 'PUNCT', value: ch, line: lineNum });
+            i++;
+            continue;
+          }
+          if (',:.'.includes(ch)) {
+            tokens.push({ type: 'PUNCT', value: ch, line: lineNum });
+            i++;
+            continue;
+          }
+          if ('+-*/%<>=|&'.includes(ch)) {
+            tokens.push({ type: 'OP', value: ch, line: lineNum });
+            i++;
+            continue;
+          }
+
+          throw new PyError('SyntaxError', `invalid character '${ch}' on line ${lineNum}`, lineNum);
+        }
+
+        if (parenDepth === 0 && tokens.length > 0 && tokens[tokens.length - 1].type !== 'NEWLINE' && tokens[tokens.length - 1].type !== 'INDENT') {
+          tokens.push({ type: 'NEWLINE', value: '\n', line: lineNum });
+        }
+        lineIdx++;
+      }
+
+      if (parenDepth > 0) {
+        throw new PyError('SyntaxError', 'unclosed parenthesis, bracket, or brace', lines.length, 'Check that every (, [, and { has a matching ), ], or }.');
+      }
+
+      while (indentStack.length > 1) {
+        indentStack.pop();
+        tokens.push({ type: 'DEDENT', value: 0, line: lines.length });
+      }
+      tokens.push({ type: 'EOF', value: null, line: lines.length });
+      return tokens;
+    }
+
+    // ---- PYTHON PARSER (Recursive Descent -> AST) ----
+    function parsePython(src) {
+      const tokens = tokenizePython(src);
+      let pos = 0;
+
+      function peek(offset = 0) { return tokens[pos + offset] || tokens[tokens.length - 1]; }
+      function next() { return tokens[pos++]; }
+      function match(type, val = undefined) {
+        const t = peek();
+        if (t.type === type && (val === undefined || t.value === val)) {
+          pos++;
+          return t;
+        }
+        return null;
+      }
+      function expect(type, val = undefined, hint = '') {
+        const t = match(type, val);
+        if (!t) {
+          const got = peek();
+          throw new PyError(
+            'SyntaxError',
+            `expected ${val || type}, got '${got.value ?? got.type}' on line ${got.line}`,
+            got.line,
+            hint || (val === ':' ? 'In Python, if/for/while/def/with headers must end with a colon (:).' : '')
+          );
+        }
+        return t;
+      }
+      function skipNewlines() {
+        while (match('NEWLINE')) {}
+      }
+
+      function parseProgram() {
+        const body = [];
+        skipNewlines();
+        while (peek().type !== 'EOF') {
+          body.push(parseStatement());
+          skipNewlines();
+        }
+        return { kind: 'Program', body };
+      }
+
+      function parseSuite() {
+        const line = peek().line;
+        if (match('NEWLINE')) {
+          expect('INDENT', undefined, 'Expected an indented block (4 spaces) after colon (:).');
+          const stmts = [];
+          skipNewlines();
+          while (peek().type !== 'DEDENT' && peek().type !== 'EOF') {
+            stmts.push(parseStatement());
+            skipNewlines();
+          }
+          expect('DEDENT');
+          return stmts;
+        }
+        // Single-line suite after colon e.g. if x > 0: return x
+        const stmt = parseSimpleStatement();
+        match('NEWLINE');
+        return [stmt];
+      }
+
+      function parseStatement() {
+        const t = peek();
+        if (t.type === 'KEYWORD') {
+          if (t.value === 'if') return parseIf();
+          if (t.value === 'for') return parseFor();
+          if (t.value === 'while') return parseWhile();
+          if (t.value === 'def') return parseDef();
+          if (t.value === 'with') return parseWith();
+        }
+        const stmt = parseSimpleStatement();
+        match('NEWLINE');
+        return stmt;
+      }
+
+      function parseIf() {
+        const line = expect('KEYWORD', 'if').line;
+        const test = parseExpr();
+        expect('PUNCT', ':');
+        const body = parseSuite();
+        const elifs = [];
+        skipNewlines();
+        while (peek().type === 'KEYWORD' && peek().value === 'elif') {
+          next();
+          const eTest = parseExpr();
+          expect('PUNCT', ':');
+          const eBody = parseSuite();
+          elifs.push({ test: eTest, body: eBody });
+          skipNewlines();
+        }
+        let orelse = [];
+        if (peek().type === 'KEYWORD' && peek().value === 'else') {
+          next();
+          expect('PUNCT', ':');
+          orelse = parseSuite();
+        }
+        return { kind: 'If', test, body, elifs, orelse, line };
+      }
+
+      function parseTargetList() {
+        const targets = [parsePostfix()];
+        while (match('PUNCT', ',')) {
+          if (peek().type === 'KEYWORD' && peek().value === 'in') break;
+          targets.push(parsePostfix());
+        }
+        return targets.length === 1 ? targets[0] : { kind: 'Tuple', elts: targets, line: targets[0].line };
+      }
+
+      function parseFor() {
+        const line = expect('KEYWORD', 'for').line;
+        const target = parseTargetList();
+        expect('KEYWORD', 'in');
+        const iter = parseExpr();
+        expect('PUNCT', ':');
+        const body = parseSuite();
+        return { kind: 'For', target, iter, body, line };
+      }
+
+      function parseWhile() {
+        const line = expect('KEYWORD', 'while').line;
+        const test = parseExpr();
+        expect('PUNCT', ':');
+        const body = parseSuite();
+        return { kind: 'While', test, body, line };
+      }
+
+      function parseDef() {
+        const line = expect('KEYWORD', 'def').line;
+        const name = expect('NAME').value;
+        expect('PUNCT', '(');
+        const params = [];
+        const defaults = [];
+        if (!match('PUNCT', ')')) {
+          do {
+            if (peek().type === 'PUNCT' && peek().value === ')') break;
+            const pName = expect('NAME').value;
+            let defExpr = null;
+            if (match('OP', '=')) {
+              defExpr = parseExpr();
+            }
+            params.push(pName);
+            defaults.push(defExpr);
+          } while (match('PUNCT', ','));
+          expect('PUNCT', ')');
+        }
+        if (match('OP', '->')) {
+          parseExpr(); // optional return type annotation
+        }
+        expect('PUNCT', ':');
+        const body = parseSuite();
+        return { kind: 'Def', name, params, defaults, body, line };
+      }
+
+      function parseWith() {
+        const line = expect('KEYWORD', 'with').line;
+        const contextExpr = parseExpr();
+        let optionalVar = null;
+        if (match('KEYWORD', 'as')) {
+          optionalVar = expect('NAME').value;
+        }
+        expect('PUNCT', ':');
+        const body = parseSuite();
+        return { kind: 'With', contextExpr, optionalVar, body, line };
+      }
+
+      function parseSimpleStatement() {
+        const t = peek();
+        if (t.type === 'KEYWORD') {
+          if (t.value === 'return') {
+            next();
+            if (peek().type === 'NEWLINE' || peek().type === 'EOF') {
+              return { kind: 'Return', value: null, line: t.line };
+            }
+            const value = parseExprTupleOrSingle();
+            return { kind: 'Return', value, line: t.line };
+          }
+          if (t.value === 'pass') { next(); return { kind: 'Pass', line: t.line }; }
+          if (t.value === 'break') { next(); return { kind: 'Break', line: t.line }; }
+          if (t.value === 'continue') { next(); return { kind: 'Continue', line: t.line }; }
+          if (t.value === 'import') {
+            next();
+            const names = [];
+            do {
+              const modName = expect('NAME').value;
+              let alias = modName;
+              if (match('KEYWORD', 'as')) alias = expect('NAME').value;
+              names.push({ modName, alias });
+            } while (match('PUNCT', ','));
+            return { kind: 'Import', names, line: t.line };
+          }
+          if (t.value === 'from') {
+            next();
+            const modName = expect('NAME').value;
+            expect('KEYWORD', 'import');
+            const names = [];
+            do {
+              const sym = expect('NAME').value;
+              let alias = sym;
+              if (match('KEYWORD', 'as')) alias = expect('NAME').value;
+              names.push({ sym, alias });
+            } while (match('PUNCT', ','));
+            return { kind: 'FromImport', modName, names, line: t.line };
+          }
+        }
+
+        const firstExpr = parseExprTupleOrSingle();
+
+        // Assignment or Augmented assignment
+        const nextTok = peek();
+        if (nextTok.type === 'OP' && nextTok.value === '=') {
+          next();
+          const value = parseExprTupleOrSingle();
+          return { kind: 'Assign', target: firstExpr, value, line: nextTok.line };
+        }
+        if (nextTok.type === 'OP' && ['+=', '-=', '*=', '/=', '//=', '%='].includes(nextTok.value)) {
+          const op = next().value.slice(0, -1);
+          const value = parseExpr();
+          return { kind: 'AugAssign', target: firstExpr, op, value, line: nextTok.line };
+        }
+
+        return { kind: 'ExprStmt', expr: firstExpr, line: firstExpr.line };
+      }
+
+      function parseExprTupleOrSingle() {
+        const first = parseExpr();
+        if (peek().type === 'PUNCT' && peek().value === ',') {
+          const elts = [first];
+          while (match('PUNCT', ',')) {
+            if (['NEWLINE', 'EOF', 'PUNCT'].includes(peek().type) && peek().value !== '(' && peek().value !== '[' && peek().value !== '{') {
+              break;
+            }
+            elts.push(parseExpr());
+          }
+          return { kind: 'Tuple', elts, line: first.line };
+        }
+        return first;
+      }
+
+      function parseExpr() {
+        if (peek().type === 'KEYWORD' && peek().value === 'lambda') {
+          return parseLambda();
+        }
+        const body = parseOr();
+        if (peek().type === 'KEYWORD' && peek().value === 'if') {
+          const line = next().line;
+          const test = parseOr();
+          expect('KEYWORD', 'else');
+          const orelse = parseExpr();
+          return { kind: 'IfExp', test, body, orelse, line };
+        }
+        return body;
+      }
+
+      function parseLambda() {
+        const line = expect('KEYWORD', 'lambda').line;
+        const params = [];
+        if (!(peek().type === 'PUNCT' && peek().value === ':')) {
+          do {
+            params.push(expect('NAME').value);
+          } while (match('PUNCT', ','));
+        }
+        expect('PUNCT', ':');
+        const bodyExpr = parseExpr();
+        return { kind: 'Lambda', params, bodyExpr, line };
+      }
+
+      function parseOr() {
+        let left = parseAnd();
+        while (peek().type === 'KEYWORD' && peek().value === 'or') {
+          const line = next().line;
+          const right = parseAnd();
+          left = { kind: 'BoolOp', op: 'or', left, right, line };
+        }
+        return left;
+      }
+
+      function parseAnd() {
+        let left = parseNot();
+        while (peek().type === 'KEYWORD' && peek().value === 'and') {
+          const line = next().line;
+          const right = parseNot();
+          left = { kind: 'BoolOp', op: 'and', left, right, line };
+        }
+        return left;
+      }
+
+      function parseNot() {
+        if (peek().type === 'KEYWORD' && peek().value === 'not') {
+          const line = next().line;
+          return { kind: 'UnaryOp', op: 'not', operand: parseNot(), line };
+        }
+        return parseCompare();
+      }
+
+      function parseCompare() {
+        let left = parseBitwise();
+        const ops = [];
+        const comparators = [];
+        while (true) {
+          const t = peek();
+          if (t.type === 'OP' && ['==', '!=', '<', '<=', '>', '>='].includes(t.value)) {
+            ops.push(next().value);
+            comparators.push(parseBitwise());
+          } else if (t.type === 'KEYWORD' && t.value === 'in') {
+            next();
+            ops.push('in');
+            comparators.push(parseBitwise());
+          } else if (t.type === 'KEYWORD' && t.value === 'not' && peek(1).type === 'KEYWORD' && peek(1).value === 'in') {
+            next(); next();
+            ops.push('not in');
+            comparators.push(parseBitwise());
+          } else if (t.type === 'KEYWORD' && t.value === 'is') {
+            next();
+            if (peek().type === 'KEYWORD' && peek().value === 'not') {
+              next();
+              ops.push('is not');
+            } else {
+              ops.push('is');
+            }
+            comparators.push(parseBitwise());
+          } else {
+            break;
+          }
+        }
+        if (ops.length === 0) return left;
+        return { kind: 'Compare', left, ops, comparators, line: left.line };
+      }
+
+      function parseBitwise() {
+        let left = parseAddSub();
+        while (peek().type === 'OP' && ['|', '&'].includes(peek().value)) {
+          const op = next().value;
+          const right = parseAddSub();
+          left = { kind: 'BinOp', op, left, right, line: left.line };
+        }
+        return left;
+      }
+
+      function parseAddSub() {
+        let left = parseMulDiv();
+        while (peek().type === 'OP' && ['+', '-'].includes(peek().value)) {
+          const op = next().value;
+          const right = parseMulDiv();
+          left = { kind: 'BinOp', op, left, right, line: left.line };
+        }
+        return left;
+      }
+
+      function parseMulDiv() {
+        let left = parseUnary();
+        while (peek().type === 'OP' && ['*', '/', '//', '%'].includes(peek().value)) {
+          const op = next().value;
+          const right = parseUnary();
+          left = { kind: 'BinOp', op, left, right, line: left.line };
+        }
+        return left;
+      }
+
+      function parseUnary() {
+        if (peek().type === 'OP' && ['+', '-'].includes(peek().value)) {
+          const tok = next();
+          return { kind: 'UnaryOp', op: tok.value, operand: parseUnary(), line: tok.line };
+        }
+        return parsePower();
+      }
+
+      function parsePower() {
+        let base = parsePostfix();
+        if (peek().type === 'OP' && peek().value === '**') {
+          const tok = next();
+          const exp = parseUnary();
+          return { kind: 'BinOp', op: '**', left: base, right: exp, line: tok.line };
+        }
+        return base;
+      }
+
+      function parsePostfix() {
+        let expr = parseAtom();
+        while (true) {
+          if (match('PUNCT', '.')) {
+            const attrTok = expect('NAME');
+            expr = { kind: 'Attribute', value: expr, attr: attrTok.value, line: attrTok.line };
+          } else if (match('PUNCT', '(')) {
+            const args = [];
+            const kwargs = [];
+            if (!match('PUNCT', ')')) {
+              do {
+                if (peek().type === 'PUNCT' && peek().value === ')') break;
+                if (peek().type === 'NAME' && peek(1).type === 'OP' && peek(1).value === '=') {
+                  const k = next().value;
+                  next(); // '='
+                  kwargs.push({ key: k, value: parseExpr() });
+                } else {
+                  args.push(parseExpr());
+                }
+              } while (match('PUNCT', ','));
+              expect('PUNCT', ')');
+            }
+            expr = { kind: 'Call', func: expr, args, kwargs, line: expr.line };
+          } else if (match('PUNCT', '[')) {
+            let lower = null;
+            let upper = null;
+            let step = null;
+            let isSlice = false;
+
+            if (peek().type === 'PUNCT' && peek().value === ':') {
+              isSlice = true;
+            } else {
+              lower = parseExpr();
+            }
+
+            if (match('PUNCT', ':')) {
+              isSlice = true;
+              if (!(peek().type === 'PUNCT' && (peek().value === ':' || peek().value === ']'))) {
+                upper = parseExpr();
+              }
+              if (match('PUNCT', ':')) {
+                if (!(peek().type === 'PUNCT' && peek().value === ']')) {
+                  step = parseExpr();
+                }
+              }
+            }
+            expect('PUNCT', ']');
+            if (isSlice) {
+              expr = { kind: 'Slice', value: expr, lower, upper, step, line: expr.line };
+            } else {
+              expr = { kind: 'Subscript', value: expr, index: lower, line: expr.line };
+            }
+          } else {
+            break;
+          }
+        }
+        return expr;
+      }
+
+      function parseComprehensionClauses() {
+        expect('KEYWORD', 'for');
+        const target = parseTargetList();
+        expect('KEYWORD', 'in');
+        const iter = parseOr();
+        let ifs = [];
+        while (peek().type === 'KEYWORD' && peek().value === 'if') {
+          next();
+          ifs.push(parseOr());
+        }
+        return { target, iter, ifs };
+      }
+
+      function parseAtom() {
+        const t = peek();
+        if (t.type === 'NUMBER') { next(); return { kind: 'Literal', value: t.value, line: t.line }; }
+        if (t.type === 'STRING') { next(); return { kind: 'Literal', value: t.value, line: t.line }; }
+        if (t.type === 'FSTRING') { next(); return { kind: 'FString', raw: t.value, line: t.line }; }
+        if (t.type === 'KEYWORD') {
+          if (t.value === 'True') { next(); return { kind: 'Literal', value: true, line: t.line }; }
+          if (t.value === 'False') { next(); return { kind: 'Literal', value: false, line: t.line }; }
+          if (t.value === 'None') { next(); return { kind: 'Literal', value: null, line: t.line }; }
+        }
+        if (t.type === 'NAME') {
+          next();
+          return { kind: 'Name', id: t.value, line: t.line };
+        }
+        if (match('PUNCT', '(')) {
+          if (match('PUNCT', ')')) return { kind: 'Tuple', elts: [], line: t.line };
+          const first = parseExpr();
+          // Generator expression inside function call like sum(x for x in nums)
+          if (peek().type === 'KEYWORD' && peek().value === 'for') {
+            const comp = parseComprehensionClauses();
+            expect('PUNCT', ')');
+            return { kind: 'ListComp', elt: first, comp, line: t.line };
+          }
+          if (match('PUNCT', ',')) {
+            const elts = [first];
+            if (!match('PUNCT', ')')) {
+              do {
+                if (peek().type === 'PUNCT' && peek().value === ')') break;
+                elts.push(parseExpr());
+              } while (match('PUNCT', ','));
+              expect('PUNCT', ')');
+            }
+            return { kind: 'Tuple', elts, line: t.line };
+          }
+          expect('PUNCT', ')');
+          return first;
+        }
+        if (match('PUNCT', '[')) {
+          if (match('PUNCT', ']')) return { kind: 'List', elts: [], line: t.line };
+          const first = parseExpr();
+          if (peek().type === 'KEYWORD' && peek().value === 'for') {
+            const comp = parseComprehensionClauses();
+            expect('PUNCT', ']');
+            return { kind: 'ListComp', elt: first, comp, line: t.line };
+          }
+          const elts = [first];
+          while (match('PUNCT', ',')) {
+            if (peek().type === 'PUNCT' && peek().value === ']') break;
+            elts.push(parseExpr());
+          }
+          expect('PUNCT', ']');
+          return { kind: 'List', elts, line: t.line };
+        }
+        if (match('PUNCT', '{')) {
+          if (match('PUNCT', '}')) return { kind: 'Dict', keys: [], values: [], line: t.line };
+          const firstKey = parseExpr();
+          if (match('PUNCT', ':')) {
+            const firstVal = parseExpr();
+            if (peek().type === 'KEYWORD' && peek().value === 'for') {
+              const comp = parseComprehensionClauses();
+              expect('PUNCT', '}');
+              return { kind: 'DictComp', keyExpr: firstKey, valExpr: firstVal, comp, line: t.line };
+            }
+            const keys = [firstKey];
+            const values = [firstVal];
+            while (match('PUNCT', ',')) {
+              if (peek().type === 'PUNCT' && peek().value === '}') break;
+              keys.push(parseExpr());
+              expect('PUNCT', ':');
+              values.push(parseExpr());
+            }
+            expect('PUNCT', '}');
+            return { kind: 'Dict', keys, values, line: t.line };
+          } else {
+            // Set literal or Set comprehension
+            if (peek().type === 'KEYWORD' && peek().value === 'for') {
+              const comp = parseComprehensionClauses();
+              expect('PUNCT', '}');
+              return { kind: 'SetComp', elt: firstKey, comp, line: t.line };
+            }
+            const elts = [firstKey];
+            while (match('PUNCT', ',')) {
+              if (peek().type === 'PUNCT' && peek().value === '}') break;
+              elts.push(parseExpr());
+            }
+            expect('PUNCT', '}');
+            return { kind: 'Set', elts, line: t.line };
+          }
+        }
+
+        throw new PyError('SyntaxError', `unexpected '${t.value ?? t.type}' on line ${t.line}`, t.line);
+      }
+
+      return parseProgram();
+    }
+
+    // ---- ENVIRONMENT & RUNTIME EVALUATOR ----
+    class PyEnv {
+      constructor(parent = null) {
+        this.parent = parent;
+        this.vars = new Map();
+      }
+      get(name, line) {
+        if (this.vars.has(name)) return this.vars.get(name);
+        if (this.parent) return this.parent.get(name, line);
+        throw new PyError('NameError', `name '${name}' is not defined`, line, `Check spelling or make sure '${name}' was assigned before line ${line || 1}.`);
+      }
+      set(name, val) {
+        this.vars.set(name, val);
+      }
+    }
+
+    function parseCsvLines(rawText) {
+      return rawText
+        .trim()
+        .split('\n')
+        .filter(l => l.trim().length > 0)
+        .map(line => line.split(',').map(cell => cell.trim()));
+    }
+
+    function createStandardModules() {
+      const csvMod = new PyModule('csv', {
+        reader: new PyBuiltin('csv.reader', (args) => {
+          const src = args[0];
+          const text = src instanceof PyFile ? src.read() : pyToIterableArray(src).join('\n');
+          return parseCsvLines(text);
+        }),
+        DictReader: new PyBuiltin('csv.DictReader', (args) => {
+          const src = args[0];
+          const text = src instanceof PyFile ? src.read() : pyToIterableArray(src).join('\n');
+          const rows = parseCsvLines(text);
+          if (rows.length === 0) return [];
+          const headers = rows[0];
+          return rows.slice(1).map(r => {
+            const d = new PyDict();
+            headers.forEach((h, idx) => d.set(h, r[idx] ?? ''));
+            return d;
+          });
+        })
+      });
+
+      const mathMod = new PyModule('math', {
+        pi: Math.PI,
+        e: Math.E,
+        sqrt: new PyBuiltin('math.sqrt', args => Math.sqrt(args[0])),
+        ceil: new PyBuiltin('math.ceil', args => Math.ceil(args[0])),
+        floor: new PyBuiltin('math.floor', args => Math.floor(args[0])),
+        fabs: new PyBuiltin('math.fabs', args => Math.abs(args[0])),
+        pow: new PyBuiltin('math.pow', args => Math.pow(args[0], args[1])),
+        log: new PyBuiltin('math.log', args => (args[1] ? Math.log(args[0]) / Math.log(args[1]) : Math.log(args[0])))
+      });
+
+      const statsMod = new PyModule('statistics', {
+        mean: new PyBuiltin('statistics.mean', args => {
+          const arr = pyToIterableArray(args[0]);
+          if (arr.length === 0) throw new PyError('StatisticsError', 'mean requires at least one data point');
+          return arr.reduce((a, b) => a + b, 0) / arr.length;
+        }),
+        median: new PyBuiltin('statistics.median', args => {
+          const arr = [...pyToIterableArray(args[0])].sort((a, b) => a - b);
+          if (arr.length === 0) throw new PyError('StatisticsError', 'no median for empty data');
+          const mid = Math.floor(arr.length / 2);
+          return arr.length % 2 === 1 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+        })
+      });
+
+      const jsonMod = new PyModule('json', {
+        dumps: new PyBuiltin('json.dumps', args => {
+          function toPlain(v) {
+            if (v instanceof PyDict) {
+              const o = {};
+              for (const [k, val] of v.map.entries()) o[k] = toPlain(val);
+              return o;
+            }
+            if (v instanceof PyTuple) return v.items.map(toPlain);
+            if (Array.isArray(v)) return v.map(toPlain);
+            return v;
+          }
+          return JSON.stringify(toPlain(args[0]), null, 2);
+        }),
+        loads: new PyBuiltin('json.loads', args => {
+          function fromPlain(v) {
+            if (Array.isArray(v)) return v.map(fromPlain);
+            if (v && typeof v === 'object') {
+              const d = new PyDict();
+              Object.entries(v).forEach(([k, val]) => d.set(k, fromPlain(val)));
+              return d;
+            }
+            return v;
+          }
+          return fromPlain(JSON.parse(args[0]));
+        })
+      });
+
+      return { csv: csvMod, math: mathMod, statistics: statsMod, json: jsonMod };
+    }
+
+    function createGlobalEnv(onPrint) {
+      const env = new PyEnv();
+      const stdMods = createStandardModules();
+
+      const builtins = {
+        print: new PyBuiltin('print', (args, kwargs) => {
+          const sep = kwargs.sep !== undefined ? pyStr(kwargs.sep) : ' ';
+          const end = kwargs.end !== undefined ? pyStr(kwargs.end) : '\n';
+          const text = args.map(a => pyStr(a)).join(sep);
+          onPrint(text, end);
+          return null;
+        }),
+        len: new PyBuiltin('len', (args, _, line) => {
+          const x = args[0];
+          if (typeof x === 'string' || Array.isArray(x)) return x.length;
+          if (x instanceof PyTuple) return x.items.length;
+          if (x instanceof PyDict || x instanceof PySet) return x.size;
+          throw new PyError('TypeError', `object of type '${pyTypeName(x)}' has no len()`, line);
+        }),
+        type: new PyBuiltin('type', args => `<class '${pyTypeName(args[0])}'>`),
+        isinstance: new PyBuiltin('isinstance', args => {
+          const tName = pyTypeName(args[0]);
+          const target = args[1];
+          if (target instanceof PyBuiltin) return tName === target.name;
+          return false;
+        }),
+        int: new PyBuiltin('int', (args, _, line) => {
+          if (args.length === 0) return 0;
+          const v = args[0];
+          if (typeof v === 'boolean') return v ? 1 : 0;
+          if (typeof v === 'number') return Math.trunc(v);
+          const parsed = parseInt(String(v).trim(), args[1] || 10);
+          if (Number.isNaN(parsed)) {
+            throw new PyError('ValueError', `invalid literal for int() with base 10: ${pyRepr(v)}`, line, 'Strip symbols like "$" or "," with .replace() before calling int()!');
+          }
+          return parsed;
+        }),
+        float: new PyBuiltin('float', (args, _, line) => {
+          if (args.length === 0) return 0.0;
+          const parsed = Number(String(args[0]).trim());
+          if (Number.isNaN(parsed)) throw new PyError('ValueError', `could not convert string to float: ${pyRepr(args[0])}`, line);
+          return parsed;
+        }),
+        str: new PyBuiltin('str', args => (args.length === 0 ? '' : pyStr(args[0]))),
+        bool: new PyBuiltin('bool', args => (args.length === 0 ? false : pyTruthy(args[0]))),
+        list: new PyBuiltin('list', (args, _, line) => (args.length === 0 ? [] : [...pyToIterableArray(args[0], line)])),
+        tuple: new PyBuiltin('tuple', (args, _, line) => new PyTuple(args.length === 0 ? [] : [...pyToIterableArray(args[0], line)])),
+        set: new PyBuiltin('set', (args, _, line) => new PySet(args.length === 0 ? [] : pyToIterableArray(args[0], line))),
+        dict: new PyBuiltin('dict', (args, kwargs, line) => {
+          const d = new PyDict();
+          if (args[0]) {
+            if (args[0] instanceof PyDict) {
+              for (const [k, v] of args[0].map.entries()) d.set(k, v);
+            } else {
+              for (const pair of pyToIterableArray(args[0], line)) {
+                const arr = pyToIterableArray(pair, line);
+                d.set(arr[0], arr[1]);
+              }
+            }
+          }
+          Object.entries(kwargs).forEach(([k, v]) => d.set(k, v));
+          return d;
+        }),
+        abs: new PyBuiltin('abs', args => Math.abs(args[0])),
+        round: new PyBuiltin('round', args => {
+          const n = args[0];
+          const digits = args[1];
+          if (digits === undefined) return Math.round(n);
+          const f = Math.pow(10, digits);
+          return Math.round(n * f) / f;
+        }),
+        sum: new PyBuiltin('sum', (args, _, line) => {
+          const arr = pyToIterableArray(args[0], line);
+          const start = args[1] !== undefined ? args[1] : 0;
+          return arr.reduce((acc, v) => acc + v, start);
+        }),
+        min: new PyBuiltin('min', (args, kwargs, line) => {
+          const arr = args.length === 1 ? pyToIterableArray(args[0], line) : args;
+          if (arr.length === 0) throw new PyError('ValueError', 'min() arg is an empty sequence', line);
+          const keyFn = kwargs.key;
+          return arr.reduce((best, cur) => {
+            const kb = keyFn ? callCallable(keyFn, [best], {}, line) : best;
+            const kc = keyFn ? callCallable(keyFn, [cur], {}, line) : cur;
+            return kc < kb ? cur : best;
+          });
+        }),
+        max: new PyBuiltin('max', (args, kwargs, line) => {
+          const arr = args.length === 1 ? pyToIterableArray(args[0], line) : args;
+          if (arr.length === 0) throw new PyError('ValueError', 'max() arg is an empty sequence', line);
+          const keyFn = kwargs.key;
+          return arr.reduce((best, cur) => {
+            const kb = keyFn ? callCallable(keyFn, [best], {}, line) : best;
+            const kc = keyFn ? callCallable(keyFn, [cur], {}, line) : cur;
+            return kc > kb ? cur : best;
+          });
+        }),
+        sorted: new PyBuiltin('sorted', (args, kwargs, line) => {
+          const arr = [...pyToIterableArray(args[0], line)];
+          const rev = Boolean(kwargs.reverse);
+          const keyFn = kwargs.key;
+          arr.sort((a, b) => {
+            const ka = keyFn ? callCallable(keyFn, [a], {}, line) : a;
+            const kb = keyFn ? callCallable(keyFn, [b], {}, line) : b;
+            const cmp = ka < kb ? -1 : ka > kb ? 1 : 0;
+            return rev ? -cmp : cmp;
+          });
+          return arr;
+        }),
+        reversed: new PyBuiltin('reversed', (args, _, line) => [...pyToIterableArray(args[0], line)].reverse()),
+        range: new PyBuiltin('range', (args, _, line) => {
+          let start = 0, stop = 0, step = 1;
+          if (args.length === 1) { stop = args[0]; }
+          else if (args.length === 2) { start = args[0]; stop = args[1]; }
+          else if (args.length === 3) { start = args[0]; stop = args[1]; step = args[2]; }
+          if (step === 0) throw new PyError('ValueError', 'range() arg 3 must not be zero', line);
+          const out = [];
+          if (step > 0) { for (let i = start; i < stop; i += step) out.push(i); }
+          else { for (let i = start; i > stop; i += step) out.push(i); }
+          return out;
+        }),
+        enumerate: new PyBuiltin('enumerate', (args, kwargs, line) => {
+          const arr = pyToIterableArray(args[0], line);
+          const start = kwargs.start !== undefined ? kwargs.start : (args[1] || 0);
+          return arr.map((v, idx) => new PyTuple([start + idx, v]));
+        }),
+        zip: new PyBuiltin('zip', (args, _, line) => {
+          if (args.length === 0) return [];
+          const lists = args.map(a => pyToIterableArray(a, line));
+          const minLen = Math.min(...lists.map(l => l.length));
+          const out = [];
+          for (let i = 0; i < minLen; i++) {
+            out.push(new PyTuple(lists.map(l => l[i])));
+          }
+          return out;
+        }),
+        open: new PyBuiltin('open', (args, kwargs, line) => {
+          const rawPath = String(args[0] || '').replace(/\\/g, '/').replace(/^\.\//, '');
+          const mode = String(args[1] || kwargs.mode || 'r');
+          if (mode.includes('r')) {
+            if (!Object.prototype.hasOwnProperty.call(VIRTUAL_FILES, rawPath)) {
+              throw new PyError(
+                'FileNotFoundError',
+                `[Errno 2] No such file or directory: '${rawPath}'`,
+                line,
+                `Available files: ${Object.keys(VIRTUAL_FILES).join(', ')}`
+              );
+            }
+            return new PyFile(rawPath, 'r', VIRTUAL_FILES[rawPath]);
+          }
+          return new PyFile(rawPath, mode.includes('a') ? 'a' : 'w', VIRTUAL_FILES[rawPath] || '');
+        })
+      };
+
+      Object.entries(builtins).forEach(([k, v]) => env.set(k, v));
+      env.__stdMods = stdMods;
+      env.__builtinNames = new Set(Object.keys(builtins));
+      return env;
+    }
+
+    let stepCounter = 0;
+    const MAX_STEPS = 30000;
+    function tickStep(line) {
+      stepCounter++;
+      if (stepCounter > MAX_STEPS) {
+        throw new PyError('TimeoutError', `Execution stopped after ${MAX_STEPS} steps (infinite loop guard)`, line, 'Check your while loop condition so it eventually becomes False!');
+      }
+    }
+
+    function callCallable(fnObj, args, kwargs, line) {
+      tickStep(line);
+      if (fnObj instanceof PyBuiltin) {
+        return fnObj.fn(args, kwargs, line);
+      }
+      if (fnObj instanceof PyFunction) {
+        const localEnv = new PyEnv(fnObj.closureEnv);
+        fnObj.params.forEach((pName, idx) => {
+          if (idx < args.length) {
+            localEnv.set(pName, args[idx]);
+          } else if (Object.prototype.hasOwnProperty.call(kwargs, pName)) {
+            localEnv.set(pName, kwargs[pName]);
+          } else if (fnObj.defaults.has(pName)) {
+            localEnv.set(pName, fnObj.defaults.get(pName));
+          } else {
+            throw new PyError('TypeError', `${fnObj.name}() missing required argument: '${pName}'`, line);
+          }
+        });
+        try {
+          for (const stmt of fnObj.body) {
+            execStmt(stmt, localEnv);
+          }
+          return null;
+        } catch (sig) {
+          if (sig instanceof ReturnSignal) return sig.value;
+          throw sig;
+        }
+      }
+      throw new PyError('TypeError', `'${pyTypeName(fnObj)}' object is not callable`, line);
+    }
+
+    function assignTarget(targetAst, val, env) {
+      if (targetAst.kind === 'Name') {
+        env.set(targetAst.id, val);
+        return;
+      }
+      if (targetAst.kind === 'Tuple' || targetAst.kind === 'List') {
+        const arr = pyToIterableArray(val, targetAst.line);
+        if (arr.length !== targetAst.elts.length) {
+          throw new PyError('ValueError', `not enough / too many values to unpack (expected ${targetAst.elts.length}, got ${arr.length})`, targetAst.line);
+        }
+        targetAst.elts.forEach((elt, i) => assignTarget(elt, arr[i], env));
+        return;
+      }
+      if (targetAst.kind === 'Subscript') {
+        const obj = evalExpr(targetAst.value, env);
+        const idx = evalExpr(targetAst.index, env);
+        if (Array.isArray(obj)) {
+          const realIdx = idx < 0 ? obj.length + idx : idx;
+          if (realIdx < 0 || realIdx >= obj.length) throw new PyError('IndexError', 'list assignment index out of range', targetAst.line);
+          obj[realIdx] = val;
+          return;
+        }
+        if (obj instanceof PyDict) {
+          obj.set(idx, val);
+          return;
+        }
+        throw new PyError('TypeError', `'${pyTypeName(obj)}' object does not support item assignment`, targetAst.line);
+      }
+      throw new PyError('SyntaxError', 'cannot assign to expression', targetAst.line);
+    }
+
+    function findRootEnv(env) {
+      let cur = env;
+      while (cur.parent) cur = cur.parent;
+      return cur;
+    }
+
+    function execStmt(stmt, env) {
+      tickStep(stmt.line);
+      switch (stmt.kind) {
+        case 'Pass':
+          return null;
+        case 'Break':
+          throw new BreakSignal();
+        case 'Continue':
+          throw new ContinueSignal();
+        case 'Return':
+          throw new ReturnSignal(stmt.value ? evalExpr(stmt.value, env) : null);
+        case 'Import': {
+          const std = findRootEnv(env).__stdMods;
+          for (const { modName, alias } of stmt.names) {
+            if (!std[modName]) {
+              throw new PyError('ModuleNotFoundError', `No module named '${modName}'`, stmt.line, 'Available modules in Stage 2: csv, math, statistics, json. (Pandas comes in Stage 3!)');
+            }
+            env.set(alias, std[modName]);
+          }
+          return null;
+        }
+        case 'FromImport': {
+          const std = findRootEnv(env).__stdMods;
+          const mod = std[stmt.modName];
+          if (!mod) throw new PyError('ModuleNotFoundError', `No module named '${stmt.modName}'`, stmt.line);
+          for (const { sym, alias } of stmt.names) {
+            if (!(sym in mod.attrs)) throw new PyError('ImportError', `cannot import name '${sym}' from '${stmt.modName}'`, stmt.line);
+            env.set(alias, mod.attrs[sym]);
+          }
+          return null;
+        }
+        case 'Assign': {
+          const val = evalExpr(stmt.value, env);
+          assignTarget(stmt.target, val, env);
+          return null;
+        }
+        case 'AugAssign': {
+          const curVal = evalExpr(stmt.target, env);
+          const rightVal = evalExpr(stmt.value, env);
+          const updated = applyBinOp(stmt.op, curVal, rightVal, stmt.line);
+          assignTarget(stmt.target, updated, env);
+          return null;
+        }
+        case 'If': {
+          if (pyTruthy(evalExpr(stmt.test, env))) {
+            for (const s of stmt.body) execStmt(s, env);
+            return null;
+          }
+          for (const el of stmt.elifs) {
+            if (pyTruthy(evalExpr(el.test, env))) {
+              for (const s of el.body) execStmt(s, env);
+              return null;
+            }
+          }
+          for (const s of stmt.orelse) execStmt(s, env);
+          return null;
+        }
+        case 'For': {
+          const iterObj = evalExpr(stmt.iter, env);
+          const items = pyToIterableArray(iterObj, stmt.line);
+          for (const item of items) {
+            tickStep(stmt.line);
+            assignTarget(stmt.target, item, env);
+            try {
+              for (const s of stmt.body) execStmt(s, env);
+            } catch (sig) {
+              if (sig instanceof BreakSignal) break;
+              if (sig instanceof ContinueSignal) continue;
+              throw sig;
+            }
+          }
+          return null;
+        }
+        case 'While': {
+          while (pyTruthy(evalExpr(stmt.test, env))) {
+            tickStep(stmt.line);
+            try {
+              for (const s of stmt.body) execStmt(s, env);
+            } catch (sig) {
+              if (sig instanceof BreakSignal) break;
+              if (sig instanceof ContinueSignal) continue;
+              throw sig;
+            }
+          }
+          return null;
+        }
+        case 'Def': {
+          const defaultMap = new Map();
+          stmt.defaults.forEach((dAst, idx) => {
+            if (dAst) defaultMap.set(stmt.params[idx], evalExpr(dAst, env));
+          });
+          const fn = new PyFunction(stmt.name, stmt.params, defaultMap, stmt.body, env);
+          env.set(stmt.name, fn);
+          return null;
+        }
+        case 'With': {
+          const ctx = evalExpr(stmt.contextExpr, env);
+          if (stmt.optionalVar) env.set(stmt.optionalVar, ctx);
+          try {
+            for (const s of stmt.body) execStmt(s, env);
+          } finally {
+            if (ctx instanceof PyFile) ctx.close();
+          }
+          return null;
+        }
+        case 'ExprStmt':
+          return evalExpr(stmt.expr, env);
+      }
+    }
+
+    function applyBinOp(op, l, r, line) {
+      if (op === '+') {
+        if (typeof l === 'number' && typeof r === 'number') return l + r;
+        if (typeof l === 'string' && typeof r === 'string') return l + r;
+        if (Array.isArray(l) && Array.isArray(r)) return [...l, ...r];
+        if (l instanceof PyTuple && r instanceof PyTuple) return new PyTuple([...l.items, ...r.items]);
+        throw new PyError('TypeError', `unsupported operand type(s) for +: '${pyTypeName(l)}' and '${pyTypeName(r)}'`, line, 'In Python, you cannot add str + int directly! Use f"{text}{num}" or str(num).');
+      }
+      if (op === '-') {
+        if (l instanceof PySet && r instanceof PySet) {
+          return new PySet(l.values().filter(x => !r.has(x)));
+        }
+        if (typeof l === 'number' && typeof r === 'number') return l - r;
+      }
+      if (op === '|') {
+        if (l instanceof PySet && r instanceof PySet) return new PySet([...l.values(), ...r.values()]);
+      }
+      if (op === '&') {
+        if (l instanceof PySet && r instanceof PySet) return new PySet(l.values().filter(x => r.has(x)));
+      }
+      if (op === '*') {
+        if (typeof l === 'number' && typeof r === 'number') return l * r;
+        if (typeof l === 'string' && typeof r === 'number') return l.repeat(Math.max(0, r));
+        if (typeof l === 'number' && typeof r === 'string') return r.repeat(Math.max(0, l));
+        if (Array.isArray(l) && typeof r === 'number') {
+          const out = [];
+          for (let i = 0; i < r; i++) out.push(...l);
+          return out;
+        }
+      }
+      if (op === '/') {
+        if (r === 0) throw new PyError('ZeroDivisionError', 'division by zero', line);
+        return l / r;
+      }
+      if (op === '//') {
+        if (r === 0) throw new PyError('ZeroDivisionError', 'integer division or modulo by zero', line);
+        return Math.floor(l / r);
+      }
+      if (op === '%') {
+        if (r === 0) throw new PyError('ZeroDivisionError', 'integer division or modulo by zero', line);
+        return ((l % r) + r) % r;
+      }
+      if (op === '**') return Math.pow(l, r);
+      throw new PyError('TypeError', `unsupported operand type(s) for ${op}: '${pyTypeName(l)}' and '${pyTypeName(r)}'`, line);
+    }
+
+    function formatFStringValue(val, spec) {
+      if (!spec) return pyStr(val);
+      const floatMatch = spec.match(/^(,?)\.(\d+)f$/);
+      if (floatMatch && typeof val === 'number') {
+        const useComma = floatMatch[1] === ',';
+        const decimals = parseInt(floatMatch[2], 10);
+        let s = val.toFixed(decimals);
+        if (useComma) {
+          const [intPart, decPart] = s.split('.');
+          s = Number(intPart).toLocaleString('en-US') + (decPart !== undefined ? '.' + decPart : '');
+        }
+        return s;
+      }
+      if (spec === ',' && typeof val === 'number') {
+        return val.toLocaleString('en-US');
+      }
+      return pyStr(val);
+    }
+
+    function evalFString(raw, env, line) {
+      let out = '';
+      let i = 0;
+      while (i < raw.length) {
+        if (raw[i] === '{' && raw[i + 1] === '{') { out += '{'; i += 2; continue; }
+        if (raw[i] === '}' && raw[i + 1] === '}') { out += '}'; i += 2; continue; }
+        if (raw[i] === '{') {
+          let depth = 1;
+          let j = i + 1;
+          let colonIdx = -1;
+          let inStr = null;
+          while (j < raw.length && depth > 0) {
+            const c = raw[j];
+            if (inStr) {
+              if (c === inStr && raw[j - 1] !== '\\') inStr = null;
+            } else if (c === '"' || c === "'") {
+              inStr = c;
+            } else if (c === '{') depth++;
+            else if (c === '}') depth--;
+            else if (c === ':' && depth === 1 && colonIdx === -1) colonIdx = j;
+            if (depth > 0) j++;
+          }
+          const inner = raw.slice(i + 1, j);
+          let exprSrc = inner;
+          let fmtSpec = '';
+          if (colonIdx !== -1) {
+            exprSrc = raw.slice(i + 1, colonIdx);
+            fmtSpec = raw.slice(colonIdx + 1, j);
+          }
+          const subAst = parsePython(exprSrc);
+          if (subAst.body.length > 0 && subAst.body[0].kind === 'ExprStmt') {
+            const val = evalExpr(subAst.body[0].expr, env);
+            out += formatFStringValue(val, fmtSpec);
+          }
+          i = j + 1;
+        } else {
+          out += raw[i];
+          i++;
+        }
+      }
+      return out;
+    }
+
+    function getAttributeOrMethod(obj, attr, line) {
+      if (obj instanceof PyModule) {
+        if (attr in obj.attrs) return obj.attrs[attr];
+        throw new PyError('AttributeError', `module '${obj.name}' has no attribute '${attr}'`, line);
+      }
+
+      if (typeof obj === 'string') {
+        const strMethods = {
+          lower: () => obj.toLowerCase(),
+          upper: () => obj.toUpperCase(),
+          title: () => obj.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()),
+          strip: args => {
+            if (!args[0]) return obj.trim();
+            const chars = args[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return obj.replace(new RegExp(`^[${chars}]+|[${chars}]+$`, 'g'), '');
+          },
+          lstrip: () => obj.trimStart(),
+          rstrip: () => obj.trimEnd(),
+          split: args => {
+            const maxsplit = args[1] !== undefined ? Number(args[1]) : -1;
+            if (args[0] === undefined || args[0] === null) {
+              const trimmed = obj.trim();
+              if (!trimmed) return [];
+              if (maxsplit < 0) return trimmed.split(/\s+/);
+              const out = [];
+              let rest = trimmed;
+              for (let c = 0; c < maxsplit; c++) {
+                const m = rest.match(/\s+/);
+                if (!m) break;
+                out.push(rest.slice(0, m.index));
+                rest = rest.slice(m.index + m[0].length);
+              }
+              out.push(rest);
+              return out;
+            }
+            const sep = String(args[0]);
+            if (maxsplit < 0) return obj.split(sep);
+            const parts = obj.split(sep);
+            if (parts.length <= maxsplit + 1) return parts;
+            return [...parts.slice(0, maxsplit), parts.slice(maxsplit).join(sep)];
+          },
+          join: args => pyToIterableArray(args[0], line).map(x => pyStr(x)).join(obj),
+          replace: args => obj.split(String(args[0])).join(String(args[1] ?? '')),
+          startswith: args => obj.startsWith(String(args[0])),
+          endswith: args => obj.endsWith(String(args[0])),
+          find: args => obj.indexOf(String(args[0])),
+          count: args => (args[0] ? obj.split(String(args[0])).length - 1 : 0),
+          isdigit: () => /^\d+$/.test(obj),
+          isalpha: () => /^[a-zA-Z]+$/.test(obj)
+        };
+        if (attr in strMethods) return new PyBuiltin(`str.${attr}`, strMethods[attr]);
+      }
+
+      if (Array.isArray(obj)) {
+        const listMethods = {
+          append: args => { obj.push(args[0]); return null; },
+          extend: args => { obj.push(...pyToIterableArray(args[0], line)); return null; },
+          insert: args => { obj.splice(args[0], 0, args[1]); return null; },
+          pop: args => {
+            if (obj.length === 0) throw new PyError('IndexError', 'pop from empty list', line);
+            if (args[0] === undefined) return obj.pop();
+            const idx = args[0] < 0 ? obj.length + args[0] : args[0];
+            return obj.splice(idx, 1)[0];
+          },
+          remove: args => {
+            const idx = obj.findIndex(x => pyEquals(x, args[0]));
+            if (idx === -1) throw new PyError('ValueError', 'list.remove(x): x not in list', line);
+            obj.splice(idx, 1);
+            return null;
+          },
+          clear: () => { obj.length = 0; return null; },
+          copy: () => [...obj],
+          count: args => obj.filter(x => pyEquals(x, args[0])).length,
+          index: args => {
+            const idx = obj.findIndex(x => pyEquals(x, args[0]));
+            if (idx === -1) throw new PyError('ValueError', `${pyRepr(args[0])} is not in list`, line);
+            return idx;
+          },
+          reverse: () => { obj.reverse(); return null; },
+          sort: (_, kwargs) => {
+            const rev = Boolean(kwargs.reverse);
+            const keyFn = kwargs.key;
+            obj.sort((a, b) => {
+              const ka = keyFn ? callCallable(keyFn, [a], {}, line) : a;
+              const kb = keyFn ? callCallable(keyFn, [b], {}, line) : b;
+              const cmp = ka < kb ? -1 : ka > kb ? 1 : 0;
+              return rev ? -cmp : cmp;
+            });
+            return null;
+          }
+        };
+        if (attr in listMethods) return new PyBuiltin(`list.${attr}`, listMethods[attr]);
+      }
+
+      if (obj instanceof PyDict) {
+        const dictMethods = {
+          keys: () => obj.keys(),
+          values: () => obj.values(),
+          items: () => obj.items(),
+          get: args => obj.get(args[0], args[1] !== undefined ? args[1] : null),
+          pop: args => {
+            if (obj.has(args[0])) return obj.delete(args[0]);
+            if (args.length > 1) return args[1];
+            throw new PyError('KeyError', pyRepr(args[0]), line);
+          },
+          update: args => {
+            if (args[0] instanceof PyDict) {
+              for (const [k, v] of args[0].map.entries()) obj.set(k, v);
+            }
+            return null;
+          },
+          clear: () => { obj.map.clear(); return null; },
+          copy: () => new PyDict(Array.from(obj.map.entries()))
+        };
+        if (attr in dictMethods) return new PyBuiltin(`dict.${attr}`, dictMethods[attr]);
+      }
+
+      if (obj instanceof PySet) {
+        const setMethods = {
+          add: args => { obj.add(args[0]); return null; },
+          remove: args => {
+            if (!obj.delete(args[0])) throw new PyError('KeyError', pyRepr(args[0]), line);
+            return null;
+          },
+          discard: args => { obj.delete(args[0]); return null; },
+          union: args => new PySet([...obj.values(), ...pyToIterableArray(args[0], line)]),
+          intersection: args => {
+            const other = new PySet(pyToIterableArray(args[0], line));
+            return new PySet(obj.values().filter(x => other.has(x)));
+          },
+          difference: args => {
+            const other = new PySet(pyToIterableArray(args[0], line));
+            return new PySet(obj.values().filter(x => !other.has(x)));
+          }
+        };
+        if (attr in setMethods) return new PyBuiltin(`set.${attr}`, setMethods[attr]);
+      }
+
+      if (obj instanceof PyFile) {
+        const fileMethods = {
+          read: () => obj.read(),
+          readlines: () => obj.readlines(),
+          write: args => obj.write(args[0]),
+          close: () => { obj.close(); return null; }
+        };
+        if (attr in fileMethods) return new PyBuiltin(`file.${attr}`, fileMethods[attr]);
+      }
+
+      throw new PyError('AttributeError', `'${pyTypeName(obj)}' object has no attribute '${attr}'`, line);
+    }
+
+    function evalSlice(seq, lower, upper, step, line) {
+      if (step === 0) throw new PyError('ValueError', 'slice step cannot be zero', line);
+      const isStr = typeof seq === 'string';
+      const isTup = seq instanceof PyTuple;
+      const arr = isStr ? Array.from(seq) : isTup ? seq.items : seq;
+      if (!Array.isArray(arr)) throw new PyError('TypeError', `'${pyTypeName(seq)}' object is not subscriptable`, line);
+
+      const len = arr.length;
+      const st = step === null ? 1 : step;
+      let start, stop;
+      if (st > 0) {
+        start = lower === null ? 0 : (lower < 0 ? Math.max(0, len + lower) : Math.min(len, lower));
+        stop = upper === null ? len : (upper < 0 ? Math.max(0, len + upper) : Math.min(len, upper));
+      } else {
+        start = lower === null ? len - 1 : (lower < 0 ? len + lower : Math.min(len - 1, lower));
+        stop = upper === null ? -1 : (upper < 0 ? len + upper : upper);
+      }
+
+      const out = [];
+      if (st > 0) {
+        for (let i = start; i < stop; i += st) out.push(arr[i]);
+      } else {
+        for (let i = start; i > stop; i += st) if (i >= 0 && i < len) out.push(arr[i]);
+      }
+      if (isStr) return out.join('');
+      if (isTup) return new PyTuple(out);
+      return out;
+    }
+
+    function evalExpr(expr, env) {
+      tickStep(expr.line);
+      switch (expr.kind) {
+        case 'Literal':
+          return expr.value;
+        case 'FString':
+          return evalFString(expr.raw, env, expr.line);
+        case 'Name':
+          return env.get(expr.id, expr.line);
+        case 'List':
+          return expr.elts.map(e => evalExpr(e, env));
+        case 'Tuple':
+          return new PyTuple(expr.elts.map(e => evalExpr(e, env)));
+        case 'Set':
+          return new PySet(expr.elts.map(e => evalExpr(e, env)));
+        case 'Dict': {
+          const d = new PyDict();
+          expr.keys.forEach((kAst, idx) => {
+            d.set(evalExpr(kAst, env), evalExpr(expr.values[idx], env));
+          });
+          return d;
+        }
+        case 'ListComp': {
+          const out = [];
+          const compEnv = new PyEnv(env);
+          const items = pyToIterableArray(evalExpr(expr.comp.iter, env), expr.line);
+          for (const item of items) {
+            assignTarget(expr.comp.target, item, compEnv);
+            if (expr.comp.ifs.every(cond => pyTruthy(evalExpr(cond, compEnv)))) {
+              out.push(evalExpr(expr.elt, compEnv));
+            }
+          }
+          return out;
+        }
+        case 'SetComp': {
+          const out = new PySet();
+          const compEnv = new PyEnv(env);
+          const items = pyToIterableArray(evalExpr(expr.comp.iter, env), expr.line);
+          for (const item of items) {
+            assignTarget(expr.comp.target, item, compEnv);
+            if (expr.comp.ifs.every(cond => pyTruthy(evalExpr(cond, compEnv)))) {
+              out.add(evalExpr(expr.elt, compEnv));
+            }
+          }
+          return out;
+        }
+        case 'DictComp': {
+          const out = new PyDict();
+          const compEnv = new PyEnv(env);
+          const items = pyToIterableArray(evalExpr(expr.comp.iter, env), expr.line);
+          for (const item of items) {
+            assignTarget(expr.comp.target, item, compEnv);
+            if (expr.comp.ifs.every(cond => pyTruthy(evalExpr(cond, compEnv)))) {
+              out.set(evalExpr(expr.keyExpr, compEnv), evalExpr(expr.valExpr, compEnv));
+            }
+          }
+          return out;
+        }
+        case 'IfExp':
+          return pyTruthy(evalExpr(expr.test, env)) ? evalExpr(expr.body, env) : evalExpr(expr.orelse, env);
+        case 'Lambda':
+          return new PyFunction('<lambda>', expr.params, new Map(), [{ kind: 'Return', value: expr.bodyExpr, line: expr.line }], env);
+        case 'UnaryOp': {
+          const v = evalExpr(expr.operand, env);
+          if (expr.op === 'not') return !pyTruthy(v);
+          if (expr.op === '-') return -v;
+          if (expr.op === '+') return +v;
+          return v;
+        }
+        case 'BoolOp': {
+          const left = evalExpr(expr.left, env);
+          if (expr.op === 'or') return pyTruthy(left) ? left : evalExpr(expr.right, env);
+          return !pyTruthy(left) ? left : evalExpr(expr.right, env);
+        }
+        case 'BinOp':
+          return applyBinOp(expr.op, evalExpr(expr.left, env), evalExpr(expr.right, env), expr.line);
+        case 'Compare': {
+          let left = evalExpr(expr.left, env);
+          for (let i = 0; i < expr.ops.length; i++) {
+            const op = expr.ops[i];
+            const right = evalExpr(expr.comparators[i], env);
+            let ok = false;
+            if (op === '==') ok = pyEquals(left, right);
+            else if (op === '!=') ok = !pyEquals(left, right);
+            else if (op === '<') ok = left < right;
+            else if (op === '<=') ok = left <= right;
+            else if (op === '>') ok = left > right;
+            else if (op === '>=') ok = left >= right;
+            else if (op === 'is') ok = left === right;
+            else if (op === 'is not') ok = left !== right;
+            else if (op === 'in' || op === 'not in') {
+              let found = false;
+              if (typeof right === 'string') found = right.includes(String(left));
+              else if (right instanceof PyDict) found = right.has(left);
+              else if (right instanceof PySet) found = right.has(left);
+              else found = pyToIterableArray(right, expr.line).some(x => pyEquals(x, left));
+              ok = op === 'in' ? found : !found;
+            }
+            if (!ok) return false;
+            left = right;
+          }
+          return true;
+        }
+        case 'Subscript': {
+          const obj = evalExpr(expr.value, env);
+          const idx = evalExpr(expr.index, env);
+          if (Array.isArray(obj) || typeof obj === 'string' || obj instanceof PyTuple) {
+            const arr = obj instanceof PyTuple ? obj.items : obj;
+            const realIdx = idx < 0 ? arr.length + idx : idx;
+            if (realIdx < 0 || realIdx >= arr.length) {
+              throw new PyError('IndexError', `${pyTypeName(obj)} index out of range (got ${idx}, length is ${arr.length})`, expr.line);
+            }
+            return arr[realIdx];
+          }
+          if (obj instanceof PyDict) {
+            if (!obj.has(idx)) {
+              throw new PyError('KeyError', `${pyRepr(idx)} not found in dict`, expr.line, `Use dict.get(${pyRepr(idx)}) if a key might be missing!`);
+            }
+            return obj.get(idx);
+          }
+          throw new PyError('TypeError', `'${pyTypeName(obj)}' object is not subscriptable`, expr.line);
+        }
+        case 'Slice': {
+          const obj = evalExpr(expr.value, env);
+          const lo = expr.lower ? evalExpr(expr.lower, env) : null;
+          const hi = expr.upper ? evalExpr(expr.upper, env) : null;
+          const st = expr.step ? evalExpr(expr.step, env) : null;
+          return evalSlice(obj, lo, hi, st, expr.line);
+        }
+        case 'Attribute': {
+          const obj = evalExpr(expr.value, env);
+          return getAttributeOrMethod(obj, expr.attr, expr.line);
+        }
+        case 'Call': {
+          const fnObj = evalExpr(expr.func, env);
+          const args = expr.args.map(a => evalExpr(a, env));
+          const kwargs = {};
+          expr.kwargs.forEach(kw => { kwargs[kw.key] = evalExpr(kw.value, env); });
+          return callCallable(fnObj, args, kwargs, expr.line);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. EIGHT GUIDED PYTHON FOUNDATION MODULES (Runway to Pandas!)
+    // =========================================================================
+    const MODULES = [
+      {
+        id: 0,
+        filename: 'lesson_01_types.py',
+        title: '1. Variables, Data Types & f-Strings',
+        why: 'In Python, values carry types automatically (str, int, float, bool). f-Strings (f"...") let you embed calculations directly inside text reports.',
+        goal: 'Update net_revenue so it equals revenue * (1 + tax_rate) (which should be 1320.0), then press Ctrl+Enter!',
+        starter: `# Module 1: Variables, Types & f-Strings
+city = "Hanoi"
+orders = 4
+revenue = 1200
+tax_rate = 0.10
+
+# TODO: Replace 0 below with: revenue * (1 + tax_rate)
+net_revenue = 0
+
+print(f"City: {city} | Orders: {orders} | Net Revenue: \${net_revenue:.2f}")
+`,
+        solution: `city = "Hanoi"
+orders = 4
+revenue = 1200
+tax_rate = 0.10
+net_revenue = revenue * (1 + tax_rate)
+print(f"City: {city} | Orders: {orders} | Net Revenue: \${net_revenue:.2f}")`,
+        verify: (env, output) => {
+          return env.vars.has('city') && Math.abs((env.vars.get('net_revenue') || 0) - 1320) < 0.01 && output.trim().length > 0;
+        }
+      },
+      {
+        id: 1,
+        filename: 'lesson_02_strings.py',
+        title: '2. Cleaning Messy Text & Numbers',
+        why: 'Real data exports have extra spaces, weird casing ("  hAnOi "), and currency symbols ("$1,200"). Mastering .strip(), .title(), .replace(), and int() prepares you directly for Pandas .str methods!',
+        goal: 'Clean raw_price (" $1,200  ") into the integer 1200 inside clean_price.',
+        starter: `# Module 2: Cleaning Messy Data Strings
+raw_line = "  hAnOi | $1,200  "
+parts = raw_line.strip().split("|")
+
+raw_city = parts[0]
+raw_price = parts[1]
+
+# 1. Clean raw_city -> "Hanoi"
+clean_city = raw_city.strip().title()
+
+# 2. TODO: Strip spaces, .replace("$", ""), .replace(",", ""), and wrap in int(...)
+clean_price = 0
+
+print(f"Cleaned -> {clean_city}: {clean_price} (type: {type(clean_price)})")
+`,
+        solution: `raw_line = "  hAnOi | $1,200  "
+parts = raw_line.strip().split("|")
+clean_city = parts[0].strip().title()
+clean_price = int(parts[1].strip().replace("$", "").replace(",", ""))
+print(f"Cleaned -> {clean_city}: {clean_price} (type: {type(clean_price)})")`,
+        verify: (env) => env.vars.get('clean_city') === 'Hanoi' && env.vars.get('clean_price') === 1200
+      },
+      {
+        id: 2,
+        filename: 'lesson_03_lists.py',
+        title: '3. Lists, Indexing, Slicing & Aggregations',
+        why: 'A Pandas Series (table column) builds on Python lists! Indexing (0, -1), slicing ([:3]), .append(), and sum()/len() are daily analytics tools.',
+        goal: 'Append 600 to revenues, slice the first 3 items into first_three, and compute avg_revenue = sum(revenues) / len(revenues).',
+        starter: `# Module 3: Lists & Slicing
+revenues = [1200, 350, 85, 45, 1450]
+
+# 1. TODO: Append 600 to revenues using revenues.append(600)
+
+
+# 2. TODO: Slice the first 3 items from revenues (revenues[:3])
+first_three = []
+
+# 3. Compute average revenue
+avg_revenue = sum(revenues) / len(revenues)
+
+print("All revenues:", revenues)
+print("First 3:", first_three, "| Latest:", revenues[-1])
+print(f"Average revenue: {avg_revenue:.2f}")
+`,
+        solution: `revenues = [1200, 350, 85, 45, 1450]
+revenues.append(600)
+first_three = revenues[:3]
+avg_revenue = sum(revenues) / len(revenues)
+print("All revenues:", revenues)
+print("First 3:", first_three, "| Avg:", round(avg_revenue, 2))`,
+        verify: (env) => {
+          const rev = env.vars.get('revenues');
+          const f3 = env.vars.get('first_three');
+          return Array.isArray(rev) && rev.length === 6 && rev[5] === 600 && Array.isArray(f3) && f3.length === 3 && Math.abs(env.vars.get('avg_revenue') - 621.666) < 1;
+        }
+      },
+      {
+        id: 3,
+        filename: 'lesson_04_dicts.py',
+        title: '4. Dictionaries (Key-Value Records)',
+        why: 'In Pandas, pd.DataFrame(orders) turns a list of dictionaries directly into a spreadsheet table! Watch the Tabular Preview on the left light up when you run this.',
+        goal: 'Append a 3rd dictionary record (e.g. DaNang with revenue 520) to orders so len(orders) is at least 3.',
+        starter: `# Module 4: Dictionaries & Structured Records
+orders = [
+    {"order_id": 1001, "city": "Hanoi", "revenue": 1200},
+    {"order_id": 1002, "city": "HoChiMinh", "revenue": 350},
+]
+
+# TODO: Create a 3rd dict (e.g. DaNang) and append it to orders!
+# Example: orders.append({"order_id": 1003, "city": "DaNang", "revenue": 520})
+
+
+print(f"Loaded {len(orders)} orders! First city: {orders[0]['city']}")
+# 👀 Look at the Live Tabular Preview on the left!
+`,
+        solution: `orders = [
+    {"order_id": 1001, "city": "Hanoi", "revenue": 1200},
+    {"order_id": 1002, "city": "HoChiMinh", "revenue": 350},
+]
+orders.append({"order_id": 1003, "city": "DaNang", "revenue": 520})
+print(f"Loaded {len(orders)} orders! Cities: {[o['city'] for o in orders]}")`,
+        verify: (env) => {
+          const ord = env.vars.get('orders');
+          return Array.isArray(ord) && ord.length >= 3 && ord.every(x => x instanceof PyDict);
+        }
+      },
+      {
+        id: 4,
+        filename: 'lesson_05_loops.py',
+        title: '5. Control Flow (if / elif / else & for Loops)',
+        why: 'Python uses 4-space indentation to define blocks. Filtering items in a loop teaches you the exact logic behind Pandas boolean masks (df[df["rev"] >= 300]).',
+        goal: 'Inside the loop, append rev to high_value_orders whenever rev >= 300.',
+        starter: `# Module 5: Conditionals & Loops
+revenues = [1200, 350, 85, 45, 1450, 600]
+high_value_orders = []
+
+for rev in revenues:
+    if rev >= 300:
+        # TODO: Append rev to high_value_orders here!
+        pass
+    print(f"Checked order: \${rev}")
+
+print("High value (>= 300):", high_value_orders)
+`,
+        solution: `revenues = [1200, 350, 85, 45, 1450, 600]
+high_value_orders = []
+for rev in revenues:
+    if rev >= 300:
+        high_value_orders.append(rev)
+print("High value (>= 300):", high_value_orders)`,
+        verify: (env) => {
+          const hv = env.vars.get('high_value_orders');
+          return Array.isArray(hv) && hv.length === 4 && hv.every(x => x >= 300);
+        }
+      },
+      {
+        id: 5,
+        filename: 'lesson_06_comprehensions.py',
+        title: '6. List & Dict Comprehensions (Pythonic Power)',
+        why: 'Comprehensions turn a 4-line loop+filter+transform into one clean expression: [transform(x) for x in items if condition(x)].',
+        goal: 'Write a list comprehension in taxed_big_orders that keeps revenues >= 100 and multiplies each by 1.1 (rounded to 2 decimals).',
+        starter: `# Module 6: List & Dict Comprehensions
+revenues = [1200, 350, 85, 45, 1450]
+
+# Example comprehension without filter:
+all_taxed = [round(r * 1.1, 2) for r in revenues]
+
+# TODO: Add 'if r >= 100' to filter only orders >= 100!
+taxed_big_orders = []
+
+print("All taxed:", all_taxed)
+print("Taxed big orders (>= 100):", taxed_big_orders)
+`,
+        solution: `revenues = [1200, 350, 85, 45, 1450]
+taxed_big_orders = [round(r * 1.1, 2) for r in revenues if r >= 100]
+print("Taxed big orders (>= 100):", taxed_big_orders)`,
+        verify: (env) => {
+          const t = env.vars.get('taxed_big_orders');
+          return Array.isArray(t) && t.length === 3 && Math.abs(t[0] - 1320) < 0.01;
+        }
+      },
+      {
+        id: 6,
+        filename: 'lesson_07_functions.py',
+        title: '7. Functions (def) & Lambda Sorting',
+        why: 'In Pandas, you pass custom functions and lambdas into df.apply(fn) to clean columns or compute custom business metrics.',
+        goal: 'Complete summarize_sales(values) so it returns {"count": ..., "total": ..., "mean": ...} and store summarize_sales(sample) in report.',
+        starter: `# Module 7: Reusable Functions & Lambdas
+def summarize_sales(values):
+    count = len(values)
+    total = sum(values)
+    # TODO: Compute mean = round(total / count, 2) and return a dict with "count", "total", "mean"
+    return {"count": count}
+
+sample = [1200, 350, 85, 45, 1450]
+report = summarize_sales(sample)
+print("KPI Summary:", report)
+`,
+        solution: `def summarize_sales(values):
+    count = len(values)
+    total = sum(values)
+    mean = round(total / count, 2)
+    return {"count": count, "total": total, "mean": mean}
+
+sample = [1200, 350, 85, 45, 1450]
+report = summarize_sales(sample)
+print("KPI Summary:", report)`,
+        verify: (env) => {
+          const rep = env.vars.get('report');
+          return rep instanceof PyDict && rep.get('count') === 5 && rep.get('total') === 3130 && Math.abs(rep.get('mean') - 626) < 0.01;
+        }
+      },
+      {
+        id: 7,
+        filename: 'lesson_08_csv_capstone.py',
+        title: '8. Capstone Bridge to Pandas: CSV Read & City GroupBy!',
+        why: 'Read datasets/sales_2026.csv with csv.DictReader and sum revenue per city! Once you build this in 10 lines of pure Python, Stage 3 Pandas (df.groupby("city")["revenue"].sum()) will make 100% intuitive sense!',
+        goal: 'Add int(row["revenue"]) into city_totals[city] inside the loop so Hanoi=1245, HoChiMinh=1800, DaNang=85.',
+        starter: `# Module 8 Capstone: Pure Python CSV GroupBy -> Ready for Pandas!
+import csv
+
+with open("datasets/sales_2026.csv") as f:
+    sales_rows = list(csv.DictReader(f))
+
+city_totals = {}
+for row in sales_rows:
+    city = row["city"]
+    rev = int(row["revenue"])
+    # TODO: Accumulate rev into city_totals[city] using city_totals.get(city, 0) + rev
+
+
+print(f"Loaded {len(sales_rows)} CSV rows!")
+print("Revenue by City:", city_totals)
+`,
+        solution: `import csv
+
+with open("datasets/sales_2026.csv") as f:
+    sales_rows = list(csv.DictReader(f))
+
+city_totals = {}
+for row in sales_rows:
+    city = row["city"]
+    rev = int(row["revenue"])
+    city_totals[city] = city_totals.get(city, 0) + rev
+
+print(f"Loaded {len(sales_rows)} CSV rows!")
+print("Revenue by City:", city_totals)`,
+        verify: (env) => {
+          const totals = env.vars.get('city_totals');
+          return totals instanceof PyDict && totals.get('Hanoi') === 1245 && totals.get('HoChiMinh') === 1800 && totals.get('DaNang') === 85;
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE & UI CONTROLLERS
+    // =========================================================================
+    const state = {
+      activeModule: 0,
+      completedModules: new Set(),
+      drafts: MODULES.map(m => m.starter),
+      env: null,
+      replHistory: [],
+      replIdx: 0,
+      nvimEnabled: false,
+      nvimMode: 'NORMAL', // 'NORMAL' | 'INSERT'
+      nvimYankLine: ''
+    };
+
+    const editorEl = document.getElementById('code-editor');
+    const gutterEl = document.getElementById('editor-gutter');
+    const consoleEl = document.getElementById('console-output');
+    const replInputEl = document.getElementById('repl-input');
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function appendConsole(html) {
+      const div = document.createElement('div');
+      div.className = 'whitespace-pre-wrap break-words leading-relaxed';
+      div.innerHTML = html;
+      consoleEl.appendChild(div);
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function updateGutter() {
+      const lineCount = Math.max(1, editorEl.value.split('\n').length);
+      const nums = [];
+      for (let i = 1; i <= lineCount; i++) nums.push(i);
+      gutterEl.innerHTML = nums.join('<br/>');
+      gutterEl.scrollTop = editorEl.scrollTop;
+    }
+
+    editorEl.addEventListener('scroll', () => {
+      gutterEl.scrollTop = editorEl.scrollTop;
+    });
+    editorEl.addEventListener('input', () => {
+      state.drafts[state.activeModule] = editorEl.value;
+      updateGutter();
+    });
+
+    // Render workspace data file pills
+    function renderDatasetFiles() {
+      const container = document.getElementById('dataset-files-list');
+      const previewEl = document.getElementById('dataset-preview');
+      container.innerHTML = '';
+      Object.keys(VIRTUAL_FILES).forEach(path => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--sidebar)] hover:border-[var(--primary)] font-mono text-xs transition';
+        btn.textContent = `📄 ${path}`;
+        btn.addEventListener('click', () => {
+          if (!previewEl.classList.contains('hidden') && previewEl.dataset.activePath === path) {
+            previewEl.classList.add('hidden');
+          } else {
+            previewEl.dataset.activePath = path;
+            previewEl.textContent = `# ${path}\n` + VIRTUAL_FILES[path];
+            previewEl.classList.remove('hidden');
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Render Live Variable Memory & DataFrame-style Table Preview!
+    function renderMemoryInspector() {
+      const container = document.getElementById('memory-inspector');
+      const badge = document.getElementById('var-count-badge');
+      const tableBox = document.getElementById('table-preview-box');
+      const tableNameEl = document.getElementById('table-var-name');
+      const tableContentEl = document.getElementById('table-preview-content');
+
+      if (!state.env) {
+        badge.textContent = '0 vars';
+        tableBox.classList.add('hidden');
+        return;
+      }
+
+      const builtins = state.env.__builtinNames;
+      const userEntries = [];
+      let candidateTable = null;
+
+      for (const [k, v] of state.env.vars.entries()) {
+        if (builtins.has(k)) continue;
+        userEntries.push([k, v]);
+        if (Array.isArray(v) && v.length > 0 && v.every(item => item instanceof PyDict)) {
+          candidateTable = { name: k, rows: v };
+        }
+      }
+
+      badge.textContent = `${userEntries.length} var${userEntries.length === 1 ? '' : 's'}`;
+
+      if (candidateTable) {
+        const cols = candidateTable.rows[0].keys();
+        const ths = cols.map(c => `<th class="px-2 py-1 border-b border-[var(--border)] text-left font-semibold">${escapeHtml(c)}</th>`).join('');
+        const trs = candidateTable.rows.slice(0, 8).map((r, idx) => {
+          const tds = cols.map(c => `<td class="px-2 py-1 border-b border-[var(--card-border)]">${escapeHtml(pyStr(r.get(c, '')))}</td>`).join('');
+          return `<tr><td class="px-2 py-1 border-b border-[var(--card-border)] text-[var(--muted-foreground)]">${idx}</td>${tds}</tr>`;
+        }).join('');
+        tableNameEl.textContent = `${candidateTable.name} (${candidateTable.rows.length} rows)`;
+        tableContentEl.innerHTML = `
+          <table class="w-full text-xs font-mono border-collapse">
+            <thead><tr><th class="px-2 py-1 border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">#</th>${ths}</tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+        `;
+        tableBox.classList.remove('hidden');
+      } else {
+        tableBox.classList.add('hidden');
+      }
+
+      if (userEntries.length === 0) {
+        container.innerHTML = `<div class="text-[var(--muted-foreground)] font-sans text-xs">No user variables defined yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = userEntries.map(([name, val]) => {
+        const tName = pyTypeName(val);
+        return `
+          <div class="p-2 rounded bg-[var(--sidebar)] border border-[var(--card-border)] flex flex-col gap-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--primary)]">${escapeHtml(name)}</span>
+              <span class="px-1.5 py-0.2 rounded text-[11px] bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${escapeHtml(tName)}</span>
+            </div>
+            <div class="text-[var(--foreground)] break-all">${escapeHtml(pyRepr(val, true))}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function runPythonScript() {
+      const mod = MODULES[state.activeModule];
+      const code = editorEl.value;
+      state.drafts[state.activeModule] = code;
+
+      let capturedOut = '';
+      let lineBuf = '';
+
+      const env = createGlobalEnv((text, end) => {
+        capturedOut += text + end;
+        lineBuf += text + end;
+      });
+
+      appendConsole(`<span class="text-[var(--muted-foreground)]">$ python ${escapeHtml(mod.filename)}</span>`);
+
+      try {
+        stepCounter = 0;
+        const ast = parsePython(code);
+        for (const stmt of ast.body) {
+          execStmt(stmt, env);
+        }
+        if (lineBuf.endsWith('\n')) lineBuf = lineBuf.slice(0, -1);
+        if (lineBuf.length > 0) {
+          appendConsole(escapeHtml(lineBuf));
+        } else {
+          appendConsole(`<span class="text-[var(--muted-foreground)]">(script finished with no printed output)</span>`);
+        }
+
+        state.env = env;
+        renderMemoryInspector();
+        renderDatasetFiles();
+
+        // Check module completion!
+        if (mod.verify(env, capturedOut)) {
+          const firstTime = !state.completedModules.has(mod.id);
+          state.completedModules.add(mod.id);
+          document.getElementById('progress-badge').textContent = `${state.completedModules.size} / ${MODULES.length}`;
+          if (firstTime) {
+            appendConsole(
+              `<span class="inline-block mt-1 px-2 py-1 rounded bg-[var(--sidebar)] border border-[var(--primary)] text-[var(--success)] font-sans font-semibold text-xs">✅ Completed ${escapeHtml(mod.title)}!${mod.id === 7 ? ' 🎉 Stage 2 Complete — You are ready for Stage 3: Pandas!' : ''}</span>`
+            );
+          }
+          renderModules();
+        }
+      } catch (err) {
+        if (err instanceof PyError) {
+          const loc = err.line ? ` (line ${err.line})` : '';
+          appendConsole(`<span class="text-[var(--error)] font-semibold">${escapeHtml(err.pyType)}${loc}: ${escapeHtml(err.message)}</span>`);
+          if (err.tip) {
+            appendConsole(`<span class="inline-block px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] text-[var(--primary)] font-sans text-xs">💡 Tutor Tip: ${escapeHtml(err.tip)}</span>`);
+          }
+        } else {
+          appendConsole(`<span class="text-[var(--error)]">RuntimeError: ${escapeHtml(err.message)}</span>`);
+        }
+      }
+    }
+
+    function evalReplLine(rawLine) {
+      const trimmed = rawLine.trim();
+      appendConsole(`<span class="text-[var(--success)] font-bold">&gt;&gt;&gt;</span> <span class="font-semibold">${escapeHtml(trimmed)}</span>`);
+      if (!trimmed) return;
+
+      state.replHistory.push(trimmed);
+      state.replIdx = state.replHistory.length;
+
+      if (trimmed === 'clear' || trimmed === 'clear()') {
+        consoleEl.innerHTML = '';
+        return;
+      }
+
+      let printed = '';
+      if (!state.env) {
+        state.env = createGlobalEnv((t, end) => { printed += t + end; });
+      } else {
+        // Rebind print output collector on existing live session!
+        state.env.set('print', new PyBuiltin('print', (args, kwargs) => {
+          const sep = kwargs.sep !== undefined ? pyStr(kwargs.sep) : ' ';
+          const end = kwargs.end !== undefined ? pyStr(kwargs.end) : '\n';
+          printed += args.map(a => pyStr(a)).join(sep) + end;
+          return null;
+        }));
+      }
+
+      try {
+        stepCounter = 0;
+        const ast = parsePython(trimmed);
+        let lastVal = null;
+        for (const stmt of ast.body) {
+          const res = execStmt(stmt, state.env);
+          if (stmt.kind === 'ExprStmt') lastVal = res;
+          else lastVal = null;
+        }
+        if (printed) {
+          appendConsole(escapeHtml(printed.endsWith('\n') ? printed.slice(0, -1) : printed));
+        }
+        if (lastVal !== null && lastVal !== undefined) {
+          appendConsole(`<span class="text-[var(--code-foreground)]">${escapeHtml(pyRepr(lastVal, true))}</span>`);
+        }
+        renderMemoryInspector();
+        renderDatasetFiles();
+
+        const mod = MODULES[state.activeModule];
+        if (!state.completedModules.has(mod.id) && mod.verify(state.env, printed)) {
+          state.completedModules.add(mod.id);
+          document.getElementById('progress-badge').textContent = `${state.completedModules.size} / ${MODULES.length}`;
+          appendConsole(`<span class="text-[var(--success)] font-sans font-semibold text-xs">✅ Completed ${escapeHtml(mod.title)} via REPL!</span>`);
+          renderModules();
+        }
+      } catch (err) {
+        if (err instanceof PyError) {
+          appendConsole(`<span class="text-[var(--error)] font-semibold">${escapeHtml(err.pyType)}: ${escapeHtml(err.message)}</span>`);
+          if (err.tip) appendConsole(`<span class="text-[var(--primary)] font-sans text-xs">💡 ${escapeHtml(err.tip)}</span>`);
+        } else {
+          appendConsole(`<span class="text-[var(--error)]">${escapeHtml(err.message)}</span>`);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. MODULE NAVIGATION & OPTIONAL NEOVIM KEYBINDINGS IN EDITOR
+    // =========================================================================
+    function selectModule(idx) {
+      if (idx < 0 || idx >= MODULES.length) return;
+      state.drafts[state.activeModule] = editorEl.value;
+      state.activeModule = idx;
+      const mod = MODULES[idx];
+      document.getElementById('active-filename').textContent = mod.filename;
+      editorEl.value = state.drafts[idx];
+      updateGutter();
+      renderModules();
+    }
+
+    function renderModules() {
+      const pillsEl = document.getElementById('module-pills');
+      pillsEl.innerHTML = '';
+      MODULES.forEach(m => {
+        const done = state.completedModules.has(m.id);
+        const active = m.id === state.activeModule;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `px-2.5 py-1 rounded-md text-xs font-semibold border transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : done
+            ? 'bg-[var(--sidebar)] text-[var(--success)] border-[var(--card-border)]'
+            : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)]'
+        }`;
+        b.textContent = `${done ? '✓ ' : ''}P${m.id + 1}`;
+        b.title = `Alt+${m.id + 1}: ${m.title}`;
+        b.addEventListener('click', () => selectModule(m.id));
+        pillsEl.appendChild(b);
+      });
+
+      document.getElementById('prev-module').disabled = state.activeModule === 0;
+      document.getElementById('next-module').disabled = state.activeModule === MODULES.length - 1;
+
+      const mod = MODULES[state.activeModule];
+      const done = state.completedModules.has(mod.id);
+      document.getElementById('module-body').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="text-sm font-bold">${escapeHtml(mod.title)}</h3>
+          <span class="px-2 py-0.5 rounded text-xs font-semibold shrink-0 ${done ? 'bg-[var(--sidebar)] text-[var(--success)]' : 'bg-[var(--sidebar)] text-[var(--warning)]'}">
+            ${done ? 'Completed' : 'In Progress'}
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mod.why)}</p>
+        <div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] text-xs space-y-1">
+          <div><strong>🎯 Goal:</strong> ${escapeHtml(mod.goal)}</div>
+          <div class="text-[var(--muted-foreground)]">Press <kbd class="px-1 rounded bg-[var(--card)] border border-[var(--card-border)] font-mono">Ctrl+Enter</kbd> to run <code class="font-mono">${escapeHtml(mod.filename)}</code>, then test variables live in the <code class="font-mono">&gt;&gt;&gt;</code> REPL!</div>
+        </div>
+      `;
+    }
+
+    // Optional Neovim modal keybindings on the Python code editor!
+    const nvimBtn = document.getElementById('btn-toggle-nvim');
+    const nvimBadge = document.getElementById('nvim-mode-indicator');
+    const nvimExBar = document.getElementById('nvim-ex-bar');
+    const nvimExInput = document.getElementById('nvim-ex-input');
+    let nvimPending = '';
+
+    function syncNvimUI() {
+      nvimBtn.textContent = `NVIM Keys: ${state.nvimEnabled ? 'ON' : 'OFF'} (Alt+V)`;
+      nvimBtn.className = state.nvimEnabled
+        ? 'px-2.5 py-1 rounded border border-[var(--success)] bg-[var(--sidebar)] text-[var(--success)] text-xs font-mono font-bold transition'
+        : 'px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono transition';
+      if (state.nvimEnabled) {
+        nvimBadge.classList.remove('hidden');
+        nvimBadge.textContent = state.nvimMode;
+        nvimBadge.className = state.nvimMode === 'INSERT'
+          ? 'px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--success)] text-[var(--primary-foreground)]'
+          : 'px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]';
+      } else {
+        nvimBadge.classList.add('hidden');
+        nvimExBar.classList.add('hidden');
+        nvimExBar.classList.remove('flex');
+      }
+    }
+
+    function toggleNvimMode() {
+      state.nvimEnabled = !state.nvimEnabled;
+      state.nvimMode = 'NORMAL';
+      nvimPending = '';
+      syncNvimUI();
+      editorEl.focus();
+    }
+
+    nvimBtn.addEventListener('click', toggleNvimMode);
+
+    function moveTextareaCursorLineCol(deltaRow, deltaCol, toLineEdge = null) {
+      const text = editorEl.value;
+      const lines = text.split('\n');
+      const pos = editorEl.selectionStart;
+      let acc = 0, row = 0, col = 0;
+      for (let r = 0; r < lines.length; r++) {
+        if (pos <= acc + lines[r].length) { row = r; col = pos - acc; break; }
+        acc += lines[r].length + 1;
+      }
+      row = Math.max(0, Math.min(lines.length - 1, row + deltaRow));
+      if (toLineEdge === 'start') col = 0;
+      else if (toLineEdge === 'end') col = lines[row].length;
+      else col = Math.max(0, Math.min(lines[row].length, col + deltaCol));
+
+      let newPos = 0;
+      for (let r = 0; r < row; r++) newPos += lines[r].length + 1;
+      newPos += col;
+      editorEl.setSelectionRange(newPos, newPos);
+      return { lines, row, col, newPos };
+    }
+
+    editorEl.addEventListener('keydown', (e) => {
+      // Run script on Ctrl+Enter or Cmd+Enter
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runPythonScript();
+        return;
+      }
+
+      // Tab inserts 4 spaces in Python editor
+      if (e.key === 'Tab' && (!state.nvimEnabled || state.nvimMode === 'INSERT')) {
+        e.preventDefault();
+        const start = editorEl.selectionStart;
+        const end = editorEl.selectionEnd;
+        editorEl.value = editorEl.value.slice(0, start) + '    ' + editorEl.value.slice(end);
+        editorEl.setSelectionRange(start + 4, start + 4);
+        state.drafts[state.activeModule] = editorEl.value;
+        return;
+      }
+
+      if (!state.nvimEnabled || e.altKey || e.ctrlKey || e.metaKey) return;
+
+      if (state.nvimMode === 'INSERT') {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          state.nvimMode = 'NORMAL';
+          syncNvimUI();
+        }
+        return;
+      }
+
+      // NVIM NORMAL MODE inside Code Editor!
+      e.preventDefault();
+      if (nvimPending) {
+        const seq = nvimPending + e.key;
+        nvimPending = '';
+        const info = moveTextareaCursorLineCol(0, 0);
+        if (seq === 'dd') {
+          state.nvimYankLine = info.lines[info.row];
+          if (info.lines.length > 1) info.lines.splice(info.row, 1);
+          else info.lines[0] = '';
+          editorEl.value = info.lines.join('\n');
+          state.drafts[state.activeModule] = editorEl.value;
+          updateGutter();
+        } else if (seq === 'yy') {
+          state.nvimYankLine = info.lines[info.row];
+        } else if (seq === 'gg') {
+          editorEl.setSelectionRange(0, 0);
+        }
+        return;
+      }
+
+      if (e.key === 'd' || e.key === 'y' || e.key === 'g') { nvimPending = e.key; return; }
+      if (e.key === 'h' || e.key === 'ArrowLeft') moveTextareaCursorLineCol(0, -1);
+      else if (e.key === 'l' || e.key === 'ArrowRight') moveTextareaCursorLineCol(0, 1);
+      else if (e.key === 'j' || e.key === 'ArrowDown') moveTextareaCursorLineCol(1, 0);
+      else if (e.key === 'k' || e.key === 'ArrowUp') moveTextareaCursorLineCol(-1, 0);
+      else if (e.key === '0') moveTextareaCursorLineCol(0, 0, 'start');
+      else if (e.key === '$') moveTextareaCursorLineCol(0, 0, 'end');
+      else if (e.key === 'G') editorEl.setSelectionRange(editorEl.value.length, editorEl.value.length);
+      else if (e.key === 'i') { state.nvimMode = 'INSERT'; syncNvimUI(); }
+      else if (e.key === 'a') { moveTextareaCursorLineCol(0, 1); state.nvimMode = 'INSERT'; syncNvimUI(); }
+      else if (e.key === 'A') { moveTextareaCursorLineCol(0, 0, 'end'); state.nvimMode = 'INSERT'; syncNvimUI(); }
+      else if (e.key === 'I') { moveTextareaCursorLineCol(0, 0, 'start'); state.nvimMode = 'INSERT'; syncNvimUI(); }
+      else if (e.key === 'o') {
+        const info = moveTextareaCursorLineCol(0, 0, 'end');
+        info.lines.splice(info.row + 1, 0, '');
+        editorEl.value = info.lines.join('\n');
+        updateGutter();
+        moveTextareaCursorLineCol(1, 0, 'start');
+        state.nvimMode = 'INSERT';
+        syncNvimUI();
+      } else if (e.key === 'p' && state.nvimYankLine !== '') {
+        const info = moveTextareaCursorLineCol(0, 0);
+        info.lines.splice(info.row + 1, 0, state.nvimYankLine);
+        editorEl.value = info.lines.join('\n');
+        state.drafts[state.activeModule] = editorEl.value;
+        updateGutter();
+      } else if (e.key === 'x') {
+        const pos = editorEl.selectionStart;
+        if (pos < editorEl.value.length && editorEl.value[pos] !== '\n') {
+          editorEl.value = editorEl.value.slice(0, pos) + editorEl.value.slice(pos + 1);
+          editorEl.setSelectionRange(pos, pos);
+          state.drafts[state.activeModule] = editorEl.value;
+        }
+      } else if (e.key === ':') {
+        nvimExBar.classList.remove('hidden');
+        nvimExBar.classList.add('flex');
+        nvimExInput.value = '';
+        nvimExInput.focus();
+      }
+    });
+
+    nvimExInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        nvimExBar.classList.add('hidden');
+        nvimExBar.classList.remove('flex');
+        editorEl.focus();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const cmd = nvimExInput.value.trim();
+        nvimExBar.classList.add('hidden');
+        nvimExBar.classList.remove('flex');
+        if (cmd === 'w' || cmd === 'wq' || cmd === 'run') {
+          runPythonScript();
+        }
+        editorEl.focus();
+      }
+    });
+
+    // REPL Form & History
+    document.getElementById('repl-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = replInputEl.value;
+      replInputEl.value = '';
+      evalReplLine(val);
+    });
+
+    replInputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.replHistory.length > 0 && state.replIdx > 0) {
+          state.replIdx--;
+          replInputEl.value = state.replHistory[state.replIdx];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (state.replIdx < state.replHistory.length - 1) {
+          state.replIdx++;
+          replInputEl.value = state.replHistory[state.replIdx];
+        } else {
+          state.replIdx = state.replHistory.length;
+          replInputEl.value = '';
+        }
+      }
+    });
+
+    consoleEl.addEventListener('click', () => {
+      if (window.getSelection().toString().length === 0) replInputEl.focus();
+    });
+
+    // Buttons & Global Shortcuts
+    document.getElementById('btn-run-script').addEventListener('click', runPythonScript);
+    document.getElementById('btn-load-solution').addEventListener('click', () => {
+      editorEl.value = MODULES[state.activeModule].solution;
+      state.drafts[state.activeModule] = editorEl.value;
+      updateGutter();
+      editorEl.focus();
+    });
+    document.getElementById('btn-reset-lesson').addEventListener('click', () => {
+      editorEl.value = MODULES[state.activeModule].starter;
+      state.drafts[state.activeModule] = editorEl.value;
+      updateGutter();
+      editorEl.focus();
+    });
+    document.getElementById('btn-clear-console').addEventListener('click', () => {
+      consoleEl.innerHTML = '';
+    });
+    document.getElementById('prev-module').addEventListener('click', () => selectModule(state.activeModule - 1));
+    document.getElementById('next-module').addEventListener('click', () => selectModule(state.activeModule + 1));
+
+    const cheatPanel = document.getElementById('cheatsheet-panel');
+    document.getElementById('btn-toggle-cheatsheet').addEventListener('click', () => cheatPanel.classList.toggle('hidden'));
+    document.getElementById('btn-close-cheatsheet').addEventListener('click', () => cheatPanel.classList.add('hidden'));
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runPythonScript();
+        return;
+      }
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key >= '1' && e.key <= '8') {
+        e.preventDefault();
+        selectModule(parseInt(e.key, 10) - 1);
+      } else if (e.key === '[' || e.code === 'BracketLeft') {
+        e.preventDefault();
+        selectModule((state.activeModule - 1 + MODULES.length) % MODULES.length);
+      } else if (e.key === ']' || e.code === 'BracketRight') {
+        e.preventDefault();
+        selectModule((state.activeModule + 1) % MODULES.length);
+      } else if (e.key.toLowerCase() === 'v') {
+        e.preventDefault();
+        toggleNvimMode();
+      } else if (e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        replInputEl.focus();
+      } else if (e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        editorEl.focus();
+      }
+    });
+
+    // Boot
+    appendConsole(
+`<span class="font-bold text-[var(--primary)]">Python 3.12.7 Foundation Lab Ready!</span>
+• Edit code above and press <code class="font-bold">Ctrl+Enter</code> (or click <strong>▶ Run Script</strong>) to run and inspect variables in memory.
+• Use the <code class="font-bold text-[var(--success)]">&gt;&gt;&gt;</code> REPL below to test expressions live, or press <code class="font-bold">Alt+V</code> to practice with Neovim keys!`
+    );
+    renderDatasetFiles();
+    selectModule(0);
+  </script>
+</body>
+</html>

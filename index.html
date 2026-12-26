@@ -48,6 +48,27 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5 min-h-screen">
   <div class="max-w-7xl mx-auto space-y-4">
 
+    <!-- Multi-Stage Academy Navigation Bar -->
+    <nav class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-bold text-[var(--muted-foreground)] uppercase tracking-wider mr-1">Learning Path:</span>
+        <a href="./index.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          1. Terminal &amp; Neovim Lab
+        </a>
+        <span class="text-[var(--muted-foreground)]">→</span>
+        <a href="./python.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--sidebar)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition">
+          2. Python Foundations Lab
+        </a>
+        <span class="text-[var(--muted-foreground)]">→</span>
+        <span class="px-3 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] opacity-75">
+          3. Pandas Data Lab (Next)
+        </span>
+      </div>
+      <a href="./python.html" class="font-semibold text-[var(--primary)] hover:underline">
+        Go to Stage 2: Python Foundations →
+      </a>
+    </nav>
+
     <!-- Header & Roadmap Banner -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div class="space-y-1 min-w-0">
@@ -329,10 +350,15 @@
   </div>
 
   <script>
-    // Theme Switcher for Standalone Browser / GitHub Pages
+    // Theme Switcher for Standalone Browser / GitHub Pages (persisted across stages)
     const themeBtn = document.getElementById('btn-theme-toggle');
+    if (localStorage.getItem('lab-theme') === 'light') {
+      document.documentElement.classList.remove('dark');
+      themeBtn.textContent = '🌙 Dark';
+    }
     themeBtn.addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('lab-theme', isDark ? 'dark' : 'light');
       themeBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
     });
 
