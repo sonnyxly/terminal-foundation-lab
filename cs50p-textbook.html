@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eleven Missions — an interactive CS50P textbook</title>
+  <style>
+    :root {
+      --background: #fdfcf9; --card: #f4f2ec; --border: #d5d0c4;
+      --foreground: #22242a; --muted-foreground: #5d6068;
+      --primary: #1d5fc4; --primary-foreground: #ffffff;
+      --success: #14733a; --error: #b3261e;
+    }
+    html.dark {
+      --background: #14171d; --card: #1d2129; --border: #373d49;
+      --foreground: #e4e2dc; --muted-foreground: #a3a8b3;
+      --primary: #7db0ff; --primary-foreground: #10131a;
+      --success: #62d08c; --error: #ff8f86;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--foreground); font: 18px/1.7 Georgia, "Times New Roman", serif; font-variant-numeric: lining-nums; }
+    #column { max-width: 700px; margin: 0 auto; padding: 24px 20px 80px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    header a { font-size: 22px; font-weight: bold; color: inherit; text-decoration: none; }
+    header .home { font-size: 16px; font-weight: normal; margin-left: auto; color: var(--primary); text-decoration: underline; }
+    a { color: var(--primary); }
+    h1 { font-size: 34px; line-height: 1.25; margin: 40px 0 16px; text-wrap: balance; }
+    h2 { font-size: 24px; line-height: 1.3; margin: 48px 0 12px; }
+    code, pre, textarea { font-family: ui-monospace, Consolas, Menlo, monospace; }
+    code { font-size: 0.86em; background: var(--card); padding: 1px 4px; border-radius: 3px; overflow-wrap: break-word; }
+    pre { font-size: 15px; line-height: 1.5; background: var(--card); padding: 12px 14px; margin: 16px 0; overflow-x: auto; border-radius: 4px; }
+    pre code { font-size: inherit; background: none; padding: 0; }
+    button { font: 600 14px/1 system-ui, sans-serif; padding: 10px 14px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--foreground); cursor: pointer; }
+    button:hover { border-color: var(--primary); }
+    button.run { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+    button:disabled { opacity: 0.6; cursor: default; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    nav { font: 15px/1.5 system-ui, sans-serif; margin-top: 20px; }
+    nav ol { list-style: none; margin: 0; padding: 0; }
+    nav li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+    nav [aria-current] { color: inherit; font-weight: 700; text-decoration: none; }
+    nav .count { color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    summary { cursor: pointer; }
+    .chapter { display: none; }
+    .chapter.open { display: block; }
+    .side { font-size: 16px; line-height: 1.6; margin: 28px 0; padding: 14px 18px; border: 1px solid var(--border); border-radius: 4px; }
+    .side h3 { margin: 0 0 6px; font-size: 17px; }
+    .side p { margin: 0 0 10px; }
+    .side p:last-child { margin: 0; }
+    py-ex, py-quiz { display: block; margin: 28px 0; padding: 16px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; }
+    py-ex p, py-quiz p { margin: 0 0 8px; }
+    py-ex code, py-quiz code { background: var(--background); }
+    py-ex .note, py-quiz .hint { font-size: 16px; color: var(--muted-foreground); }
+    textarea { display: block; width: 100%; margin: 12px 0; padding: 12px; font-size: 16px; line-height: 1.5; tab-size: 4; white-space: pre; overflow-x: auto; resize: vertical; color: var(--foreground); background: var(--background); border: 1px solid var(--border); border-radius: 4px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .verdict { font: 600 15px/1.5 system-ui, sans-serif; margin: 12px 0 0; }
+    .verdict:empty { display: none; }
+    .verdict.good { color: var(--success); }
+    .verdict.bad { color: var(--error); }
+    py-ex pre { background: var(--background); white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0 0; }
+    py-ex pre[hidden] { display: none; }
+    .opt { border-top: 1px solid var(--border); padding: 10px 0; }
+    .opt label { display: flex; gap: 10px; cursor: pointer; }
+    .opt input { width: 18px; height: 18px; margin: 6px 0 0; flex: none; }
+    .opt .hint { display: none; margin: 6px 0 0 28px; }
+    .marked .hint { display: block; }
+    .marked .good .hint::before { content: "Right. "; font-weight: bold; color: var(--success); }
+    .marked .bad .hint::before { content: "Not quite. "; font-weight: bold; color: var(--error); }
+    .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); }
+    footer { margin-top: 40px; font-size: 14px; color: var(--muted-foreground); }
+  </style>
+</head>
+<body>
+<div id="column">
+  <header><a href="#front">Eleven Missions</a><a class="home" href="./index.html">Home</a><button id="theme">Light / dark</button></header>
+  <nav aria-label="Chapters"><details id="toc" open><summary>Chapters</summary><ol></ol></details></nav>
+  <main>
+<section class="chapter" id="front">
+<h1>Front Matter</h1>
+<p>Between 1968 and 1972, eleven Apollo missions carried astronauts into space. Six of them landed on the Moon and came home with rocks. This book asks one question about them, and it takes eleven chapters to answer it properly: <strong>did NASA get better at collecting Moon rocks?</strong></p>
+<p>On the way you will learn the Python taught in Harvard's CS50P, one chapter per week of the course.</p>
+<h2>How to use this book</h2>
+<p><strong>Do the exercises.</strong> The text is short on purpose. Most of your time should go into the boxes like the one below, and being stuck in them for a while is a normal part of learning.</p>
+<py-ex id="f-1"><p>This is a code editor. Run the program, then change it and run it again.</p><p class="note">Press Shift+Enter to run. The first run is slow because your browser is downloading Python itself. To leave the editor with the keyboard, press Esc and then Tab.</p>
+<script type="text/python" data-r="start">
+print("Hello, Moon")
+</script></py-ex>
+<p><strong>Predict before you run.</strong> We are not here to memorise rules. We are here to build a picture of what the computer does. Before each run, say what you think will be printed. When you are wrong, you have found the exact spot where your picture needs fixing.</p>
+<p><strong>Read the error messages.</strong> Start from the last line. It names the problem, and the line above it usually shows where.</p>
+<h2>The dataset</h2>
+<p>Every chapter uses the same small table. Here are three of its eleven rows:</p>
+<pre>mission,launch_date,crew,duration,samples_kg
+Apollo 10,1969-05-18,"Stafford, Young, Cernan","8 days, 3 minutes, 23 seconds",
+Apollo 11,1969-07-16,"Armstrong, Collins, Aldrin","8 days, 3 hours, 18 minutes, 35 seconds",21.55
+Apollo 12,1969-11-14,"Conrad, Gordon, Bean","10 days, 4 hours, 36 minutes, 24 seconds",34.30</pre>
+<p>Real data is a little untidy, and so is this. Apollo 10 has no rock weight because it never landed, and its duration skips the hours because there were none. Those gaps will cause us trouble later, which is why they are useful.</p>
+<h2>Practice problems</h2>
+<p>Each chapter ends with a practice problem close to one from the CS50P problem sets. The code runs in real Python and is tested on several inputs, so any correct solution passes, even if it looks different from mine. Your work is saved in this browser.</p>
+</section>
+
+<section class="chapter" id="ch0">
+<h1>0. The First Suitcase</h1>
+<p>Apollo 11 brought back 47.51 pounds of rock and soil, about the weight of a full suitcase. Our table is in kilograms, though, and suppose the weight reaches us as text: <code>"47.51 lb"</code>.</p>
+<p>Our task is to write a tool that turns <code>"47.51 lb"</code> into <code>21.55</code>. It sounds tiny, but it needs the three ideas that every Python program is made of: values, variables and functions.</p>
+<h2>Values Have Types</h2>
+<p>Every value in Python has a type. <code>8</code> is an <code>int</code> (a whole number), <code>47.51</code> is a <code>float</code> (a number with a decimal point) and <code>"Apollo"</code> is a <code>str</code> (text, always in quotes).</p>
+<p>The type decides what an operation means.</p>
+<py-ex id="c0-1"><p>Predict the two lines this prints, then run it.</p>
+<script type="text/python" data-r="start">
+print(8 + 3)
+print("8" + "3")
+</script></py-ex>
+<p>Were you surprised by <code>83</code>? For numbers, <code>+</code> adds. For strings, <code>+</code> joins. Python never looks inside the quotes and thinks "that looks like a number".</p>
+<py-ex id="c0-2"><p>Run this program and read the error. Then fix it so that it prints <code>11</code>.</p><p class="note"><code>int("8")</code> gives the number 8. <code>float("47.51")</code> does the same for decimals.</p>
+<script type="text/python" data-r="start">
+days = "8"
+print(days + 3)
+</script>
+<script type="text/python" data-r="solution">
+days = "8"
+print(int(days) + 3)
+</script></py-ex>
+<h2>Variables Are Names</h2>
+<p>The line <code>days = "8"</code> gives a value a name. Read <code>=</code> as "is now the name for", not as "equals". The right side is worked out first, and then the name on the left is attached to the result.</p>
+<py-ex id="c0-3"><p>Predict what this prints. Does <code>pounds</code> change when <code>rocks</code> does?</p>
+<script type="text/python" data-r="start">
+rocks = 47.51
+pounds = rocks
+rocks = 0
+print(pounds)
+</script></py-ex>
+<p>It doesn't. <code>pounds = rocks</code> attached a second name to the value 47.51. Moving the name <code>rocks</code> somewhere else leaves <code>pounds</code> where it was.</p>
+<h2>Cleaning Text</h2>
+<p>Strings carry their own tools, called methods. You call one by putting a dot after the string.</p>
+<pre>"  apollo ".strip()             gives  "apollo"
+"apollo 11".title()            gives  "Apollo 11"
+"$50.00".removeprefix("$")     gives  "50.00"
+"15%".removesuffix("%")        gives  "15"</pre>
+<p>Each method returns a <em>new</em> string and leaves the old one alone. If you don't give the result a name, it is lost.</p>
+<py-ex id="c0-4"><p>This should print <code>47.51</code> without the unit, but it doesn't. Fix it.</p>
+<script type="text/python" data-r="start">
+weight = "47.51 lb"
+weight.removesuffix(" lb")
+print(weight)
+</script>
+<script type="text/python" data-r="solution">
+weight = "47.51 lb"
+weight = weight.removesuffix(" lb")
+print(weight)
+</script></py-ex>
+<p>To put values inside text, write an <code>f</code> before the quotes and use braces. After a colon you can say how to format the value: <code>.2f</code> means two digits after the decimal point.</p>
+<py-ex id="c0-5"><p>One pound is 0.45359237 kg. Change the last line so that it prints <code>Apollo 11 returned 21.55 kg</code>.</p>
+<script type="text/python" data-r="start">
+kg = 47.51 * 0.45359237
+print(f"Apollo 11 returned {kg} kg")
+</script>
+<script type="text/python" data-r="solution">
+kg = 47.51 * 0.45359237
+print(f"Apollo 11 returned {kg:.2f} kg")
+</script></py-ex>
+<div class="side"><h3>Asking the user</h3><p><code>input("Weight: ")</code> shows a question, waits, and gives back what the person typed. It <em>always</em> gives back a string, even if they typed a number, so <code>input()</code> and <code>float()</code> often travel together.</p></div>
+<py-ex id="c0-6" data-stdin='["47.51"]'><p>In this exercise the user types <code>47.51</code>. Fix the program so that it prints double the weight.</p><p class="note">Before you fix it, predict what "double" means for a string.</p>
+<script type="text/python" data-r="start">
+pounds = input("Weight: ")
+print(pounds * 2)
+</script>
+<script type="text/python" data-r="solution">
+pounds = float(input("Weight: "))
+print(pounds * 2)
+</script></py-ex>
+<h2>Functions</h2>
+<p>We have five more missions to convert, and we don't want to copy our code five times. A function is a piece of code with a name. Values go in as <em>parameters</em>, and one value comes out with <code>return</code>.</p>
+<pre>def double(x):
+    return x * 2</pre>
+<p>The indented lines belong to the function. They don't run when Python reads <code>def</code>. They run when you <em>call</em> it, as in <code>double(5)</code>. When the call finishes, imagine it being replaced by the value it returned.</p>
+<p>That last sentence explains the most common beginner mistake.</p>
+<py-ex id="c0-7"><p>This prints <code>10</code> and then crashes. Work out why, and change one word so that it prints <code>11</code>.</p>
+<script type="text/python" data-r="start">
+def double(x):
+    print(x * 2)
+
+print(double(5) + 1)
+</script>
+<script type="text/python" data-r="solution">
+def double(x):
+    return x * 2
+
+print(double(5) + 1)
+</script></py-ex>
+<p><code>print</code> shows a value to a human. <code>return</code> hands a value back to the program. A function without <code>return</code> gives back the special value <code>None</code>, and <code>None + 1</code> makes no sense.</p>
+<py-quiz><p><strong>Select the statements that are true.</strong></p><p class="note">Read the explanations even if you get everything right.</p>
+<div class="opt" data-true><code>"4" * 3</code> is a valid expression.<p class="hint">Multiplying a string by a whole number repeats it, so this is <code>"444"</code>.</p></div>
+<div class="opt"><code>int("47.51")</code> gives <code>47</code>.<p class="hint">It raises a <code>ValueError</code>, because the text isn't a whole number. <code>int(47.51)</code>, without quotes, does give 47.</p></div>
+<div class="opt" data-true><code>input()</code> gives a string even if the user types <code>5</code>.<p class="hint">It always gives a string. Converting it is your job.</p></div>
+<div class="opt">After <code>name = "apollo"</code>, the line <code>name.title()</code> changes <code>name</code>.<p class="hint">It makes a new string and throws it away. You need <code>name = name.title()</code>.</p></div>
+</py-quiz>
+<p>Now you have everything you need for our task.</p>
+<py-ex id="c0-8"><p>Write <code>lb_to_kg(text)</code>. It takes text like <code>"47.51 lb"</code> and returns the weight in kilograms as a number, rounded to two decimals.</p><p class="note"><code>round(x, 2)</code> rounds to two decimals. Don't use an f-string here: we want a number back, not text.</p>
+<script type="text/python" data-r="start">
+def lb_to_kg(text):
+    ...
+
+print(lb_to_kg("47.51 lb"))
+</script>
+<script type="text/python" data-r="solution">
+def lb_to_kg(text):
+    pounds = float(text.removesuffix(" lb"))
+    return round(pounds * 0.45359237, 2)
+
+print(lb_to_kg("47.51 lb"))
+</script>
+<script type="text/python" data-r="check">
+got = lb_to_kg("47.51 lb")
+assert got is not None, "lb_to_kg returned None. Did you forget return?"
+assert not isinstance(got, str), "lb_to_kg returned text. Return a number."
+assert abs(got - 21.55) < 0.001, f'lb_to_kg("47.51 lb") gave {got}, but it should be 21.55.'
+assert abs(lb_to_kg("243.40 lb") - 110.40) < 0.011, "Apollo 17's 243.40 lb should give about 110.4."
+</script></py-ex>
+<h2>Recap</h2>
+<p>Values have types, variables are names for values, and functions turn values into other values. If you can picture a call being replaced by what it returns, you have the most important idea in this book.</p>
+<p>Our function treats every input the same way. In the next chapter, our programs start making decisions.</p>
+<h2>Practice: Tip Calculator</h2>
+<py-ex id="p0"><p>Write <code>dollars_to_float(d)</code>, which turns <code>"$50.00"</code> into <code>50.0</code>, and <code>percent_to_float(p)</code>, which turns <code>"15%"</code> into <code>0.15</code>.</p>
+<script type="text/python" data-r="start">
+def dollars_to_float(d):
+    ...
+
+def percent_to_float(p):
+    ...
+
+def main():
+    dollars = dollars_to_float("$50.00")
+    percent = percent_to_float("15%")
+    print(f"Leave ${dollars * percent:.2f}")
+
+main()
+</script>
+<script type="text/python" data-r="solution">
+def dollars_to_float(d):
+    return float(d.removeprefix("$"))
+
+def percent_to_float(p):
+    return float(p.removesuffix("%")) / 100
+
+def main():
+    dollars = dollars_to_float("$50.00")
+    percent = percent_to_float("15%")
+    print(f"Leave ${dollars * percent:.2f}")
+
+main()
+</script>
+<script type="text/python" data-r="check">
+assert dollars_to_float("$50.00") == 50.0, 'dollars_to_float("$50.00") should be 50.0.'
+assert dollars_to_float("$7.25") == 7.25, 'dollars_to_float("$7.25") should be 7.25.'
+assert abs(percent_to_float("15%") - 0.15) < 1e-9, 'percent_to_float("15%") should be 0.15.'
+assert abs(percent_to_float("20%") - 0.2) < 1e-9, 'percent_to_float("20%") should be 0.2.'
+</script></py-ex>
+</section>
+
+<section class="chapter" id="ch1">
+<h1>1. Who Landed?</h1>
+<p>Everyone knows Apollo 11. Fewer people can say what Apollo 9 did. It never went near the Moon: it tested the lander in orbit around the Earth. Apollo 8 and 10 circled the Moon without landing. Apollo 13 was meant to land, but an oxygen tank exploded on the way, and the crew looped around the Moon and came home.</p>
+<p>If we compare rock weights without knowing who had a chance to collect any, our answer will be nonsense. Our task is to write a function that says what each mission did.</p>
+<h2>True and False</h2>
+<p>A comparison is a question, and its answer is a value: <code>True</code> or <code>False</code>. These two values have their own type, <code>bool</code>.</p>
+<py-ex id="c1-1"><p>Predict all four answers before you run this.</p><p class="note"><code>=</code> gives a name to a value. <code>==</code> asks whether two values are equal.</p>
+<script type="text/python" data-r="start">
+number = 13
+print(number == 13)
+print(number != 13)
+print(11 <= number <= 17)
+print("13" == 13)
+</script></py-ex>
+<p>The third line reads the way you would write it in maths. The fourth is <code>False</code> because a string is never equal to a number, whatever it contains.</p>
+<h2>The if Block</h2>
+<p>An <code>if</code> block runs its indented lines only when its question is <code>True</code>. You can add more questions with <code>elif</code> and a catch-all with <code>else</code>.</p>
+<pre>if &lt;question&gt;:
+    ...
+elif &lt;question&gt;:
+    ...
+else:
+    ...</pre>
+<p>Picture Python walking down the questions from the top. It stops at the <em>first</em> one that is true, runs that block and skips all the rest. This means the order matters.</p>
+<py-ex id="c1-2"><p>Apollo 17 returned 110.4 kg, but this program calls it a small haul. Fix it so that it prints <code>huge</code>.</p><p class="note">Follow Python's walk from the top. Where does it stop?</p>
+<script type="text/python" data-r="start">
+kg = 110.4
+if kg > 0:
+    print("small")
+elif kg > 50:
+    print("large")
+elif kg > 100:
+    print("huge")
+</script>
+<script type="text/python" data-r="solution">
+kg = 110.4
+if kg > 100:
+    print("huge")
+elif kg > 50:
+    print("large")
+elif kg > 0:
+    print("small")
+</script></py-ex>
+<h2>Joining Questions</h2>
+<p>You can combine questions with <code>and</code>, <code>or</code> and <code>not</code>. They look like English, and that is the danger.</p>
+<py-ex id="c1-3"><p>Apollo 11 did not stay in Earth orbit, but this program says it did. Run it, then fix the condition so that it prints <code>went further</code>.</p>
+<script type="text/python" data-r="start">
+number = 11
+if number == 7 or 9:
+    print("Earth orbit")
+else:
+    print("went further")
+</script>
+<script type="text/python" data-r="solution">
+number = 11
+if number == 7 or number == 9:
+    print("Earth orbit")
+else:
+    print("went further")
+</script></py-ex>
+<p>Python reads the line as <code>(number == 7) or (9)</code>. So what is the truth value of 9? In Python, almost anything can be used as a yes-or-no question. Zero, <code>None</code> and empty things such as <code>""</code> count as false. Everything else counts as true, including 9. The condition was therefore true for every mission.</p>
+<p>When you compare one value with several others, <code>in</code> is shorter and harder to get wrong: <code>number in (7, 9)</code>.</p>
+<h2>Leaving Early</h2>
+<p><code>return</code> ends a function immediately. This lets us deal with special cases first and forget about them.</p>
+<py-ex id="c1-4"><p>Complete <code>has_rocks(text)</code>. It should return <code>False</code> if the text is empty and <code>True</code> otherwise.</p><p class="note">In our table, a mission without samples has the empty string <code>""</code>. This can be done in one line, but any way is fine.</p>
+<script type="text/python" data-r="start">
+def has_rocks(text):
+    if text == "":
+        ...
+    ...
+
+print(has_rocks("21.55"))
+print(has_rocks(""))
+</script>
+<script type="text/python" data-r="solution">
+def has_rocks(text):
+    if text == "":
+        return False
+    return True
+
+print(has_rocks("21.55"))
+print(has_rocks(""))
+</script>
+<script type="text/python" data-r="check">
+assert has_rocks("21.55") is True, 'has_rocks("21.55") should be True.'
+assert has_rocks("") is False, 'has_rocks("") should be False.'
+</script></py-ex>
+<div class="side"><h3>match</h3><p>When you compare one value with a list of fixed possibilities, there is a tidier form:</p>
+<pre>match number:
+    case 7 | 9:
+        return "Earth orbit"
+    case _:
+        return "something else"</pre>
+<p>The <code>|</code> means "or", and <code>_</code> matches anything. Unlike <code>if</code>, it is safe to list plain values here.</p></div>
+<py-quiz><p><strong>Select the conditions that are true when <code>name = "Apollo 13"</code>.</strong></p>
+<div class="opt" data-true><code>"13" in name</code><p class="hint">For strings, <code>in</code> asks whether one piece of text appears inside another.</p></div>
+<div class="opt"><code>name == "apollo 13"</code><p class="hint">Strings are compared letter by letter, and <code>A</code> is not <code>a</code>. Use <code>name.lower()</code> first if you want to ignore capitals.</p></div>
+<div class="opt" data-true><code>name == "Apollo 11" or "Apollo 12"</code><p class="hint">This is the mistake from before. A non-empty string counts as true, so the whole condition does too.</p></div>
+<div class="opt" data-true><code>name.endswith(("11", "13"))</code><p class="hint"><code>endswith</code> accepts several endings at once if you wrap them in an extra pair of parentheses.</p></div>
+<div class="opt"><code>not name</code><p class="hint"><code>name</code> isn't empty, so it counts as true, and <code>not</code> turns it around.</p></div>
+</py-quiz>
+<p>Now we can sort out the missions.</p>
+<py-ex id="c1-5"><p>Write <code>outcome(number)</code>. It returns <code>"Earth orbit"</code> for 7 and 9, <code>"lunar orbit"</code> for 8 and 10, <code>"aborted"</code> for 13, <code>"landed"</code> for the other missions from 11 to 17, and <code>"unknown"</code> for anything else.</p>
+<script type="text/python" data-r="start">
+def outcome(number):
+    ...
+
+print(outcome(9))
+print(outcome(13))
+print(outcome(17))
+</script>
+<script type="text/python" data-r="solution">
+def outcome(number):
+    if number in (7, 9):
+        return "Earth orbit"
+    elif number in (8, 10):
+        return "lunar orbit"
+    elif number == 13:
+        return "aborted"
+    elif 11 <= number <= 17:
+        return "landed"
+    else:
+        return "unknown"
+
+print(outcome(9))
+print(outcome(13))
+print(outcome(17))
+</script>
+<script type="text/python" data-r="check">
+wanted = {7: "Earth orbit", 8: "lunar orbit", 9: "Earth orbit", 10: "lunar orbit", 11: "landed", 12: "landed",
+          13: "aborted", 14: "landed", 15: "landed", 16: "landed", 17: "landed", 18: "unknown", 1: "unknown"}
+for n, w in wanted.items():
+    got = outcome(n)
+    assert got == w, f"outcome({n}) gave {got!r}, but it should be {w!r}."
+</script></py-ex>
+<p>Notice that 13 has to be tested before the range 11 to 17. If you put the range first, the crew of Apollo 13 lands on the Moon.</p>
+<h2>Recap</h2>
+<p>A condition is a value, either true or false. An <code>if</code> chain is a walk from the top that stops at the first true answer. Most bugs in conditions come from questions in the wrong order, or from <code>or</code> being read as English.</p>
+<p>We still have to call <code>outcome</code> by hand for each mission. In the next chapter, we'll let the computer do the repeating.</p>
+<h2>Practice: File Extensions</h2>
+<py-ex id="p1"><p>Write <code>mime_type(filename)</code>. It returns <code>"image/gif"</code> for .gif, <code>"image/jpeg"</code> for .jpg and .jpeg, <code>"image/png"</code> for .png, <code>"application/pdf"</code> for .pdf, and <code>"application/octet-stream"</code> for anything else. Ignore capitals and spaces around the name.</p>
+<script type="text/python" data-r="start">
+def mime_type(filename):
+    ...
+
+print(mime_type(" photo.JPEG "))
+</script>
+<script type="text/python" data-r="solution">
+def mime_type(filename):
+    name = filename.strip().lower()
+    if name.endswith(".gif"):
+        return "image/gif"
+    elif name.endswith((".jpg", ".jpeg")):
+        return "image/jpeg"
+    elif name.endswith(".png"):
+        return "image/png"
+    elif name.endswith(".pdf"):
+        return "application/pdf"
+    else:
+        return "application/octet-stream"
+
+print(mime_type(" photo.JPEG "))
+</script>
+<script type="text/python" data-r="check">
+for name, w in {"a.gif": "image/gif", "a.jpg": "image/jpeg", " photo.JPEG ": "image/jpeg", "x.png": "image/png",
+                "Report.PDF": "application/pdf", "notes.txt": "application/octet-stream", "png": "application/octet-stream"}.items():
+    got = mime_type(name)
+    assert got == w, f"mime_type({name!r}) gave {got!r}, but it should be {w!r}."
+</script></py-ex>
+</section>
+
+<section class="chapter" id="ch2">
+<h1>2. The Whole Haul</h1>
+<p>In 1969, Apollo 11 came back with 21.55 kg of the Moon. By the end of 1972, five more landings had added to the pile. How much is there in total, and which mission brought the most?</p>
+<p>You could do six numbers on a calculator. But we want a program that would work just as well for six thousand, and for that we need two new things: a place to keep many values, and a way to visit each of them.</p>
+<h2>Lists</h2>
+<p>A list holds values in order. You reach one by its position, counting from <strong>zero</strong>. Negative positions count from the end.</p>
+<py-ex id="c2-1"><p>Predict the three lines, then run it.</p>
+<script type="text/python" data-r="start">
+samples = [21.55, 34.30, 42.80, 76.70, 95.20, 110.40]
+print(samples[1])
+print(samples[-1])
+print(len(samples))
+</script></py-ex>
+<p>Why start at zero? Think of the position as "how many steps from the start". The first item is zero steps away. It follows that the last item of six is number 5, and <code>samples[6]</code> is an error.</p>
+<h2>The for Loop</h2>
+<p>A <code>for</code> loop takes the items one by one. Each time around, it attaches the name you chose to the next item and runs the indented lines.</p>
+<py-ex id="c2-2"><p>Edit this loop so that it prints each weight in <strong>grams</strong>, as a whole number.</p><p class="note">There are 1000 grams in a kilogram. Use <code>round()</code> with one argument to get a whole number.</p>
+<script type="text/python" data-r="start">
+samples = [21.55, 34.30, 42.80]
+for kg in samples:
+    print(kg)
+</script>
+<script type="text/python" data-r="solution">
+samples = [21.55, 34.30, 42.80]
+for kg in samples:
+    print(round(kg * 1000))
+</script></py-ex>
+<h2>Accumulating</h2>
+<p>To find a total, we need something that remembers. We make a variable before the loop and update it inside. This pattern turns up everywhere.</p>
+<py-ex id="c2-3"><p>This should print the total of all six missions, but it prints only <code>110.4</code>. Move one line to fix it.</p><p class="note">Ask yourself what happens to <code>total</code> each time around the loop.</p>
+<script type="text/python" data-r="start">
+samples = [21.55, 34.30, 42.80, 76.70, 95.20, 110.40]
+for kg in samples:
+    total = 0
+    total = total + kg
+print(round(total, 2))
+</script>
+<script type="text/python" data-r="solution">
+samples = [21.55, 34.30, 42.80, 76.70, 95.20, 110.40]
+total = 0
+for kg in samples:
+    total = total + kg
+print(round(total, 2))
+</script></py-ex>
+<p>There's the first half of our answer: 380.95 kg. Python has shortcuts for this, such as <code>total += kg</code> and the function <code>sum(samples)</code>. Now that you know what they do, feel free to use them.</p>
+<h2>Dictionaries</h2>
+<p>Our list has the weights but not the names. We could keep two lists and hope they stay in step. A dictionary is better: it stores <em>pairs</em>. You look up a <strong>key</strong> and get its <strong>value</strong>, just as you look up a word and get its meaning.</p>
+<py-ex id="c2-4"><p>Apollo 17 is missing. Add it with the weight 110.40, before the <code>print</code>.</p><p class="note">To add a pair, write <code>samples[key] = value</code>.</p>
+<script type="text/python" data-r="start">
+samples = {"Apollo 11": 21.55, "Apollo 12": 34.30}
+print(samples["Apollo 12"])
+print(samples["Apollo 17"])
+</script>
+<script type="text/python" data-r="solution">
+samples = {"Apollo 11": 21.55, "Apollo 12": 34.30}
+samples["Apollo 17"] = 110.40
+print(samples["Apollo 12"])
+print(samples["Apollo 17"])
+</script></py-ex>
+<p>If you ran it before fixing it, you saw a <code>KeyError</code>. When a key may be missing, <code>samples.get("Apollo 13", 0)</code> gives you 0 instead of an error.</p>
+<p>Looping over a dictionary gives you its keys. To get both parts, loop over <code>.items()</code>:</p>
+<pre>for name, kg in samples.items():
+    print(name, kg)</pre>
+<p>The most useful trick with dictionaries is counting. For each item, look up the count so far (or 0 if there is none) and add one.</p>
+<py-ex id="c2-5"><p>Complete the loop so that it counts how many missions had each outcome. It should print <code>{'landed': 3, 'aborted': 1}</code>.</p>
+<script type="text/python" data-r="start">
+outcomes = ["landed", "landed", "aborted", "landed"]
+counts = {}
+for outcome in outcomes:
+    ...
+print(counts)
+</script>
+<script type="text/python" data-r="solution">
+outcomes = ["landed", "landed", "aborted", "landed"]
+counts = {}
+for outcome in outcomes:
+    counts[outcome] = counts.get(outcome, 0) + 1
+print(counts)
+</script></py-ex>
+<h2>The while Loop</h2>
+<p>A <code>for</code> loop is for going through things you already have. Sometimes you don't know how many rounds you need. A <code>while</code> loop asks its question before each round and continues as long as the answer is true.</p>
+<py-ex id="c2-6"><p>How many missions like Apollo 11 would it take to bring back at least 380 kg? This loop never ends. Run it, wait for it to be stopped, then fix it.</p><p class="note">Something inside the loop has to push the question towards <code>False</code>.</p>
+<script type="text/python" data-r="start">
+kg = 0
+missions = 0
+while kg < 380:
+    missions += 1
+print(missions)
+</script>
+<script type="text/python" data-r="solution">
+kg = 0
+missions = 0
+while kg < 380:
+    missions += 1
+    kg += 21.55
+print(missions)
+</script></py-ex>
+<p>Two words give you more control inside any loop. <code>break</code> leaves the loop at once, and <code>continue</code> skips to the next round.</p>
+<py-quiz><p><strong>Select the statements that are true.</strong></p>
+<div class="opt"><code>range(5)</code> counts from 1 to 5.<p class="hint">It counts 0, 1, 2, 3, 4. That is five numbers, starting at zero, just like list positions.</p></div>
+<div class="opt" data-true>A <code>for</code> loop over an empty list runs zero times and causes no error.<p class="hint">There is nothing to visit, so Python moves on.</p></div>
+<div class="opt" data-true>A dictionary can't hold the same key twice.<p class="hint">Assigning to an existing key replaces its value.</p></div>
+<div class="opt">It is safe to remove items from a list while looping over it.<p class="hint">The remaining items shift left, and the loop skips some of them. Build a new list instead.</p></div>
+</py-quiz>
+<p>Time to finish our task.</p>
+<py-ex id="c2-7"><p>Write <code>heaviest(samples)</code>. It takes a dictionary like the one below and returns the <strong>name</strong> of the mission with the most rock.</p><p class="note">Use the accumulator pattern, but remember the best name so far instead of a total. You can assume no weight is negative.</p>
+<script type="text/python" data-r="start">
+def heaviest(samples):
+    ...
+
+samples = {
+    "Apollo 11": 21.55, "Apollo 12": 34.30, "Apollo 14": 42.80,
+    "Apollo 15": 76.70, "Apollo 16": 95.20, "Apollo 17": 110.40,
+}
+print(heaviest(samples))
+</script>
+<script type="text/python" data-r="solution">
+def heaviest(samples):
+    best_name = None
+    best_kg = -1
+    for name, kg in samples.items():
+        if kg > best_kg:
+            best_name = name
+            best_kg = kg
+    return best_name
+
+samples = {
+    "Apollo 11": 21.55, "Apollo 12": 34.30, "Apollo 14": 42.80,
+    "Apollo 15": 76.70, "Apollo 16": 95.20, "Apollo 17": 110.40,
+}
+print(heaviest(samples))
+</script>
+<script type="text/python" data-r="check">
+assert heaviest({"A": 1, "B": 3, "C": 2}) == "B", 'With {"A": 1, "B": 3, "C": 2} the answer should be "B". Does your function depend on the order?'
+assert heaviest({"A": 5, "B": 3}) == "A", 'With {"A": 5, "B": 3} the answer should be "A".'
+assert heaviest(samples) == "Apollo 17", "The heaviest haul was Apollo 17's."
+</script></py-ex>
+<p>Look at the numbers again: every landing brought back more than the one before. So NASA got better, and we can stop here? Not quite. The later missions also stayed longer. A fair comparison needs the time each mission took, and we'll get there.</p>
+<h2>Recap</h2>
+<p>Lists keep things in order, dictionaries pair keys with values, and loops visit them. When you write a loop, be able to say what each variable holds <em>before</em> the first round and <em>after</em> each one.</p>
+<p>So far our data has been perfect. The real table has holes in it. In the next chapter, things go wrong.</p>
+<h2>Practice: Coke Machine</h2>
+<py-ex id="p2"><p>A bottle costs 50 cents. Write <code>change_owed(coins)</code>. It goes through a list of coins, accepts only 25, 10 and 5, ignores all others, stops once at least 50 has been paid, and returns the change. You can assume the coins are enough.</p>
+<script type="text/python" data-r="start">
+def change_owed(coins):
+    due = 50
+    ...
+
+print("Change owed:", change_owed([25, 30, 10, 25]))
+</script>
+<script type="text/python" data-r="solution">
+def change_owed(coins):
+    due = 50
+    for coin in coins:
+        if coin in (25, 10, 5):
+            due -= coin
+        if due <= 0:
+            break
+    return -due
+
+print("Change owed:", change_owed([25, 30, 10, 25]))
+</script>
+<script type="text/python" data-r="check">
+for coins, w in [([25, 25], 0), ([25, 30, 10, 25], 10), ([25, 25, 25], 0), ([10, 10, 10, 10, 5, 25], 20), ([1, 50, 25, 25], 0)]:
+    got = change_owed(coins)
+    assert got == w, f"change_owed({coins}) gave {got}, but it should be {w}."
+</script></py-ex>
+</section>
+
+<section class="chapter" id="ch3">
+<h1>3. The Missing Rocks</h1>
+<p>Here is the <code>samples_kg</code> column for four missions as it comes out of the file: <code>["34.30", "", "42.80", "76.70"]</code>. The empty one is Apollo 13. There are no rocks because there was no landing.</p>
+<p>Our totals from the last chapter will crash on that gap. Our task is to write a function that reads such a cell without crashing, and without hiding real mistakes either. The second half is the hard part.</p>
+<h2>What a Crash Is</h2>
+<py-ex id="c3-1"><p>Run this and read the error from the bottom up. Which kind of error is it, and on which line?</p>
+<script type="text/python" data-r="start">
+print("Adding up...")
+for cell in ["34.30", "", "42.80"]:
+    print(float(cell))
+print("Done")
+</script></py-ex>
+<p>Python met something it couldn't do, so it <em>raised an exception</em>, in this case a <code>ValueError</code>. An exception stops the program right where it is. Notice that <code>Done</code> was never printed. You have already met others in this book: <code>TypeError</code> when types don't fit together and <code>KeyError</code> for a missing key.</p>
+<h2>try and except</h2>
+<p>If you expect a certain exception, you can catch it. Python tries the first block. If the named exception happens, it jumps straight to the <code>except</code> block, and the program carries on.</p>
+<pre>try:
+    &lt;something risky&gt;
+except ValueError:
+    &lt;what to do instead&gt;</pre>
+<py-ex id="c3-2"><p>Complete the program so that it prints <code>0</code> for the empty cell and reaches <code>Done</code>.</p>
+<script type="text/python" data-r="start">
+for cell in ["34.30", "", "42.80"]:
+    print(float(cell))
+print("Done")
+</script>
+<script type="text/python" data-r="solution">
+for cell in ["34.30", "", "42.80"]:
+    try:
+        print(float(cell))
+    except ValueError:
+        print(0)
+print("Done")
+</script></py-ex>
+<h2>The Danger of Catching Too Much</h2>
+<p>You can write <code>except:</code> without naming an exception, and it will catch everything. This is tempting. Let's see where it leads.</p>
+<py-ex id="c3-3"><p>This program says that no mission returned any rock. Change <code>except:</code> to <code>except ValueError:</code> and run it again. Then fix what you find, so that it prints <code>[34.3, 0, 42.8]</code>.</p>
+<script type="text/python" data-r="start">
+weights = []
+for cell in ["34.30", "", "42.80"]:
+    try:
+        weights.append(flaot(cell))
+    except:
+        weights.append(0)
+print(weights)
+</script>
+<script type="text/python" data-r="solution">
+weights = []
+for cell in ["34.30", "", "42.80"]:
+    try:
+        weights.append(float(cell))
+    except ValueError:
+        weights.append(0)
+print(weights)
+</script></py-ex>
+<p>The bug was a spelling mistake. The bare <code>except:</code> caught the <code>NameError</code> and turned it into a wrong answer that looks perfectly reasonable. A crash is annoying, but a wrong answer that looks right is much worse. So always name the exception you expect, and keep the <code>try</code> block as small as you can.</p>
+<div class="side"><h3>else and finally</h3><p>A <code>try</code> can have two more parts. <code>else</code> runs only if nothing went wrong, which is a good way to keep the <code>try</code> block small. <code>finally</code> runs no matter what, and is used for cleaning up.</p></div>
+<h2>Raising Your Own</h2>
+<p>Exceptions also work in the other direction. If someone gives your function something senseless, you can refuse with <code>raise</code>.</p>
+<py-ex id="c3-4"><p>A rock can't weigh less than nothing. Complete <code>check_weight(kg)</code> so that it raises a <code>ValueError</code> for negative numbers and returns <code>kg</code> otherwise.</p><p class="note">Write <code>raise ValueError("a helpful message")</code>.</p>
+<script type="text/python" data-r="start">
+def check_weight(kg):
+    ...
+    return kg
+
+print(check_weight(21.55))
+</script>
+<script type="text/python" data-r="solution">
+def check_weight(kg):
+    if kg < 0:
+        raise ValueError("a weight can't be negative")
+    return kg
+
+print(check_weight(21.55))
+</script>
+<script type="text/python" data-r="check">
+assert check_weight(21.55) == 21.55, "check_weight(21.55) should return 21.55."
+assert check_weight(0) == 0, "Zero is allowed, so check_weight(0) should return 0."
+assert raises(ValueError, check_weight, -3), "check_weight(-3) should raise a ValueError."
+</script></py-ex>
+<p>Why not print a message and return 0? Because the function doesn't know what the caller wants. Perhaps they want to ask the user again, or skip the row. Raising says "I can't do this" and leaves the decision to someone who knows more.</p>
+<p>Together, a <code>while</code> loop and <code>try</code> make a program that keeps asking until the answer makes sense.</p>
+<py-ex id="c3-5" data-stdin='["eleven", "", "11"]'><p>The user types <code>eleven</code>, then nothing, then <code>11</code>. Make the program keep asking until it gets a whole number.</p>
+<script type="text/python" data-r="start">
+while True:
+    number = int(input("Mission number: "))
+    break
+print(f"Apollo {number}")
+</script>
+<script type="text/python" data-r="solution">
+while True:
+    try:
+        number = int(input("Mission number: "))
+        break
+    except ValueError:
+        pass
+print(f"Apollo {number}")
+</script>
+<script type="text/python" data-r="check">
+assert "Apollo 11" in out, "The program should end by printing Apollo 11."
+</script></py-ex>
+<p><code>pass</code> means "do nothing". Here that is what we want: the loop goes around and asks again.</p>
+<py-quiz><p><strong>Which exception does each line raise? Select the correct pairs.</strong></p>
+<div class="opt" data-true><code>int("cat")</code> raises <code>ValueError</code>.<p class="hint">The type is right (a string), but the value can't be turned into a number.</p></div>
+<div class="opt"><code>"8" + 3</code> raises <code>ValueError</code>.<p class="hint">It raises <code>TypeError</code>. No value of these two types would work with <code>+</code>.</p></div>
+<div class="opt" data-true><code>{"a": 1}["b"]</code> raises <code>KeyError</code>.<p class="hint">The key <code>"b"</code> isn't there. Use <code>.get()</code> if that is normal.</p></div>
+<div class="opt" data-true><code>[1, 2, 3][3]</code> raises <code>IndexError</code>.<p class="hint">The positions are 0, 1 and 2.</p></div>
+<div class="opt"><code>5 / 0</code> raises <code>ArithmeticException</code>.<p class="hint">In Python it is called <code>ZeroDivisionError</code>.</p></div>
+</py-quiz>
+<p>Now for our cell reader. We have three cases, and each deserves a different answer.</p>
+<py-ex id="c3-6"><p>Write <code>parse_kg(cell)</code>. If the cell is empty or only spaces, return <code>None</code>. If it is a number, return it as a <code>float</code>. If it is anything else, or a negative number, raise a <code>ValueError</code>.</p><p class="note">You may not need <code>try</code> at all. Which function already raises a <code>ValueError</code> for bad text?</p>
+<script type="text/python" data-r="start">
+def parse_kg(cell):
+    ...
+
+print(parse_kg("21.55"))
+print(parse_kg(""))
+</script>
+<script type="text/python" data-r="solution">
+def parse_kg(cell):
+    if cell.strip() == "":
+        return None
+    kg = float(cell)
+    if kg < 0:
+        raise ValueError(f"negative weight: {cell}")
+    return kg
+
+print(parse_kg("21.55"))
+print(parse_kg(""))
+</script>
+<script type="text/python" data-r="check">
+assert parse_kg("21.55") == 21.55, 'parse_kg("21.55") should be 21.55.'
+assert parse_kg("0") == 0, 'parse_kg("0") should be 0.0. Zero is a weight, not a missing value.'
+assert parse_kg("") is None, 'parse_kg("") should be None.'
+assert parse_kg("   ") is None, "A cell with only spaces should give None."
+assert raises(ValueError, parse_kg, "heavy"), 'parse_kg("heavy") should raise a ValueError, not hide the problem.'
+assert raises(ValueError, parse_kg, "-3"), 'parse_kg("-3") should raise a ValueError.'
+</script></py-ex>
+<p>Why <code>None</code> and not 0? Because "nobody weighed anything" and "it weighed nothing" are different facts. If we wrote 0 for Apollo 13, an average over all missions would come out too low, and nobody would know why.</p>
+<h2>Recap</h2>
+<p>An exception is Python refusing to guess. Catch the ones you expect, by name, in a small <code>try</code> block. Raise your own when your function is asked for something impossible. Let everything else crash, because a loud failure is easier to fix than a quiet one.</p>
+<p>So far we have written everything ourselves. In the next chapter, we'll use other people's work.</p>
+<h2>Practice: Fuel Gauge</h2>
+<py-ex id="p3"><p>Write <code>convert(fraction)</code>. It turns <code>"3/4"</code> into the whole percentage <code>75</code>. Raise a <code>ValueError</code> if either part isn't a whole number, if either is negative, or if the first is larger than the second. Raise a <code>ZeroDivisionError</code> if the second is 0.</p><p class="note">What should happen with <code>"1/0"</code>? Two of the rules apply, so check for zero first.</p>
+<script type="text/python" data-r="start">
+def convert(fraction):
+    ...
+
+print(f"{convert('3/4')}%")
+</script>
+<script type="text/python" data-r="solution">
+def convert(fraction):
+    x, y = fraction.split("/")
+    x = int(x)
+    y = int(y)
+    if y == 0:
+        raise ZeroDivisionError("the second number can't be zero")
+    if x < 0 or y < 0 or x > y:
+        raise ValueError("not a fraction between 0 and 1")
+    return round(x / y * 100)
+
+print(f"{convert('3/4')}%")
+</script>
+<script type="text/python" data-r="check">
+for f, w in {"3/4": 75, "1/3": 33, "2/3": 67, "0/5": 0, "4/4": 100}.items():
+    got = convert(f)
+    assert got == w, f"convert({f!r}) gave {got!r}, but it should be {w}."
+for f in ("cat/4", "1.5/2", "5/4", "-1/4"):
+    assert raises(ValueError, convert, f), f"convert({f!r}) should raise a ValueError."
+assert raises(ZeroDivisionError, convert, "1/0"), 'convert("1/0") should raise a ZeroDivisionError.'
+</script></py-ex>
+</section>
+<section class="chapter" id="ch4">
+<h1>4. Standing on Shoulders</h1>
+<p>Suppose a museum runs a website that answers questions about Apollo. You send it a mission number, and it sends back text describing the crew. You would like the names, and you would rather not write a program that talks to web servers from nothing.</p>
+<p>You don't have to. Someone has already done it, tested it and given it away. Our task is to take such a reply apart using code we didn't write.</p>
+<h2>Importing</h2>
+<p>A <em>module</em> is a file of Python code. <code>import</code> runs it and gives you access to the names inside. Python comes with a large collection of modules, called the standard library.</p>
+<py-ex id="c4-1"><p>Use <code>statistics.median</code> to print the median as well, on a second line.</p><p class="note">The dot means "look inside". <code>statistics.mean</code> is the thing named <code>mean</code> inside <code>statistics</code>.</p>
+<script type="text/python" data-r="start">
+import statistics
+
+samples = [21.55, 34.30, 42.80, 76.70, 95.20, 110.40]
+print(round(statistics.mean(samples), 2))
+</script>
+<script type="text/python" data-r="solution">
+import statistics
+
+samples = [21.55, 34.30, 42.80, 76.70, 95.20, 110.40]
+print(round(statistics.mean(samples), 2))
+print(round(statistics.median(samples), 2))
+</script></py-ex>
+<p>If you only need one name, <code>from statistics import mean</code> lets you write <code>mean(samples)</code> without the prefix.</p>
+<div class="side"><h3>Don't call your file random.py</h3><p>Python looks for modules in your own folder first. If you save your homework as <code>random.py</code>, then <code>import random</code> imports your homework. The errors that follow are very confusing. The same goes for <code>statistics.py</code>, <code>csv.py</code> and every other module name.</p></div>
+<h2>Arguments From the Command Line</h2>
+<p><code>input()</code> interrupts the user with questions. Many tools take their information up front instead, like <code>python rocks.py 11 kg</code>. Python puts those words in a list called <code>sys.argv</code>.</p>
+<py-ex id="c4-2" data-argv='["11", "kg"]'><p>This runs as if you had typed <code>python your_code.py 11 kg</code>. Change it so that it prints <code>Apollo 11</code>.</p><p class="note">Look at the whole list first. What is at position 0?</p>
+<script type="text/python" data-r="start">
+import sys
+
+print(sys.argv)
+</script>
+<script type="text/python" data-r="solution">
+import sys
+
+print(f"Apollo {sys.argv[1]}")
+</script></py-ex>
+<p>The name of the program is at position 0, so the first real argument is at position 1. Everything in the list is a string, just as with <code>input()</code>.</p>
+<p>And if the user forgets the argument? Then <code>sys.argv[1]</code> raises an <code>IndexError</code>, which tells them nothing useful. <code>sys.exit("message")</code> ends the program politely.</p>
+<py-ex id="c4-3"><p>Here the user typed no arguments at all. Make the program exit with the message <code>Usage: python your_code.py NUMBER</code>, instead of crashing.</p>
+<script type="text/python" data-r="start">
+import sys
+
+print(f"Apollo {sys.argv[1]}")
+</script>
+<script type="text/python" data-r="solution">
+import sys
+
+if len(sys.argv) != 2:
+    sys.exit("Usage: python your_code.py NUMBER")
+print(f"Apollo {sys.argv[1]}")
+</script>
+<script type="text/python" data-r="check">
+# exit expected
+assert "exited" in error, "The program should end with sys.exit(...)."
+assert "Usage: python your_code.py NUMBER" in error, "The message should be: Usage: python your_code.py NUMBER"
+</script></py-ex>
+<h2>JSON</h2>
+<p>Programs on different computers need a shared way to write data down. The most common one is JSON, and you can almost read it already. Objects look like dictionaries and arrays look like lists.</p>
+<p>But JSON arrives as <em>text</em>. Before we can look anything up, we have to turn it into real dictionaries and lists.</p>
+<py-ex id="c4-4"><p>Run this and read the error. Then use <code>json.loads</code> to fix it, so that it prints <code>21.55</code>.</p><p class="note">The <code>s</code> in <code>loads</code> stands for "string". Python complains because <code>reply</code> is still just a string.</p>
+<script type="text/python" data-r="start">
+import json
+
+reply = '{"mission": "Apollo 11", "samples_kg": 21.55}'
+print(reply["samples_kg"])
+</script>
+<script type="text/python" data-r="solution">
+import json
+
+reply = '{"mission": "Apollo 11", "samples_kg": 21.55}'
+data = json.loads(reply)
+print(data["samples_kg"])
+</script></py-ex>
+<p>Real replies are nested: dictionaries inside lists inside dictionaries. Don't try to see it all at once. Go one step at a time, and at each step ask what type you are holding. If it's a dictionary, use a key. If it's a list, use a position or a loop.</p>
+<py-ex id="c4-5"><p>Print the name of the second crew member, <code>Michael Collins</code>.</p>
+<script type="text/python" data-r="start">
+data = {
+    "mission": "Apollo 11",
+    "crew": [
+        {"name": "Neil Armstrong", "role": "Commander"},
+        {"name": "Michael Collins", "role": "Command module pilot"},
+        {"name": "Buzz Aldrin", "role": "Lunar module pilot"},
+    ],
+}
+print(data["crew"])
+</script>
+<script type="text/python" data-r="solution">
+data = {
+    "mission": "Apollo 11",
+    "crew": [
+        {"name": "Neil Armstrong", "role": "Commander"},
+        {"name": "Michael Collins", "role": "Command module pilot"},
+        {"name": "Buzz Aldrin", "role": "Lunar module pilot"},
+    ],
+}
+print(data["crew"][1]["name"])
+</script></py-ex>
+<h2>Packages and the Web</h2>
+<p>Beyond the standard library, there are hundreds of thousands of free packages. You install one from your terminal with <code>pip install requests</code>, and then import it like any other module. The <code>requests</code> package fetches web pages:</p>
+<pre>import requests
+
+response = requests.get("https://example.com/apollo/11", timeout=5)
+response.raise_for_status()
+data = response.json()</pre>
+<p>The address is made up, so try this on your own computer with a real one. Three things are worth noticing. <code>timeout=5</code> stops us from waiting forever. <code>raise_for_status()</code> raises an exception if the server reports an error, so we never mistake an error page for data. And <code>response.json()</code> does the same job as <code>json.loads</code>.</p>
+<py-quiz><p><strong>Select the statements that are true.</strong></p>
+<div class="opt" data-true>In <code>python rocks.py 11</code>, the value of <code>sys.argv[1]</code> is a string.<p class="hint">It is <code>"11"</code>. You need <code>int()</code> to do arithmetic with it.</p></div>
+<div class="opt">After <code>from statistics import mean</code>, you can write <code>statistics.median(x)</code>.<p class="hint">You imported only the name <code>mean</code>. The name <code>statistics</code> itself isn't defined.</p></div>
+<div class="opt"><code>json.loads</code> always gives a dictionary.<p class="hint">It gives whatever the text describes. <code>json.loads("[1, 2]")</code> is a list.</p></div>
+<div class="opt" data-true>JSON's <code>null</code> becomes <code>None</code> in Python.<p class="hint">Likewise, <code>true</code> becomes <code>True</code> and <code>false</code> becomes <code>False</code>.</p></div>
+</py-quiz>
+<py-ex id="c4-6"><p>Write <code>crew_names(reply)</code>. It takes the museum's reply as JSON <strong>text</strong> and returns a list of the names.</p><p class="note">Start with an empty list and <code>.append()</code> to it in a loop.</p>
+<script type="text/python" data-r="start">
+import json
+
+def crew_names(reply):
+    ...
+
+reply = """{"mission": "Apollo 11", "crew": [
+    {"name": "Neil Armstrong", "role": "Commander"},
+    {"name": "Michael Collins", "role": "Command module pilot"},
+    {"name": "Buzz Aldrin", "role": "Lunar module pilot"}]}"""
+print(crew_names(reply))
+</script>
+<script type="text/python" data-r="solution">
+import json
+
+def crew_names(reply):
+    data = json.loads(reply)
+    names = []
+    for person in data["crew"]:
+        names.append(person["name"])
+    return names
+
+reply = """{"mission": "Apollo 11", "crew": [
+    {"name": "Neil Armstrong", "role": "Commander"},
+    {"name": "Michael Collins", "role": "Command module pilot"},
+    {"name": "Buzz Aldrin", "role": "Lunar module pilot"}]}"""
+print(crew_names(reply))
+</script>
+<script type="text/python" data-r="check">
+got = crew_names(reply)
+assert got == ["Neil Armstrong", "Michael Collins", "Buzz Aldrin"], f"crew_names(reply) gave {got!r}."
+assert crew_names('{"crew": [{"name": "Jim Lovell"}]}') == ["Jim Lovell"], "It should work for a crew of any size."
+assert crew_names('{"crew": []}') == [], "An empty crew should give an empty list."
+</script></py-ex>
+<h2>Recap</h2>
+<p>A module is someone's file, and <code>import</code> lets you use what is in it. Data from the outside world arrives as text, and a module such as <code>json</code> turns it into dictionaries and lists. When data is nested, take one step at a time.</p>
+<p>We trust the standard library because it has been tested. Should anyone trust <em>our</em> functions? That is the next chapter.</p>
+<h2>Practice: Bitcoin Price</h2>
+<py-ex id="p4"><p>Write <code>extract_price(payload)</code>. It takes a dictionary like <code>{"bpi": {"USD": {"rate_float": 95000.5}}}</code> and returns the rate as a <code>float</code>. If any of the keys is missing, raise a <code>ValueError</code>.</p><p class="note">Looking up a missing key raises a <code>KeyError</code>. You need to catch one exception and raise another.</p>
+<script type="text/python" data-r="start">
+def extract_price(payload):
+    ...
+
+print(f"${extract_price({'bpi': {'USD': {'rate_float': 95000.5}}}):,.2f}")
+</script>
+<script type="text/python" data-r="solution">
+def extract_price(payload):
+    try:
+        return float(payload["bpi"]["USD"]["rate_float"])
+    except KeyError:
+        raise ValueError("the price is missing")
+
+print(f"${extract_price({'bpi': {'USD': {'rate_float': 95000.5}}}):,.2f}")
+</script>
+<script type="text/python" data-r="check">
+assert extract_price({"bpi": {"USD": {"rate_float": 12.5}}}) == 12.5, "It should return the rate."
+for bad in ({}, {"bpi": {}}, {"bpi": {"USD": {}}}):
+    assert raises(ValueError, extract_price, bad), f"extract_price({bad}) should raise a ValueError."
+</script></py-ex>
+</section>
+
+<section class="chapter" id="ch5">
+<h1>5. Trust, but Verify</h1>
+<p>In chapter 3 we wrote <code>parse_kg</code>. You checked it by running it and looking at the output. But suppose that next month you improve it. Will you remember to check the empty cell again? And the negative number? And the cell with only spaces?</p>
+<p>In this chapter the roles are reversed. You are given functions, some of them broken, and your task is to write the code that catches them.</p>
+<h2>assert</h2>
+<p><code>assert</code> makes a claim. If the claim is true, nothing happens. If it's false, Python raises an <code>AssertionError</code>.</p>
+<py-ex id="c5-1"><p>One of these claims is false. Run the program to find out which, then correct the claim.</p>
+<script type="text/python" data-r="start">
+assert round(21.55) == 22
+assert "apollo".title() == "APOLLO"
+assert len([7, 8, 9]) == 3
+print("All claims hold")
+</script>
+<script type="text/python" data-r="solution">
+assert round(21.55) == 22
+assert "apollo".title() == "Apollo"
+assert len([7, 8, 9]) == 3
+print("All claims hold")
+</script></py-ex>
+<h2>pytest</h2>
+<p>With plain asserts, the first failure stops everything. The <code>pytest</code> package does better. It looks in files named <code>test_*.py</code> for functions named <code>test_*</code>, runs each one separately, and reports on all of them.</p>
+<p>In the next exercises, the editor holds a test file, and Run means <code>pytest</code>. The function being tested lives in another file, <code>rocks.py</code>:</p>
+<pre># rocks.py
+def is_heavy(kg):
+    """True for hauls of 50 kg or more."""
+    return kg > 50</pre>
+<py-ex id="c5-2" data-pytest><p>Run the tests. Both pass.</p>
+<script type="text/python" data-r="file" data-name="rocks.py">
+def is_heavy(kg):
+    """True for hauls of 50 kg or more."""
+    return kg > 50
+</script>
+<script type="text/python" data-r="start">
+from rocks import is_heavy
+
+def test_heavy():
+    assert is_heavy(110.40)
+
+def test_light():
+    assert not is_heavy(21.55)
+</script></py-ex>
+<p>All tests pass, so <code>is_heavy</code> is correct. Or is it? Read its description again, and then its code. What should happen at <em>exactly</em> 50?</p>
+<p>Passing tests only prove what they test. Bugs like to live at the edges, so that is where good tests look: exactly on the limit, zero, the empty string, the empty list.</p>
+<py-ex id="c5-3" data-pytest><p><code>is_heavy</code> has now been repaired. Add a test named <code>test_limit</code> which would have caught the bug.</p><p class="note">To check your work, I run your tests twice: against the repaired function, where they must pass, and against the broken one, where at least one must fail.</p>
+<script type="text/python" data-r="file" data-name="rocks.py">
+def is_heavy(kg):
+    """True for hauls of 50 kg or more."""
+    return kg >= 50
+</script>
+<script type="text/python" data-r="start">
+from rocks import is_heavy
+
+def test_heavy():
+    assert is_heavy(110.40)
+
+def test_light():
+    assert not is_heavy(21.55)
+</script>
+<script type="text/python" data-r="solution">
+from rocks import is_heavy
+
+def test_heavy():
+    assert is_heavy(110.40)
+
+def test_light():
+    assert not is_heavy(21.55)
+
+def test_limit():
+    assert is_heavy(50)
+</script>
+<script type="text/python" data-r="check">
+assert catches(rocks="def is_heavy(kg):\n    return kg > 50\n"), "Your tests also pass for the broken version. Which input tells the two apart?"
+</script></py-ex>
+<h2>Testing for Exceptions</h2>
+<p>Sometimes the correct behaviour is to raise an exception. For that, <code>pytest</code> has a special block. The test passes only if the indented code raises the exception you named.</p>
+<pre>with pytest.raises(ValueError):
+    parse_kg("heavy")</pre>
+<h2>Functions That Can Be Tested</h2>
+<p>Look at what we have been testing: functions that take values and <em>return</em> values. Now imagine testing one that calls <code>input()</code> and prints its answer. Somebody would have to sit there and type.</p>
+<p>This is why programs are usually split in two. Small functions do the thinking, and a function named <code>main</code> does the talking. At the bottom of the file you'll find this strange line:</p>
+<pre>if __name__ == "__main__":
+    main()</pre>
+<p>When you run a file, Python sets its <code>__name__</code> to <code>"__main__"</code>. When another file imports it, <code>__name__</code> is the module's own name. So the line means "call <code>main</code> only if I was run directly". Without it, importing the file for a test would start the whole program.</p>
+<py-quiz><p><strong>Select the statements that are true.</strong></p>
+<div class="opt">If all tests pass, the code has no bugs.<p class="hint">It has no bugs <em>that the tests look for</em>. You saw this with <code>is_heavy(50)</code>.</p></div>
+<div class="opt" data-true>pytest ignores a function named <code>check_limit</code>.<p class="hint">Only names that start with <code>test</code> are collected. A misnamed test never runs, and nobody tells you.</p></div>
+<div class="opt" data-true>One big test with ten asserts tells you less than ten small tests.<p class="hint">The big test stops at its first failure, so you learn nothing about the asserts after it.</p></div>
+<div class="opt">You should write <code>assert is_heavy(50) = True</code>.<p class="hint">A single <code>=</code> gives a name to a value, so this is a syntax error. Use <code>==</code>, or just <code>assert is_heavy(50)</code>.</p></div>
+</py-quiz>
+<p>Now protect our cell reader.</p>
+<py-ex id="c5-4" data-pytest><p>Write tests for <code>parse_kg</code>, which is in <code>rocks.py</code>. It returns a <code>float</code> for a number, returns <code>None</code> for an empty or blank cell, and raises a <code>ValueError</code> for other text and for negative numbers. Your tests must pass for the correct version and catch four broken ones.</p><p class="note">Go through the description piece by piece, and write one small test for each promise it makes.</p>
+<script type="text/python" data-r="file" data-name="rocks.py">
+def parse_kg(cell):
+    if cell.strip() == "":
+        return None
+    kg = float(cell)
+    if kg < 0:
+        raise ValueError(f"negative weight: {cell}")
+    return kg
+</script>
+<script type="text/python" data-r="start">
+import pytest
+from rocks import parse_kg
+
+def test_number():
+    assert parse_kg("21.55") == 21.55
+</script>
+<script type="text/python" data-r="solution">
+import pytest
+from rocks import parse_kg
+
+def test_number():
+    assert parse_kg("21.55") == 21.55
+
+def test_empty():
+    assert parse_kg("") is None
+
+def test_blank():
+    assert parse_kg("   ") is None
+
+def test_text():
+    with pytest.raises(ValueError):
+        parse_kg("heavy")
+
+def test_negative():
+    with pytest.raises(ValueError):
+        parse_kg("-3")
+</script>
+<script type="text/python" data-r="check">
+good = files_good = 'def parse_kg(cell):\n    if cell.strip() == "":\n        return None\n    kg = float(cell)\n    if kg < 0:\n        raise ValueError\n    return kg\n'
+assert catches(rocks=good.replace("return None", "return 0.0")), "A version that returns 0 for an empty cell got past your tests."
+assert catches(rocks=good.replace("cell.strip()", "cell")), "A version that crashes on a cell with only spaces got past your tests."
+assert catches(rocks=good.replace("if kg < 0:\n        raise ValueError\n    ", "")), "A version that accepts negative weights got past your tests."
+assert catches(rocks=good.replace("kg = float(cell)", "try:\n        kg = float(cell)\n    except ValueError:\n        return None")), 'A version that returns None for text like "heavy" got past your tests.'
+</script></py-ex>
+<h2>Recap</h2>
+<p>A test is a claim about your code that the computer can check again and again. Test the ordinary case, then the edges, then the errors. Small functions that return values are easy to test, and that alone is a good reason to write them.</p>
+<p>We've been pasting data into our programs by hand. It's time to open the real file.</p>
+<h2>Practice: Back to the Bank</h2>
+<py-ex id="p5" data-pytest><p>A bank promises money if its greeting doesn't start with "hello". In <code>bank.py</code>, <code>value(greeting)</code> returns <code>0</code> if the greeting starts with "hello", <code>20</code> if it starts with some other word beginning with "h", and <code>100</code> otherwise. Capitals don't matter. Write tests that catch every broken version.</p>
+<script type="text/python" data-r="file" data-name="bank.py">
+def value(greeting):
+    greeting = greeting.lower()
+    if greeting.startswith("hello"):
+        return 0
+    elif greeting.startswith("h"):
+        return 20
+    else:
+        return 100
+</script>
+<script type="text/python" data-r="start">
+from bank import value
+
+def test_hello():
+    ...
+</script>
+<script type="text/python" data-r="solution">
+from bank import value
+
+def test_hello():
+    assert value("hello") == 0
+    assert value("hello, Newman") == 0
+
+def test_h():
+    assert value("hey") == 20
+
+def test_other():
+    assert value("good morning") == 100
+
+def test_capitals():
+    assert value("HELLO") == 0
+    assert value("Hey") == 20
+</script>
+<script type="text/python" data-r="check">
+good = 'def value(greeting):\n    greeting = greeting.lower()\n    if greeting.startswith("hello"):\n        return 0\n    elif greeting.startswith("h"):\n        return 20\n    else:\n        return 100\n'
+assert catches(bank=good.replace("return 0\n", "return 5\n")), 'A version with the wrong amount for "hello" got past your tests.'
+assert catches(bank=good.replace("return 20", "return 25")), 'A version with the wrong amount for other "h" words got past your tests.'
+assert catches(bank=good.replace("return 100", "return 50")), "A version with the wrong amount for other greetings got past your tests."
+assert catches(bank=good.replace("greeting.lower()", "greeting")), "A version that is confused by capital letters got past your tests."
+assert catches(bank=good.replace('greeting.startswith("hello")', 'greeting == "hello"')), 'A version that accepts only "hello" on its own got past your tests. Try a longer greeting.'
+</script></py-ex>
+</section>
+
+<section class="chapter" id="ch6">
+<h1>6. Opening the Archive</h1>
+<p>Variables disappear when a program ends. Files stay. Our eleven missions are in a file named <code>missions.csv</code>, and from now on every exercise in this book can open it.</p>
+<p>Our task is to compute the total weight of rock from the file itself, without typing a single number.</p>
+<h2>Reading Lines</h2>
+<py-ex id="c6-1"><p>This prints the first line of the file. Change it so that it prints the first <strong>two</strong> lines.</p><p class="note"><code>readline()</code> picks up where the last one stopped.</p>
+<script type="text/python" data-r="start">
+with open("missions.csv") as file:
+    print(file.readline().strip())
+</script>
+<script type="text/python" data-r="solution">
+with open("missions.csv") as file:
+    print(file.readline().strip())
+    print(file.readline().strip())
+</script></py-ex>
+<p>A file has to be closed after use. The <code>with</code> block does this for us: when the indented part ends, the file is closed, even if an exception was raised. That's why you will rarely see anyone call <code>close()</code>.</p>
+<p>A file can also be used in a <code>for</code> loop, which gives you one line at a time. Every line still has its invisible newline character, <code>\n</code>, at the end, so we usually <code>strip()</code> it.</p>
+<py-ex id="c6-2"><p>Count the lines in the file. The answer should be <code>12</code>.</p><p class="note">Eleven missions plus the line of column names.</p>
+<script type="text/python" data-r="start">
+count = 0
+with open("missions.csv") as file:
+    ...
+print(count)
+</script>
+<script type="text/python" data-r="solution">
+count = 0
+with open("missions.csv") as file:
+    for line in file:
+        count += 1
+print(count)
+</script></py-ex>
+<h2>Why Not Just Split?</h2>
+<p>CSV stands for "comma-separated values", so the obvious plan is to cut each line at the commas.</p>
+<py-ex id="c6-3"><p>We have five columns. How many pieces do you expect? Run it.</p>
+<script type="text/python" data-r="start">
+line = 'Apollo 11,1969-07-16,"Armstrong, Collins, Aldrin","8 days, 3 hours",21.55'
+parts = line.split(",")
+print(len(parts))
+print(parts)
+</script></py-ex>
+<p>Eight pieces! The crew has commas in it, and so does the duration. The quotes are there to say "these commas are part of the text", but <code>split</code> knows nothing about that. The <code>csv</code> module does.</p>
+<h2>DictReader</h2>
+<p><code>csv.DictReader</code> reads the column names from the first line. Then it gives you every other line as a dictionary.</p>
+<py-ex id="c6-4"><p>Run this to see a whole row. Then change it so that it prints only the crew of each mission.</p>
+<script type="text/python" data-r="start">
+import csv
+
+with open("missions.csv") as file:
+    for row in csv.DictReader(file):
+        print(row)
+</script>
+<script type="text/python" data-r="solution">
+import csv
+
+with open("missions.csv") as file:
+    for row in csv.DictReader(file):
+        print(row["crew"])
+</script></py-ex>
+<p>Do you see the picture? A table is a list of dictionaries. Each row is a dictionary, and the keys are the column names. If you go on to learn Pandas, this picture will help you there too.</p>
+<p>One warning: files contain text. In every row, <code>samples_kg</code> is a string, even when it looks like a number.</p>
+<py-ex id="c6-5"><p>Print the names of the missions that returned at least 50 kg. This version crashes, for two different reasons. Fix them one at a time.</p><p class="note">What does <code>float("")</code> do? You can use <code>and</code>: Python doesn't look at the second question if the first one is already false.</p>
+<script type="text/python" data-r="start">
+import csv
+
+with open("missions.csv") as file:
+    for row in csv.DictReader(file):
+        if row["samples_kg"] >= 50:
+            print(row["mission"])
+</script>
+<script type="text/python" data-r="solution">
+import csv
+
+with open("missions.csv") as file:
+    for row in csv.DictReader(file):
+        if row["samples_kg"] and float(row["samples_kg"]) >= 50:
+            print(row["mission"])
+</script></py-ex>
+<h2>Writing</h2>
+<p>To write a file, open it with <code>"w"</code>. Be careful: <code>"w"</code> empties the file the moment you open it. Use <code>"a"</code> to add to the end instead.</p>
+<py-ex id="c6-6"><p>This should leave both missions in the file, but the second one wipes out the first. Change one letter to fix it.</p>
+<script type="text/python" data-r="start">
+with open("landed.txt", "w") as file:
+    file.write("Apollo 11\n")
+with open("landed.txt", "w") as file:
+    file.write("Apollo 12\n")
+
+with open("landed.txt") as file:
+    print(file.read())
+</script>
+<script type="text/python" data-r="solution">
+with open("landed.txt", "w") as file:
+    file.write("Apollo 11\n")
+with open("landed.txt", "a") as file:
+    file.write("Apollo 12\n")
+
+with open("landed.txt") as file:
+    print(file.read())
+</script></py-ex>
+<div class="side"><h3>Writing CSV files</h3><p>Use <code>csv.DictWriter</code>, which adds quotes where they are needed. Open the file with <code>open("out.csv", "w", newline="")</code>. If you leave out <code>newline=""</code>, you get an empty line after every row on Windows.</p>
+<pre>writer = csv.DictWriter(file, fieldnames=["mission", "kg"])
+writer.writeheader()
+writer.writerow({"mission": "Apollo 11", "kg": 21.55})</pre></div>
+<py-quiz><p><strong>Select the statements that are true.</strong></p>
+<div class="opt" data-true>Opening a file that doesn't exist for reading raises <code>FileNotFoundError</code>.<p class="hint">You can catch it by name, as in chapter 3.</p></div>
+<div class="opt">Opening a file that doesn't exist with <code>"w"</code> raises <code>FileNotFoundError</code>.<p class="hint">It creates the file. That is usually what you want when writing.</p></div>
+<div class="opt"><code>DictReader</code> turns <code>21.55</code> into a <code>float</code>.<p class="hint">Every value is a string. Converting it is up to you.</p></div>
+<div class="opt" data-true>After the <code>with</code> block, you can still use the rows you saved in a list.<p class="hint">Only the file is closed. Your variables are still there.</p></div>
+</py-quiz>
+<py-ex id="c6-7"><p>Write <code>total_kg(path)</code>. It opens the CSV file at <code>path</code> and returns the total of the <code>samples_kg</code> column, rounded to two decimals. Skip the empty cells.</p>
+<script type="text/python" data-r="start">
+import csv
+
+def total_kg(path):
+    ...
+
+print(total_kg("missions.csv"))
+</script>
+<script type="text/python" data-r="solution">
+import csv
+
+def total_kg(path):
+    total = 0
+    with open(path) as file:
+        for row in csv.DictReader(file):
+            if row["samples_kg"]:
+                total += float(row["samples_kg"])
+    return round(total, 2)
+
+print(total_kg("missions.csv"))
+</script>
+<script type="text/python" data-r="check">
+got = total_kg("missions.csv")
+assert got == 380.95, f'total_kg("missions.csv") gave {got}, but it should be 380.95.'
+with open("other.csv", "w") as f:
+    f.write("mission,samples_kg\nA,1.5\nB,\nC,2\n")
+assert total_kg("other.csv") == 3.5, "It should work for other files too. Do you use the path?"
+</script></py-ex>
+<p>380.95 again, just as in chapter 2. But this time the program would give the right answer even if someone added a mission to the file.</p>
+<h2>Recap</h2>
+<p>Open files using <code>with</code>, read tables using <code>csv.DictReader</code>, and remember that everything in a file is text. A table is a list of dictionaries.</p>
+<p>One column is still useless to us. We want to compare missions by time, but <code>"8 days, 3 hours, 18 minutes, 35 seconds"</code> isn't a number. In the next chapter, we'll take it apart.</p>
+<h2>Practice: Lines of Code</h2>
+<py-ex id="p6"><p>Write <code>count_code_lines(path)</code>. It returns how many lines of a Python file are real code. Skip blank lines and lines whose first visible character is <code>#</code>.</p>
+<script type="text/python" data-r="file" data-name="sample.py">
+# A small program
+
+x = 1
+    # an indented comment
+print(x)  # this line counts
+</script>
+<script type="text/python" data-r="start">
+def count_code_lines(path):
+    ...
+
+print(count_code_lines("sample.py"))
+</script>
+<script type="text/python" data-r="solution">
+def count_code_lines(path):
+    count = 0
+    with open(path) as file:
+        for line in file:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                count += 1
+    return count
+
+print(count_code_lines("sample.py"))
+</script>
+<script type="text/python" data-r="check">
+got = count_code_lines("sample.py")
+assert got == 2, f"sample.py has 2 lines of code, but your function gave {got}."
+with open("blank.py", "w") as f:
+    f.write("\n   \n\t\n# x\n")
+assert count_code_lines("blank.py") == 0, "A file with only blank lines and comments should give 0."
+</script></py-ex>
+</section>
+<section class="chapter" id="ch7">
+<h1>7. How Long Is Eight Days?</h1>
+<p>Here are three durations from our file:</p>
+<pre>8 days, 3 hours, 18 minutes, 35 seconds
+9 days, 1 minute, 58 seconds
+6 days, 3 hours, 42 seconds</pre>
+<p>A person reads these without effort. A program that splits at the commas has a problem: the second piece is hours in the first line and minutes in the second. Any part that was zero has been left out, and "minute" sometimes has an <code>s</code> and sometimes doesn't.</p>
+<p>Our task is to turn any of these into a number of hours. We need a way to say "a number, followed by the word <em>hour</em>, wherever it is".</p>
+<h2>Patterns</h2>
+<p>A <em>regular expression</em> is a small language for describing text. Most characters stand for themselves. A few are special:</p>
+<pre>\d      one digit
+\w      one letter, digit or underscore
+.       any one character
++       one or more of the thing before
+*       zero or more of the thing before
+?       zero or one of the thing before</pre>
+<p>So <code>\d+ hour</code> describes "one or more digits, a space, and the word hour". The function <code>re.search(pattern, text)</code> looks for the first place where the pattern fits.</p>
+<py-ex id="c7-1"><p>Run this. Then change the pattern so that it finds <code>18 minute</code> instead.</p>
+<script type="text/python" data-r="start">
+import re
+
+text = "8 days, 3 hours, 18 minutes, 35 seconds"
+match = re.search(r"\d+ hour", text)
+print(match.group())
+</script>
+<script type="text/python" data-r="solution">
+import re
+
+text = "8 days, 3 hours, 18 minutes, 35 seconds"
+match = re.search(r"\d+ minute", text)
+print(match.group())
+</script></py-ex>
+<div class="side"><h3>The r before the quotes</h3><p>In a normal string, the backslash has its own meaning: <code>"\n"</code> is a newline. In a raw string, written <code>r"..."</code>, a backslash is just a backslash. Patterns are full of backslashes, so always write them as raw strings.</p></div>
+<h2>When Nothing Matches</h2>
+<p>If the pattern doesn't fit anywhere, <code>re.search</code> gives back <code>None</code>. And <code>None</code> has no <code>.group()</code>.</p>
+<py-ex id="c7-2"><p>Apollo 14's duration has no hours. Make this print <code>no hours</code> instead of crashing.</p><p class="note">A match counts as true and <code>None</code> counts as false.</p>
+<script type="text/python" data-r="start">
+import re
+
+text = "9 days, 1 minute, 58 seconds"
+match = re.search(r"\d+ hour", text)
+print(match.group())
+</script>
+<script type="text/python" data-r="solution">
+import re
+
+text = "9 days, 1 minute, 58 seconds"
+match = re.search(r"\d+ hour", text)
+if match:
+    print(match.group())
+else:
+    print("no hours")
+</script></py-ex>
+<h2>Capturing</h2>
+<p>We want the number without the word. Put parentheses around the part you want to keep. <code>group(1)</code> is what the first pair matched, <code>group(2)</code> the second, and so on.</p>
+<py-ex id="c7-3"><p>A launch date looks like <code>1969-07-16</code>. Add parentheses to the pattern so that this prints <code>Year 1969, month 07</code>.</p><p class="note"><code>\d{4}</code> means "exactly four digits".</p>
+<script type="text/python" data-r="start">
+import re
+
+match = re.search(r"\d{4}-\d{2}-\d{2}", "Launched on 1969-07-16 from Florida")
+print(f"Year {match.group(1)}, month {match.group(2)}")
+</script>
+<script type="text/python" data-r="solution">
+import re
+
+match = re.search(r"(\d{4})-(\d{2})-\d{2}", "Launched on 1969-07-16 from Florida")
+print(f"Year {match.group(1)}, month {match.group(2)}")
+</script></py-ex>
+<h2>The Whole Text or Just Part of It?</h2>
+<p><code>re.search</code> is happy with a match anywhere. That is good for finding things and bad for checking them.</p>
+<py-ex id="c7-4"><p>We want to accept only names like <code>Apollo 11</code>. This accepts nonsense. Replace <code>re.search</code> with <code>re.fullmatch</code>, so that it prints <code>True</code>, <code>False</code>, <code>False</code>.</p>
+<script type="text/python" data-r="start">
+import re
+
+for name in ["Apollo 11", "Apollo 11abc", "my Apollo 11 mug"]:
+    print(bool(re.search(r"Apollo \d+", name)))
+</script>
+<script type="text/python" data-r="solution">
+import re
+
+for name in ["Apollo 11", "Apollo 11abc", "my Apollo 11 mug"]:
+    print(bool(re.fullmatch(r"Apollo \d+", name)))
+</script></py-ex>
+<p>You'll also meet the older way of doing this: <code>^</code> matches the start of the text and <code>$</code> matches the end, as in <code>^Apollo \d+$</code>.</p>
+<p>One more trap. The dot means "any character", so <code>r"21.55"</code> also matches <code>21x55</code>. To match a real dot, write <code>\.</code> instead.</p>
+<py-quiz><p><strong>Select the patterns that <code>re.search</code> finds in <code>"1 hour, 51 minutes"</code>.</strong></p>
+<div class="opt" data-true><code>r"\d+ hours?"</code><p class="hint">The <code>?</code> makes the <code>s</code> optional, so this fits both "hour" and "hours".</p></div>
+<div class="opt"><code>r"\d+ hours"</code><p class="hint">There is no <code>s</code> after "hour" in this text.</p></div>
+<div class="opt" data-true><code>r"\d minutes"</code><p class="hint">It finds <code>1 minutes</code>, the end of "51 minutes". This is why you want <code>\d+</code>: otherwise you lose digits without noticing.</p></div>
+<div class="opt"><code>r"\d{3}"</code><p class="hint">This needs three digits in a row. The text has at most two.</p></div>
+<div class="opt" data-true><code>r"h..r"</code><p class="hint">Each dot stands for one character, so the two dots match "ou".</p></div>
+</py-quiz>
+<p>Let's build our tool in two steps. First, one unit at a time.</p>
+<py-ex id="c7-5"><p>Write <code>amount(text, unit)</code>. It returns the number in front of the unit as an <code>int</code>, or <code>0</code> if the unit doesn't appear.</p><p class="note">A raw string can be an f-string too: <code>rf"(\d+) {unit}"</code>.</p>
+<script type="text/python" data-r="start">
+import re
+
+def amount(text, unit):
+    ...
+
+print(amount("9 days, 1 minute, 58 seconds", "minute"))
+print(amount("9 days, 1 minute, 58 seconds", "hour"))
+</script>
+<script type="text/python" data-r="solution">
+import re
+
+def amount(text, unit):
+    match = re.search(rf"(\d+) {unit}", text)
+    if match:
+        return int(match.group(1))
+    return 0
+
+print(amount("9 days, 1 minute, 58 seconds", "minute"))
+print(amount("9 days, 1 minute, 58 seconds", "hour"))
+</script>
+<script type="text/python" data-r="check">
+t = "12 days, 13 hours, 51 minutes, 59 seconds"
+for unit, w in {"day": 12, "hour": 13, "minute": 51, "second": 59}.items():
+    got = amount(t, unit)
+    assert got == w and not isinstance(got, str), f"amount({t!r}, {unit!r}) gave {got!r}, but it should be {w}."
+assert amount("9 days, 1 minute, 58 seconds", "hour") == 0, "A missing unit should give 0."
+</script></py-ex>
+<p>Second, put the units together.</p>
+<py-ex id="c7-6"><p>Write <code>hours(text)</code>. It returns the whole duration in hours, rounded to one decimal.</p>
+<script type="text/python" data-r="start">
+import re
+
+def amount(text, unit):
+    match = re.search(rf"(\d+) {unit}", text)
+    if match:
+        return int(match.group(1))
+    return 0
+
+def hours(text):
+    ...
+
+print(hours("8 days, 3 hours, 18 minutes, 35 seconds"))
+</script>
+<script type="text/python" data-r="solution">
+import re
+
+def amount(text, unit):
+    match = re.search(rf"(\d+) {unit}", text)
+    if match:
+        return int(match.group(1))
+    return 0
+
+def hours(text):
+    total = amount(text, "day") * 24
+    total += amount(text, "hour")
+    total += amount(text, "minute") / 60
+    total += amount(text, "second") / 3600
+    return round(total, 1)
+
+print(hours("8 days, 3 hours, 18 minutes, 35 seconds"))
+</script>
+<script type="text/python" data-r="check">
+for t, w in {"8 days, 3 hours, 18 minutes, 35 seconds": 195.3, "9 days, 1 minute, 58 seconds": 216.0,
+             "6 days, 3 hours, 42 seconds": 147.0, "12 days, 13 hours, 51 minutes, 59 seconds": 301.9}.items():
+    got = hours(t)
+    assert got is not None and abs(got - w) < 0.01, f"hours({t!r}) gave {got!r}, but it should be {w}."
+</script></py-ex>
+<h2>Recap</h2>
+<p>A pattern describes what text looks like. <code>re.search</code> finds it anywhere, <code>re.fullmatch</code> demands that all of the text fits, and parentheses keep the pieces you want. Always ask what happens when there is no match.</p>
+<p>We can now read every column. But our functions and our rows are drifting apart: the data is in dictionaries, and the knowledge of what to do with it is somewhere else. The next chapter brings them together.</p>
+<h2>Practice: Watch on YouTube</h2>
+<py-ex id="p7"><p>Write <code>parse(html)</code>. If the text contains an embedded YouTube video, such as <code>src="https://www.youtube.com/embed/xvFZjo5PgG0"</code>, return the short link <code>https://youtu.be/xvFZjo5PgG0</code>. Otherwise return <code>None</code>. The address may start with <code>http</code> or <code>https</code>, and <code>www.</code> is optional.</p><p class="note">To make several characters optional, group them: <code>(?:www\.)?</code>. The <code>?:</code> means "group, but don't capture". The ID contains letters, digits, underscores and hyphens, which is <code>[\w-]+</code>.</p>
+<script type="text/python" data-r="start">
+import re
+
+def parse(html):
+    ...
+
+print(parse('<iframe src="https://www.youtube.com/embed/xvFZjo5PgG0"></iframe>'))
+</script>
+<script type="text/python" data-r="solution">
+import re
+
+def parse(html):
+    match = re.search(r'src="https?://(?:www\.)?youtube\.com/embed/([\w-]+)"', html)
+    if match:
+        return f"https://youtu.be/{match.group(1)}"
+    return None
+
+print(parse('<iframe src="https://www.youtube.com/embed/xvFZjo5PgG0"></iframe>'))
+</script>
+<script type="text/python" data-r="check">
+w = "https://youtu.be/xvFZjo5PgG0"
+for start in ("https://www.", "http://www.", "https://", "http://"):
+    h = f'<iframe width="560" src="{start}youtube.com/embed/xvFZjo5PgG0" title="x"></iframe>'
+    got = parse(h)
+    assert got == w, f"parse({h!r}) gave {got!r}, but it should be {w!r}."
+assert parse('<iframe src="https://youtu.be/embed/a-b_c"></iframe>') is None, "Another website should give None."
+assert parse('<iframe src="https://youtubeXcom/embed/abc"></iframe>') is None, "youtubeXcom isn't YouTube. Did you escape the dot?"
+assert parse('<iframe src="https://youtube.com/embed/a-b_c"></iframe>') == "https://youtu.be/a-b_c", "An ID can contain - and _."
+</script></py-ex>
+</section>
+
+<section class="chapter" id="ch8">
+<h1>8. A Mission Is a Thing</h1>
+<p>To Python, Apollo 17 is a dictionary that happens to have the right keys. Nothing stops you from writing <code>row["sampels_kg"]</code>, or from giving a mission a weight of -5. And whoever wants the kilograms per day must know which functions to call, and in which order.</p>
+<p>Our task is to teach Python what a mission <em>is</em>, so that we can simply write <code>mission.kg_per_day</code>.</p>
+<h2>Classes and Objects</h2>
+<p>You have used objects since chapter 0. <code>"apollo"</code> is an object: it has data (the letters) and methods that work on that data (<code>.title()</code>). With <code>class</code>, you can define your own kind of object.</p>
+<p>A class is a cookie cutter. The objects made with it are the cookies. The method <code>__init__</code> runs each time a new one is made, and it stores the data on the object.</p>
+<py-ex id="c8-1"><p>Run this, then add a line that makes a second mission, Apollo 14 with 42.80 kg, and prints its name.</p>
+<script type="text/python" data-r="start">
+class Mission:
+    def __init__(self, name, kg):
+        self.name = name
+        self.kg = kg
+
+first = Mission("Apollo 11", 21.55)
+print(first.name)
+</script>
+<script type="text/python" data-r="solution">
+class Mission:
+    def __init__(self, name, kg):
+        self.name = name
+        self.kg = kg
+
+first = Mission("Apollo 11", 21.55)
+print(first.name)
+second = Mission("Apollo 14", 42.80)
+print(second.name)
+</script></py-ex>
+<p>What is <code>self</code>? It is the object being worked on. When you write <code>Mission("Apollo 11", 21.55)</code>, Python makes an empty object, passes it to <code>__init__</code> as <code>self</code>, and passes your two values after it. So <code>self.name = name</code> means "write this name on this particular cookie".</p>
+<h2>Methods</h2>
+<p>A method is a function that lives inside a class. Its first parameter is always <code>self</code>, and through it the method reaches the object's data.</p>
+<py-ex id="c8-2"><p>Add a method <code>grams</code> that returns the weight in grams, as a whole number.</p>
+<script type="text/python" data-r="start">
+class Mission:
+    def __init__(self, name, kg):
+        self.name = name
+        self.kg = kg
+
+mission = Mission("Apollo 11", 21.55)
+print(mission.grams())
+</script>
+<script type="text/python" data-r="solution">
+class Mission:
+    def __init__(self, name, kg):
+        self.name = name
+        self.kg = kg
+
+    def grams(self):
+        return round(self.kg * 1000)
+
+mission = Mission("Apollo 11", 21.55)
+print(mission.grams())
+</script>
+<script type="text/python" data-r="check">
+assert Mission("A", 21.55).grams() == 21550, "21.55 kg is 21550 grams."
+assert Mission("B", 2).grams() == 2000, "2 kg is 2000 grams. Do you use self.kg?"
+</script></py-ex>
+<p>Some methods have names with two underscores on each side. You don't call these yourself. Python calls them at certain moments. <code>__init__</code> runs when an object is made, and <code>__str__</code> runs when an object is printed.</p>
+<py-ex id="c8-3"><p>Run this and look at the ugly output. Then add <code>__str__</code>, so that it prints <code>Apollo 11 (21.55 kg)</code>.</p><p class="note"><code>__str__</code> must <em>return</em> a string. It doesn't print anything.</p>
+<script type="text/python" data-r="start">
+class Mission:
+    def __init__(self, name, kg):
+        self.name = name
+        self.kg = kg
+
+print(Mission("Apollo 11", 21.55))
+</script>
+<script type="text/python" data-r="solution">
+class Mission:
+    def __init__(self, name, kg):
+        self.name = name
+        self.kg = kg
+
+    def __str__(self):
+        return f"{self.name} ({self.kg} kg)"
+
+print(Mission("Apollo 11", 21.55))
+</script></py-ex>
+<h2>Guarding the Door</h2>
+<p>Every mission passes through <code>__init__</code>, so that is the place to refuse bad data. If a mission with a negative weight can't be created, no other code has to worry about one.</p>
+<py-ex id="c8-4"><p>Make <code>Mission</code> raise a <code>ValueError</code> if <code>kg</code> is negative.</p>
+<script type="text/python" data-r="start">
+class Mission:
+    def __init__(self, name, kg):
+        self.name = name
+        self.kg = kg
+
+print(Mission("Apollo 11", 21.55).kg)
+</script>
+<script type="text/python" data-r="solution">
+class Mission:
+    def __init__(self, name, kg):
+        if kg < 0:
+            raise ValueError("a weight can't be negative")
+        self.name = name
+        self.kg = kg
+
+print(Mission("Apollo 11", 21.55).kg)
+</script>
+<script type="text/python" data-r="check">
+assert Mission("A", 0).kg == 0, "Zero is allowed."
+assert raises(ValueError, Mission, "A", -5), 'Mission("A", -5) should raise a ValueError.'
+</script></py-ex>
+<h2>Properties</h2>
+<p>Some facts about a mission can be worked out from others. If you put <code>@property</code> above a method, you can use it without parentheses, as if it were stored data.</p>
+<pre>class Mission:
+    ...
+    @property
+    def grams(self):
+        return round(self.kg * 1000)
+
+mission.grams      # no parentheses</pre>
+<p>Such a value can never be out of date, because it's computed each time you ask. And it can't be changed by accident: <code>mission.grams = 5</code> is an error.</p>
+<div class="side"><h3>Setters, underscores and an endless loop</h3><p>A property can also check values that are assigned later. You write a second method under <code>@kg.setter</code>. Inside it, store the value under a <em>different</em> name, usually <code>self._kg</code>. If you wrote <code>self.kg = kg</code> there, the setter would call itself forever. The underscore is a polite sign to other programmers: "please don't touch this from outside".</p></div>
+<h2>Inheritance</h2>
+<p>Sometimes one kind of thing is a special case of another. A landing is a mission that also has a landing site. Write <code>class Landing(Mission):</code>, and it gets everything <code>Mission</code> has. <code>super().__init__(...)</code> lets the parent do its part of the setup.</p>
+<py-ex id="c8-5"><p>Predict what this prints. Where does <code>Landing</code> get its <code>grams</code> method?</p>
+<script type="text/python" data-r="start">
+class Mission:
+    def __init__(self, name, kg):
+        self.name = name
+        self.kg = kg
+
+    def grams(self):
+        return round(self.kg * 1000)
+
+class Landing(Mission):
+    def __init__(self, name, kg, site):
+        super().__init__(name, kg)
+        self.site = site
+
+landing = Landing("Apollo 11", 21.55, "Sea of Tranquility")
+print(landing.site)
+print(landing.grams())
+</script></py-ex>
+<py-quiz><p><strong>Select the statements that are true.</strong></p>
+<div class="opt" data-true>Two missions made from the same class can have different weights.<p class="hint">Each object has its own data. The class only describes the shape.</p></div>
+<div class="opt">You call a method as <code>mission.grams(self)</code>.<p class="hint">Python passes <code>self</code> for you. You write <code>mission.grams()</code>.</p></div>
+<div class="opt" data-true>Inside <code>__init__</code>, writing <code>name = name</code> instead of <code>self.name = name</code> stores nothing on the object.<p class="hint">It only gives a name to a value inside the function, and that name disappears when the function ends.</p></div>
+<div class="opt">Every program should use classes.<p class="hint">Many good programs are just functions. A class is worth it when some data and the functions that use it always travel together.</p></div>
+</py-quiz>
+<py-ex id="c8-6"><p>Write a class <code>Mission</code> with <code>name</code>, <code>days</code> and <code>kg</code>. Raise a <code>ValueError</code> if <code>days</code> is not greater than zero. Add a <strong>property</strong> <code>kg_per_day</code> that returns the weight divided by the days, rounded to two decimals.</p>
+<script type="text/python" data-r="start">
+class Mission:
+    ...
+
+mission = Mission("Apollo 17", 12.58, 110.40)
+print(mission.kg_per_day)
+</script>
+<script type="text/python" data-r="solution">
+class Mission:
+    def __init__(self, name, days, kg):
+        if days <= 0:
+            raise ValueError("days must be greater than zero")
+        self.name = name
+        self.days = days
+        self.kg = kg
+
+    @property
+    def kg_per_day(self):
+        return round(self.kg / self.days, 2)
+
+mission = Mission("Apollo 17", 12.58, 110.40)
+print(mission.kg_per_day)
+</script>
+<script type="text/python" data-r="check">
+m = Mission("X", 4, 10)
+assert not callable(m.kg_per_day), "kg_per_day should be a property. Is @property above it?"
+assert m.kg_per_day == 2.5, f"10 kg in 4 days is 2.5 per day, but I got {m.kg_per_day}."
+assert (m.name, m.days, m.kg) == ("X", 4, 10), "The object should remember name, days and kg."
+assert raises(ValueError, Mission, "X", 0, 10), "Zero days should raise a ValueError."
+assert raises(ValueError, Mission, "X", -1, 10), "A negative number of days should raise a ValueError."
+</script></py-ex>
+<h2>Recap</h2>
+<p>A class describes a kind of thing: what it knows and what it can do. <code>__init__</code> sets up each object and refuses bad data, methods work on <code>self</code>, and properties are values worked out on demand.</p>
+<p>You now know all the big ideas of the course. The next chapter collects some smaller tools that make Python pleasant to write.</p>
+<h2>Practice: Cookie Jar</h2>
+<py-ex id="p8"><p>Write a class <code>Jar</code>. A new jar is empty and has a <code>capacity</code>, which is 12 unless given. <code>deposit(n)</code> adds cookies and <code>withdraw(n)</code> removes them. <code>capacity</code> and <code>size</code> (the number of cookies now) are properties. Printing a jar shows one 🍪 per cookie. Raise a <code>ValueError</code> for a negative capacity, for too many cookies, and for taking out more than there are.</p>
+<script type="text/python" data-r="start">
+class Jar:
+    def __init__(self, capacity=12):
+        ...
+
+jar = Jar()
+jar.deposit(5)
+jar.withdraw(2)
+print(jar)
+</script>
+<script type="text/python" data-r="solution">
+class Jar:
+    def __init__(self, capacity=12):
+        if capacity < 0:
+            raise ValueError("the capacity can't be negative")
+        self._capacity = capacity
+        self._size = 0
+
+    def __str__(self):
+        return "🍪" * self._size
+
+    def deposit(self, n):
+        if self._size + n > self._capacity:
+            raise ValueError("too many cookies")
+        self._size += n
+
+    def withdraw(self, n):
+        if n > self._size:
+            raise ValueError("not enough cookies")
+        self._size -= n
+
+    @property
+    def capacity(self):
+        return self._capacity
+
+    @property
+    def size(self):
+        return self._size
+
+jar = Jar()
+jar.deposit(5)
+jar.withdraw(2)
+print(jar)
+</script>
+<script type="text/python" data-r="check">
+j = Jar()
+assert j.capacity == 12 and j.size == 0, "A new Jar() should have capacity 12 and size 0."
+j.deposit(12)
+assert j.size == 12, "It should be possible to fill the jar completely."
+assert raises(ValueError, j.deposit, 1), "Depositing into a full jar should raise a ValueError."
+assert j.size == 12, "A refused deposit shouldn't change the size."
+j.withdraw(10)
+assert str(j) == "🍪🍪", f"With 2 cookies, str(jar) should be two cookies, but it was {str(j)!r}."
+assert raises(ValueError, j.withdraw, 3), "Taking 3 cookies from a jar with 2 should raise a ValueError."
+assert raises(ValueError, Jar, -1), "Jar(-1) should raise a ValueError."
+assert Jar(3).capacity == 3, "Jar(3) should have capacity 3."
+</script></py-ex>
+</section>
+
+<section class="chapter" id="ch9">
+<h1>9. The Astronauts Who Went Twice</h1>
+<p>Eleven missions with three seats each makes 33 seats. But fewer than 33 people flew, because some of them went twice. Jim Lovell flew to the Moon on two missions and never landed on it.</p>
+<p>Who were the others? You could already answer this with loops and dictionaries. Our task is to answer it in a few clear lines, using tools that experienced Python programmers reach for every day.</p>
+<h2>Sets</h2>
+<p>A set is a collection without order and without duplicates. Adding something that is already there changes nothing.</p>
+<py-ex id="c9-1"><p>How many <strong>different</strong> people are in this list? Change the last line to print the answer, using <code>set()</code>.</p>
+<script type="text/python" data-r="start">
+seats = ["Borman", "Lovell", "Anders", "Lovell", "Swigert", "Haise"]
+print(len(seats))
+</script>
+<script type="text/python" data-r="solution">
+seats = ["Borman", "Lovell", "Anders", "Lovell", "Swigert", "Haise"]
+print(len(set(seats)))
+</script></py-ex>
+<p>Sets also answer questions about groups. If <code>a</code> and <code>b</code> are sets, <code>a &amp; b</code> is everything in both, <code>a | b</code> is everything in either, and <code>a - b</code> is everything in <code>a</code> but not in <code>b</code>.</p>
+<py-ex id="c9-2"><p>Print the set of people who flew on <strong>both</strong> Apollo 8 and Apollo 13.</p>
+<script type="text/python" data-r="start">
+apollo_8 = {"Borman", "Lovell", "Anders"}
+apollo_13 = {"Lovell", "Swigert", "Haise"}
+print(apollo_8)
+</script>
+<script type="text/python" data-r="solution">
+apollo_8 = {"Borman", "Lovell", "Anders"}
+apollo_13 = {"Lovell", "Swigert", "Haise"}
+print(apollo_8 & apollo_13)
+</script></py-ex>
+<h2>Comprehensions</h2>
+<p>You have written this kind of loop many times by now: start with an empty list, go through the items, append some of them.</p>
+<pre>heavy = []
+for kg in samples:
+    if kg > 50:
+        heavy.append(round(kg))</pre>
+<p>A comprehension says the same thing in one line. Read it from the middle: <em>for each kg in samples, if kg is over 50, give me round(kg)</em>.</p>
+<pre>heavy = [round(kg) for kg in samples if kg > 50]</pre>
+<py-ex id="c9-3"><p>Rewrite the loop as a comprehension. The output should stay the same.</p>
+<script type="text/python" data-r="start">
+crew = ["stafford", "young", "cernan"]
+names = []
+for person in crew:
+    if person != "young":
+        names.append(person.title())
+print(names)
+</script>
+<script type="text/python" data-r="solution">
+crew = ["stafford", "young", "cernan"]
+names = [person.title() for person in crew if person != "young"]
+print(names)
+</script>
+<script type="text/python" data-r="check">
+import ast
+tree = ast.parse(open("your_code.py").read())
+assert names == ["Stafford", "Cernan"], f"names should be ['Stafford', 'Cernan'], but it is {names!r}."
+assert any(isinstance(n, ast.ListComp) for n in ast.walk(tree)), "The output is right. Now write it as a comprehension: names = [... for ... in ...]"
+</script></py-ex>
+<p>With braces instead of brackets, you get a set, or a dictionary if you write <code>key: value</code>. If a comprehension becomes hard to read, use an ordinary loop. Short isn't the goal. Clear is.</p>
+<py-ex id="c9-4"><p>Use a dictionary comprehension to make <code>{'Apollo 11': 21.55, 'Apollo 12': 34.3}</code> from this list of pairs.</p>
+<script type="text/python" data-r="start">
+rows = [("Apollo 11", "21.55"), ("Apollo 12", "34.30"), ("Apollo 13", "")]
+samples = {}
+print(samples)
+</script>
+<script type="text/python" data-r="solution">
+rows = [("Apollo 11", "21.55"), ("Apollo 12", "34.30"), ("Apollo 13", "")]
+samples = {name: float(kg) for name, kg in rows if kg}
+print(samples)
+</script></py-ex>
+<h2>Generators</h2>
+<p>A list has to be complete before you can use it. A <em>generator</em> produces its values one at a time, only when somebody asks. You write it like a function, but with <code>yield</code> in place of <code>return</code>.</p>
+<py-ex id="c9-5"><p>Predict the order of the printed lines before you run this.</p>
+<script type="text/python" data-r="start">
+def countdown(n):
+    while n > 0:
+        print("working...")
+        yield n
+        n -= 1
+
+for number in countdown(3):
+    print(number)
+</script></py-ex>
+<p>The function pauses at each <code>yield</code> and continues when the loop wants the next value. For three numbers this makes no difference. For a file with a hundred million lines, it means you never have to hold them all in memory.</p>
+<h2>Flexible Arguments and Type Hints</h2>
+<p>A star in front of a list spreads it out into separate arguments, and two stars do the same for a dictionary with parameter names as keys. In a <code>def</code>, a star does the opposite and collects any number of arguments: <code>def total(*weights)</code>.</p>
+<py-ex id="c9-6"><p>This crashes because <code>describe</code> wants three arguments and gets one list. Add one character to fix it.</p>
+<script type="text/python" data-r="start">
+def describe(name, days, kg):
+    return f"{name}: {kg} kg in {days} days"
+
+row = ["Apollo 11", 8, 21.55]
+print(describe(row))
+</script>
+<script type="text/python" data-r="solution">
+def describe(name, days, kg):
+    return f"{name}: {kg} kg in {days} days"
+
+row = ["Apollo 11", 8, 21.55]
+print(describe(*row))
+</script></py-ex>
+<div class="side"><h3>Type hints</h3><p>You will often see functions written like this: <code>def hours(text: str) -> float:</code>. The hints say what goes in and what comes out. Python itself ignores them when the program runs, but readers don't, and a tool named <code>mypy</code> can use them to find mistakes.</p></div>
+<div class="side"><h3>argparse</h3><p>If your program needs more than one or two command-line arguments, don't take <code>sys.argv</code> apart by hand. The <code>argparse</code> module handles options such as <code>--unit kg</code>, checks them, and writes the <code>--help</code> page for you.</p></div>
+<py-quiz><p><strong>Select the statements that are true.</strong></p>
+<div class="opt"><code>{}</code> is an empty set.<p class="hint">It's an empty dictionary. Dictionaries had the braces first. An empty set is <code>set()</code>.</p></div>
+<div class="opt" data-true><code>{len(w) for w in ["one", "two", "three"]}</code> has two items.<p class="hint">The lengths are 3, 3 and 5. A set keeps only one of the threes.</p></div>
+<div class="opt">You can get the first item of a set <code>s</code> with <code>s[0]</code>.<p class="hint">Sets have no order, so there is no "first". Use <code>sorted(s)</code> to get an ordered list.</p></div>
+<div class="opt"><code>def f(n: int)</code> raises an error if you call <code>f("cat")</code>.<p class="hint">Type hints aren't checked when the program runs. The call goes ahead, though it may well crash later.</p></div>
+</py-quiz>
+<p>Who flew twice?</p>
+<py-ex id="c9-7"><p>Write <code>flew_twice(path)</code>. It returns a <strong>sorted list</strong> of the astronauts who appear in more than one crew.</p><p class="note">The crew column looks like <code>"Stafford, Young, Cernan"</code>, so split it at <code>", "</code>. One way is to keep a set of people you have already seen.</p>
+<script type="text/python" data-r="start">
+import csv
+
+def flew_twice(path):
+    ...
+
+print(flew_twice("missions.csv"))
+</script>
+<script type="text/python" data-r="solution">
+import csv
+
+def flew_twice(path):
+    seen = set()
+    twice = set()
+    with open(path) as file:
+        for row in csv.DictReader(file):
+            crew = set(row["crew"].split(", "))
+            twice |= crew & seen
+            seen |= crew
+    return sorted(twice)
+
+print(flew_twice("missions.csv"))
+</script>
+<script type="text/python" data-r="check">
+got = flew_twice("missions.csv")
+assert got == ["Cernan", "Lovell", "Scott", "Young"], f"There are four of them, but I got {got!r}."
+with open("other.csv", "w") as f:
+    f.write('mission,crew\nA,"Zed, Bob"\nB,"Bob, Al"\nC,"Al, Zed, Kim"\n')
+assert flew_twice("other.csv") == ["Al", "Bob", "Zed"], "It should work for other files too, and give a sorted list."
+</script></py-ex>
+<p>Four people flew twice, so 33 seats were filled by 29 astronauts. Lovell is the only one of the four who never landed on the Moon.</p>
+<h2>Recap</h2>
+<p>Sets remove duplicates and compare groups, comprehensions build collections in one readable line, and generators hand out values one at a time. None of them lets you do anything new. They let you say it more clearly.</p>
+<p>It's time to put everything together and answer the question from the front page.</p>
+<h2>Practice: Gryffindor</h2>
+<py-ex id="p9"><p>Write <code>gryffindor_names(students)</code>. It returns the names of the students in Gryffindor, in capital letters and sorted.</p>
+<script type="text/python" data-r="start">
+def gryffindor_names(students):
+    ...
+
+students = [
+    {"name": "Hermione", "house": "Gryffindor"},
+    {"name": "Draco", "house": "Slytherin"},
+    {"name": "Harry", "house": "Gryffindor"},
+]
+print(gryffindor_names(students))
+</script>
+<script type="text/python" data-r="solution">
+def gryffindor_names(students):
+    return sorted([s["name"].upper() for s in students if s["house"] == "Gryffindor"])
+
+students = [
+    {"name": "Hermione", "house": "Gryffindor"},
+    {"name": "Draco", "house": "Slytherin"},
+    {"name": "Harry", "house": "Gryffindor"},
+]
+print(gryffindor_names(students))
+</script>
+<script type="text/python" data-r="check">
+got = gryffindor_names(students)
+assert got == ["HARRY", "HERMIONE"], f"I expected ['HARRY', 'HERMIONE'], but got {got!r}."
+assert gryffindor_names([]) == [], "No students should give an empty list."
+</script></py-ex>
+</section>
+
+<section class="chapter" id="ch10">
+<h1>10. Did NASA Get Better?</h1>
+<p>We started with a question: did NASA get better at collecting Moon rocks? In chapter 2, we saw that every landing brought back more than the one before. But Apollo 17 was away for more than twelve days and Apollo 11 for only eight. Perhaps the later crews just had more time.</p>
+<p>Our last task is to compare the missions fairly, by <strong>kilograms per day of flight</strong>. It also happens to be the right size to show you how a CS50P final project is put together.</p>
+<h2>Plan Before You Type</h2>
+<p>When a problem feels too big, write down the steps in plain words first.</p>
+<pre>1. Read the rows from the file.          chapter 6
+2. Turn a duration into days.            chapter 7
+3. Skip missions without samples.        chapter 3
+4. Divide kilograms by days.             chapter 0
+5. Print one line per mission.           chapter 2</pre>
+<p>Each step is a small function you already know how to write. That is the real skill in programming: you don't solve big problems, you cut them into small ones that you can solve.</p>
+<h2>The Pieces</h2>
+<py-ex id="c10-1"><p>Step 2. Write <code>to_days(duration)</code>. It returns the duration in days, <strong>without rounding</strong>.</p><p class="note">Rounding in the middle of a calculation makes small errors grow. Round once, at the end.</p>
+<script type="text/python" data-r="start">
+import re
+
+def to_days(duration):
+    ...
+
+print(to_days("8 days, 3 hours, 18 minutes, 35 seconds"))
+</script>
+<script type="text/python" data-r="solution">
+import re
+
+def to_days(duration):
+    days = 0
+    for unit, size in [("day", 1), ("hour", 24), ("minute", 24 * 60), ("second", 24 * 60 * 60)]:
+        match = re.search(rf"(\d+) {unit}", duration)
+        if match:
+            days += int(match.group(1)) / size
+    return days
+
+print(to_days("8 days, 3 hours, 18 minutes, 35 seconds"))
+</script>
+<script type="text/python" data-r="check">
+for t, w in {"2 days, 12 hours": 2.5, "1 day": 1, "6 hours": 0.25, "9 days, 1 minute, 58 seconds": 9 + 118 / 86400}.items():
+    got = to_days(t)
+    assert got is not None and abs(got - w) < 1e-6, f"to_days({t!r}) gave {got!r}, but it should be {w}."
+</script></py-ex>
+<p>Now the whole program. Here is the plan again, this time as code with holes in it.</p>
+<py-ex id="c10-2"><p>Complete <code>rates(rows)</code>. It takes a list of rows and returns a dictionary from mission name to kilograms per day, rounded to two decimals. Leave out the missions without samples.</p>
+<script type="text/python" data-r="start">
+import csv
+import re
+
+def main():
+    for name, rate in rates(read_rows("missions.csv")).items():
+        print(f"{name}  {rate:.2f} kg per day")
+
+def read_rows(path):
+    with open(path) as file:
+        return list(csv.DictReader(file))
+
+def to_days(duration):
+    days = 0
+    for unit, size in [("day", 1), ("hour", 24), ("minute", 24 * 60), ("second", 24 * 60 * 60)]:
+        match = re.search(rf"(\d+) {unit}", duration)
+        if match:
+            days += int(match.group(1)) / size
+    return days
+
+def rates(rows):
+    ...
+
+if __name__ == "__main__":
+    main()
+</script>
+<script type="text/python" data-r="solution">
+import csv
+import re
+
+def main():
+    for name, rate in rates(read_rows("missions.csv")).items():
+        print(f"{name}  {rate:.2f} kg per day")
+
+def read_rows(path):
+    with open(path) as file:
+        return list(csv.DictReader(file))
+
+def to_days(duration):
+    days = 0
+    for unit, size in [("day", 1), ("hour", 24), ("minute", 24 * 60), ("second", 24 * 60 * 60)]:
+        match = re.search(rf"(\d+) {unit}", duration)
+        if match:
+            days += int(match.group(1)) / size
+    return days
+
+def rates(rows):
+    result = {}
+    for row in rows:
+        if row["samples_kg"]:
+            result[row["mission"]] = round(float(row["samples_kg"]) / to_days(row["duration"]), 2)
+    return result
+
+if __name__ == "__main__":
+    main()
+</script>
+<script type="text/python" data-r="check">
+got = rates([{"mission": "A", "duration": "2 days, 12 hours", "samples_kg": "5"}, {"mission": "B", "duration": "3 days", "samples_kg": ""}])
+assert got == {"A": 2.0}, f"5 kg in 2.5 days is 2.0 per day, and missions without samples are left out. I got {got!r}."
+got = rates(read_rows("missions.csv"))
+assert list(got) == ["Apollo 11", "Apollo 12", "Apollo 14", "Apollo 15", "Apollo 16", "Apollo 17"], "There should be one entry for each of the six landings."
+assert got["Apollo 11"] == 2.65 and got["Apollo 17"] == 8.78, f"Apollo 11 should be 2.65 and Apollo 17 should be 8.78. I got {got['Apollo 11']} and {got['Apollo 17']}."
+</script></py-ex>
+<p>There is our answer. The rate goes up with every single landing, from 2.65 kg per day to 8.78. Extra time alone doesn't explain the bigger hauls: Apollo 17's rate was more than three times Apollo 11's.</p>
+<p>Be careful with what this shows, though. We divided by the length of the whole flight, including the journey there and back. The later missions also spent more of their time on the surface, and from Apollo 15 on they had a car, the lunar rover. Our program tells us <em>that</em> it got better. It can't tell us <em>why</em>. Knowing where your answer ends is part of the answer.</p>
+<h2>What CS50P Asks For</h2>
+<p>For your own final project, choose something you care about. These are the main <a href="https://cs50.harvard.edu/python/project/">official requirements</a>. Check the page itself before you submit, because they may change.</p>
+<pre>project.py         main, plus at least three other functions,
+                   not inside a class or another function
+test_project.py    tests for at least three of those functions,
+                   named test_ plus the function's name
+requirements.txt   the packages you installed with pip, one per line
+README.md          a description of your project
+video              no more than 3 minutes</pre>
+<py-quiz><p><strong>Look at the program you just finished. Would it meet the rules for <code>project.py</code>?</strong></p>
+<div class="opt" data-true>It has enough functions.<p class="hint">Besides <code>main</code> there are <code>read_rows</code>, <code>to_days</code> and <code>rates</code>. That is exactly three.</p></div>
+<div class="opt">It would still count if the three functions were methods of a class.<p class="hint">They must be at the same level as <code>main</code>. You may use classes as well, but not <em>instead</em>.</p></div>
+<div class="opt" data-true>The test for <code>to_days</code> must be called <code>test_to_days</code>.<p class="hint">It is <code>test_</code> plus the name of the function.</p></div>
+<div class="opt">It is ready to hand in.<p class="hint">It has no tests yet. Also, CS50 expects a project to take more time and effort than a problem set.</p></div>
+</py-quiz>
+<p>One thing is missing, then.</p>
+<py-ex id="c10-3" data-pytest><p>Our program is saved as <code>project.py</code>. Write <code>test_to_days</code>, <code>test_rates</code> and <code>test_read_rows</code>. As in chapter 5, your tests must pass here and catch three broken versions.</p><p class="note">Use small rows that you make up yourself, so that you can check the answer in your head. For <code>read_rows</code>, <code>missions.csv</code> is available.</p>
+<script type="text/python" data-r="file" data-name="project.py">
+import csv
+import re
+
+def main():
+    for name, rate in rates(read_rows("missions.csv")).items():
+        print(f"{name}  {rate:.2f} kg per day")
+
+def read_rows(path):
+    with open(path) as file:
+        return list(csv.DictReader(file))
+
+def to_days(duration):
+    days = 0
+    for unit, size in [("day", 1), ("hour", 24), ("minute", 24 * 60), ("second", 24 * 60 * 60)]:
+        match = re.search(rf"(\d+) {unit}", duration)
+        if match:
+            days += int(match.group(1)) / size
+    return days
+
+def rates(rows):
+    result = {}
+    for row in rows:
+        if row["samples_kg"]:
+            result[row["mission"]] = round(float(row["samples_kg"]) / to_days(row["duration"]), 2)
+    return result
+
+if __name__ == "__main__":
+    main()
+</script>
+<script type="text/python" data-r="start">
+from project import read_rows, to_days, rates
+
+def test_to_days():
+    ...
+
+def test_rates():
+    ...
+
+def test_read_rows():
+    ...
+</script>
+<script type="text/python" data-r="solution">
+from project import read_rows, to_days, rates
+
+def test_to_days():
+    assert to_days("3 days") == 3
+    assert to_days("2 days, 12 hours") == 2.5
+
+def test_rates():
+    rows = [
+        {"mission": "A", "duration": "2 days", "samples_kg": "5"},
+        {"mission": "B", "duration": "2 days", "samples_kg": ""},
+    ]
+    assert rates(rows) == {"A": 2.5}
+
+def test_read_rows():
+    rows = read_rows("missions.csv")
+    assert len(rows) == 11
+    assert rows[0]["mission"] == "Apollo 7"
+</script>
+<script type="text/python" data-r="check">
+good = open("project.py").read()
+assert catches(project=good.replace('("hour", 24), ', "")), "A version of to_days that ignores the hours got past your tests."
+assert catches(project=good.replace('if row["samples_kg"]:', "if True:").replace('float(row["samples_kg"])', 'float(row["samples_kg"] or 0)')), "A version of rates that includes missions without samples got past your tests."
+assert catches(project=good.replace("return list(csv.DictReader(file))", "return list(csv.DictReader(file))[1:]")), "A version of read_rows that loses the first mission got past your tests."
+</script></py-ex>
+<h2>Where to Go From Here</h2>
+<p>Look at what you can do now. You took a messy table, repaired it, asked it a question, checked your answer, and noticed the limits of that answer. This is what people who work with data do all day.</p>
+<p>Next, build something of your own. Pick a question you really want answered and data that might answer it, and start with step 1 of a plan in plain words. You will get stuck. When that happens, read the last line of the error first.</p>
+</section>
+  </main>
+  <div class="pager" id="pager"></div>
+  <footer>The teaching style follows <a href="https://selectstarsql.com/">Select Star SQL</a> by Zi Chong Kao; the text here is original. Mission data comes from the Wikipedia articles on Apollo 7–17 and on Moon rocks. This is an unofficial companion to Harvard's <a href="https://cs50.harvard.edu/python/">CS50P</a>.</footer>
+</div>
+
+<script type="text/csv" id="missions-csv">
+mission,launch_date,crew,duration,samples_kg
+Apollo 7,1968-10-11,"Schirra, Eisele, Cunningham","10 days, 20 hours, 9 minutes, 3 seconds",
+Apollo 8,1968-12-21,"Borman, Lovell, Anders","6 days, 3 hours, 42 seconds",
+Apollo 9,1969-03-03,"McDivitt, Scott, Schweickart","10 days, 1 hour, 54 seconds",
+Apollo 10,1969-05-18,"Stafford, Young, Cernan","8 days, 3 minutes, 23 seconds",
+Apollo 11,1969-07-16,"Armstrong, Collins, Aldrin","8 days, 3 hours, 18 minutes, 35 seconds",21.55
+Apollo 12,1969-11-14,"Conrad, Gordon, Bean","10 days, 4 hours, 36 minutes, 24 seconds",34.30
+Apollo 13,1970-04-11,"Lovell, Swigert, Haise","5 days, 22 hours, 54 minutes, 41 seconds",
+Apollo 14,1971-01-31,"Shepard, Roosa, Mitchell","9 days, 1 minute, 58 seconds",42.80
+Apollo 15,1971-07-26,"Scott, Worden, Irwin","12 days, 7 hours, 11 minutes, 53 seconds",76.70
+Apollo 16,1972-04-16,"Young, Mattingly, Duke","11 days, 1 hour, 51 minutes, 5 seconds",95.20
+Apollo 17,1972-12-07,"Cernan, Evans, Schmitt","12 days, 13 hours, 51 minutes, 59 seconds",110.40
+</script>
+
+<!-- Runs inside Pyodide. Plain CPython can run it too, which is how the exercises are tested. -->
+<script type="text/python" id="runner">
+import builtins, contextlib, importlib, io, json, linecache, os, sys, traceback
+
+sys.dont_write_bytecode = True
+if "" not in sys.path:
+    sys.path.insert(0, "")
+
+class Output(io.StringIO):
+    def write(self, text):
+        if self.tell() > 20000:
+            raise RuntimeError("Stopped: more than 20,000 characters printed. Is a loop running forever?")
+        return super().write(text)
+
+def write_files(files):
+    for name, text in files.items():
+        with open(name, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        sys.modules.pop(name.removesuffix(".py"), None)
+    importlib.invalidate_caches()
+    linecache.clearcache()
+
+def execute(code, stdin, argv):
+    """Run code as a script. Return (namespace, printed text, error text)."""
+    out, lines, space = Output(), list(stdin), {"__name__": "__main__"}
+    def fake_input(prompt=""):
+        if not lines:
+            raise EOFError("EOF when reading a line")
+        line = lines.pop(0)
+        print(f"{prompt}{line}")
+        return line
+    write_files({"your_code.py": code})
+    real_input, real_argv = builtins.input, sys.argv
+    builtins.input, sys.argv = fake_input, ["your_code.py", *argv]
+    error = ""
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            exec(compile(code, "your_code.py", "exec"), space)
+    except SystemExit as e:
+        if e.code not in (None, 0):
+            error = f"The program exited: {e.code}"
+    except BaseException as e:
+        tb = e.__traceback__
+        while tb and tb.tb_frame.f_code.co_filename != "your_code.py":
+            tb = tb.tb_next
+        error = "".join(traceback.format_exception(type(e), e, tb)).strip()
+    finally:
+        builtins.input, sys.argv = real_input, real_argv
+    return space, out.getvalue(), error
+
+def run_pytest(test_code, files):
+    import pytest
+    write_files({**files, "test_lab.py": test_code})
+    sys.modules.pop("test_lab", None)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        status = pytest.main(["-q", "--tb=short", "--color=no", "-p", "no:cacheprovider", "test_lab.py"])
+    return int(status), out.getvalue()
+
+def run(payload):
+    p = json.loads(payload)
+    files, code = p["files"], p["code"]
+    write_files(files)
+    if p["pytest"]:
+        status, out = run_pytest(code, files)
+        space, error = {}, ""
+        if status:
+            return json.dumps({"out": out, "error": "", "verdict": "bad", "why": "pytest did not finish with every test passing."})
+    else:
+        space, out, error = execute(code, p["stdin"], p["argv"])
+    result = {"out": out, "error": error, "verdict": "", "why": ""}
+    if not p["check"] and not p["solution"]:
+        return json.dumps(result)
+    if error and "exit" not in p["check"]:
+        return json.dumps({**result, "verdict": "bad", "why": "The program stopped with an error. Read its last line first."})
+
+    def raises(kind, fn, *args):
+        try:
+            fn(*args)
+        except kind:
+            return True
+        except Exception:
+            return False
+        return False
+    def catches(**bugs):
+        """True if the learner's tests fail against a broken module."""
+        return run_pytest(code, {**files, **{f"{k}.py": v for k, v in bugs.items()}})[0] == 1
+
+    if p["check"]:
+        space.update(out=out, error=error, raises=raises, catches=catches)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                exec(p["check"], space)
+            result["verdict"] = "good"
+        except AssertionError as e:
+            result.update(verdict="bad", why=str(e))
+        except Exception as e:
+            result.update(verdict="bad", why=f"Checking your code raised {type(e).__name__}: {e}")
+    else:
+        write_files(files)
+        wanted = execute(p["solution"], p["stdin"], p["argv"])[1]
+        tidy = lambda s: [line.rstrip() for line in s.strip().splitlines()]
+        good = tidy(out) == tidy(wanted)
+        result.update(verdict="good" if good else "bad", why="" if good else "The output isn't what the question asks for yet.")
+    return json.dumps(result)
+</script>
+
+<script>
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const text = el => el ? el.textContent.replace(/^\n/, '').trimEnd() : '';
+
+  // ---- Saved work ----
+  const KEY = 'cs50p_textbook';
+  let saved = { code: {}, done: {} };
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || saved; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+
+  // ---- Python, in a worker so that an endless loop can be stopped ----
+  const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.0/full/';
+  const LIMIT_MS = 10000;
+  const workerSource = `
+    importScripts('${PYODIDE}pyodide.js');
+    const ready = loadPyodide({ indexURL: '${PYODIDE}' });
+    onmessage = async ({ data }) => {
+      try {
+        const py = await ready;
+        if (data.runner) py.runPython(data.runner);
+        if (data.payload.pytest) await py.loadPackage('pytest');
+        postMessage({ started: true });
+        postMessage({ result: JSON.parse(py.globals.get('run')(JSON.stringify(data.payload))) });
+      } catch (e) { postMessage({ failed: String(e) }); }
+    };`;
+  let worker = null, queue = Promise.resolve();
+  function runPython(payload) {
+    const job = () => new Promise(resolve => {
+      const fresh = !worker;
+      worker = worker || new Worker(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })));
+      let timer;
+      const finish = (result, kill) => {
+        clearTimeout(timer);
+        if (kill) { worker.terminate(); worker = null; }
+        resolve(result);
+      };
+      const bad = why => ({ out: '', error: '', verdict: 'bad', why });
+      worker.onerror = () => finish(bad('Python could not be loaded. It is downloaded the first time you press Run, so check your internet connection and try again.'), true);
+      worker.onmessage = ({ data }) => {
+        if (data.started) timer = setTimeout(() => finish(bad('Stopped after 10 seconds. Is there a loop that never ends?'), true), LIMIT_MS);
+        else if (data.failed) finish(bad('Python could not run: ' + data.failed), true);
+        else finish(data.result);
+      };
+      worker.postMessage({ payload, runner: fresh ? text($('#runner')) : null });
+    });
+    return queue = queue.then(job);
+  }
+
+  // ---- Exercises ----
+  function buildExercise(ex) {
+    const part = name => text($(`script[data-r=${name}]`, ex));
+    const start = part('start'), solution = part('solution');
+    const files = { 'missions.csv': text($('#missions-csv')) + '\n' };
+    $$('script[data-r=file]', ex).forEach(f => { files[f.dataset.name] = text(f) + '\n'; });
+
+    const ui = document.createElement('div');
+    ui.innerHTML = `
+      <textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code"></textarea>
+      <div class="buttons"><button class="run">Run</button>${solution ? '<button class="show">Show solution</button>' : ''}<button class="reset">Reset</button></div>
+      <p class="verdict" role="status"></p><pre class="out" hidden></pre><pre class="sol" hidden></pre>`;
+    ex.append(ui);
+    const area = $('textarea', ui), verdict = $('.verdict', ui), out = $('.out', ui), sol = $('.sol', ui), runBtn = $('.run', ui);
+    const fit = () => { area.rows = Math.max(3, area.value.split('\n').length + 1); };
+    const setCode = code => { area.value = code; fit(); };
+    setCode(saved.code[ex.id] ?? start);
+
+    const type = s => { if (!document.execCommand('insertText', false, s)) area.setRangeText(s, area.selectionStart, area.selectionEnd, 'end'); };
+    area.addEventListener('input', () => { fit(); saved.code[ex.id] = area.value; save(); });
+    area.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); run(); }
+      else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); type('    '); }
+      else if (e.key === 'Escape') area.blur();
+      else if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.isComposing) {
+        const line = area.value.slice(0, area.selectionStart).split('\n').pop();
+        e.preventDefault();
+        type('\n' + line.match(/^ */)[0] + (/:\s*$/.test(line) ? '    ' : ''));
+      }
+    });
+
+    async function run() {
+      if (runBtn.disabled) return;
+      runBtn.disabled = true;
+      verdict.className = 'verdict';
+      verdict.textContent = worker ? 'Running…' : 'Starting Python. The first run takes a few seconds…';
+      const r = await runPython({
+        code: area.value, solution, check: part('check'), files, pytest: ex.hasAttribute('data-pytest'),
+        stdin: JSON.parse(ex.dataset.stdin || '[]'), argv: JSON.parse(ex.dataset.argv || '[]')
+      });
+      runBtn.disabled = false;
+      const shown = [r.out.trimEnd(), r.error].filter(Boolean).join('\n');
+      out.hidden = false;
+      out.textContent = shown || '(nothing was printed)';
+      verdict.className = 'verdict ' + r.verdict;
+      verdict.textContent = r.verdict === 'good' ? 'Correct' : r.verdict === 'bad' ? 'Not yet. ' + r.why : '';
+      if (r.verdict !== 'bad') { saved.done[ex.id] = 1; save(); drawToc(); }
+    }
+    runBtn.addEventListener('click', run);
+    $('.reset', ui).addEventListener('click', () => {
+      setCode(start); delete saved.code[ex.id]; save();
+      out.hidden = sol.hidden = true; verdict.textContent = '';
+      if (solution) $('.show', ui).textContent = 'Show solution';
+    });
+    if (solution) $('.show', ui).addEventListener('click', e => {
+      sol.textContent = solution; sol.hidden = !sol.hidden;
+      e.target.textContent = sol.hidden ? 'Show solution' : 'Hide solution';
+    });
+  }
+
+  function buildQuiz(quiz) {
+    $$('.opt', quiz).forEach(opt => {
+      const label = document.createElement('label'), body = document.createElement('span'), box = document.createElement('input');
+      box.type = 'checkbox';
+      while (opt.firstChild && opt.firstChild !== $('.hint', opt)) body.append(opt.firstChild);
+      label.append(box, body);
+      opt.prepend(label);
+    });
+    const btn = document.createElement('button');
+    btn.textContent = 'Check answers';
+    btn.className = 'run';
+    btn.addEventListener('click', () => {
+      quiz.classList.add('marked');
+      $$('.opt', quiz).forEach(opt => {
+        const right = $('input', opt).checked === opt.hasAttribute('data-true');
+        opt.classList.toggle('good', right);
+        opt.classList.toggle('bad', !right);
+      });
+    });
+    quiz.append(btn);
+  }
+
+  // ---- Chapters ----
+  const chapters = $$('.chapter');
+  const link = (ch, words) => { const a = document.createElement('a'); a.href = '#' + ch.id; a.textContent = words; return a; };
+  const current = () => chapters.find(c => c.id === location.hash.slice(1)) || chapters[0];
+  function drawToc() {
+    $('#toc ol').replaceChildren(...chapters.map(ch => {
+      const li = document.createElement('li'), a = link(ch, $('h1', ch).textContent), n = document.createElement('span');
+      if (ch === current()) a.setAttribute('aria-current', 'page');
+      const all = $$('py-ex', ch);
+      n.className = 'count';
+      n.textContent = `${all.filter(x => saved.done[x.id]).length} / ${all.length}`;
+      li.append(a, n);
+      return li;
+    }));
+  }
+  function show() {
+    const ch = current(), i = chapters.indexOf(ch);
+    chapters.forEach(c => c.classList.toggle('open', c === ch));
+    $('#toc').open = i === 0;
+    drawToc();
+    $('#pager').replaceChildren(
+      i > 0 ? link(chapters[i - 1], '← ' + $('h1', chapters[i - 1]).textContent) : document.createElement('span'),
+      i < chapters.length - 1 ? link(chapters[i + 1], $('h1', chapters[i + 1]).textContent + ' →') : document.createElement('span'));
+    scrollTo(0, 0);
+  }
+
+  // ---- Theme (shared with the other pages) ----
+  const root = document.documentElement;
+  try { if (localStorage.getItem('lab-theme') === 'light') root.classList.remove('dark'); } catch (e) {}
+  $('#theme').addEventListener('click', () => {
+    const dark = root.classList.toggle('dark');
+    try { localStorage.setItem('lab-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  });
+
+  $$('py-ex').forEach(buildExercise);
+  $$('py-quiz').forEach(buildQuiz);
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>

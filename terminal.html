@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4-Computer Foundation Terminal & Neovim Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #0369a1;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #151e32;
+      --sidebar: #0f172a;
+      --border: #283548;
+      --card-border: #1e293b;
+      --foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #38bdf8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5 min-h-screen">
+  <div class="max-w-7xl mx-auto space-y-4">
+
+    <!-- Multi-Stage Academy Navigation Bar -->
+    <nav class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="./index.html" class="font-semibold text-[var(--primary)] hover:underline mr-1">Home</a>
+        <span class="font-bold text-[var(--muted-foreground)] uppercase tracking-wider mr-1">Learning Path:</span>
+        <a href="./terminal.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          1. Terminal &amp; Neovim Lab
+        </a>
+        <span class="text-[var(--muted-foreground)]">→</span>
+        <a href="./python.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--sidebar)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition">
+          2. Python Foundations Lab
+        </a>
+        <span class="text-[var(--muted-foreground)]">→</span>
+        <span class="px-3 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] opacity-75">
+          3. Pandas Data Lab (Next)
+        </span>
+      </div>
+      <a href="./python.html" class="font-semibold text-[var(--primary)] hover:underline">
+        Go to Stage 2: Python Foundations →
+      </a>
+    </nav>
+
+    <!-- Header & Roadmap Banner -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+            Stage 1 of 3: 4-Computer Terminal + Neovim Lab
+          </span>
+          <span class="text-xs text-[var(--muted-foreground)]">
+            Next: Stage 2 Python Foundations → Stage 3 Pandas Data Analysis
+          </span>
+        </div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight">
+          4 Separate Virtual Computers — Terminal &amp; Neovim Simulator
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Each tab is an <strong>isolated computer</strong> with its own disk, screen, history &amp; <code class="font-mono">nvim</code> session! Switch computers with <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+1..4</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+[</kbd> <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+]</kbd>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] text-xs font-medium">
+          Progress: <span id="progress-badge" class="font-bold text-[var(--primary)]">0 / 8</span> missions
+        </div>
+        <button id="btn-toggle-cheatsheet" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs font-medium transition">
+          Rosetta &amp; Neovim Sheet
+        </button>
+        <button id="btn-reset-pc" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs text-[var(--muted-foreground)] transition" title="Reset only the currently selected computer's disk">
+          Reset This PC
+        </button>
+        <button id="btn-theme-toggle" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs font-medium transition" title="Toggle Dark / Light mode">
+          ☀️ Light
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Rosetta Stone + Neovim + Multi-Computer Cheat Sheet -->
+    <section id="cheatsheet-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">4-Computer Lab Guide: Rosetta Stone, Shortcuts &amp; Neovim</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Every terminal tab is a separate machine on virtual LAN <code class="font-mono">10.0.0.x</code>. Files created on one computer do <strong>not</strong> appear on the others unless you copy them across the network with <code class="font-mono">scp</code>!
+          </p>
+        </div>
+        <button id="btn-close-cheatsheet" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs">Close</button>
+      </div>
+
+      <!-- Keyboard Shortcuts, Network & Neovim Quick Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] space-y-1.5">
+          <div class="font-bold text-[var(--primary)]">⌨️ Switch Computers</div>
+          <div><code class="font-mono">Alt + 1</code> — PC 1: <strong>win-laptop</strong> (Git Bash)</div>
+          <div><code class="font-mono">Alt + 2</code> — PC 2: <strong>ubuntu-vm</strong> (Linux bash)</div>
+          <div><code class="font-mono">Alt + 3</code> — PC 3: <strong>macbook-pro</strong> (iTerm2 zsh)</div>
+          <div><code class="font-mono">Alt + 4</code> — PC 4: <strong>win-workstation</strong> (PowerShell)</div>
+          <div><code class="font-mono">Alt + [ / ]</code> (or <code class="font-mono">Alt + ← / →</code>) — Cycle PCs</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] space-y-1.5">
+          <div class="font-bold text-[var(--success)]">🟢 Neovim (<code class="font-mono">nvim &lt;file&gt;</code>)</div>
+          <div><code class="font-mono">h j k l</code> / Arrows — Move in <strong>NORMAL</strong> mode</div>
+          <div><code class="font-mono">i / a / o</code> — Enter <strong>INSERT</strong> mode</div>
+          <div><code class="font-mono">Esc</code> — Back to <strong>NORMAL</strong> mode</div>
+          <div><code class="font-mono">dd</code> del line · <code class="font-mono">yy / p</code> copy/paste · <code class="font-mono">u</code> undo</div>
+          <div><code class="font-mono">:w</code> save · <code class="font-mono">:wq</code> save&amp;quit · <code class="font-mono">:q!</code> force quit</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] space-y-1.5">
+          <div class="font-bold text-[var(--warning)]">🌐 Bonus Multi-PC Commands</div>
+          <div><code class="font-mono">hostname</code> — Print this computer's name</div>
+          <div><code class="font-mono">ip a</code> / <code class="font-mono">ifconfig</code> / <code class="font-mono">ipconfig</code> — Check LAN IP</div>
+          <div><code class="font-mono">ping ubuntu-vm</code> (or <code class="font-mono">ping 10.0.0.12</code>)</div>
+          <div><code class="font-mono">scp file.py ubuntu-vm:~/</code> — Copy a file from this computer to another computer!</div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-semibold">Action</th>
+              <th class="py-2 px-3 font-semibold">Git Bash / Linux / macOS iTerm</th>
+              <th class="py-2 px-3 font-semibold">Windows PowerShell (Native)</th>
+              <th class="py-2 pl-3 font-semibold">PowerShell Alias &amp; Trap Alert</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--card-border)] font-mono">
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Print current folder</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">pwd</td>
+              <td class="py-2 px-3">Get-Location</td>
+              <td class="py-2 pl-3 font-sans"><code class="font-mono">pwd</code> works as alias</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">List files (normal / hidden)</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">ls &nbsp;/&nbsp; ls -la</td>
+              <td class="py-2 px-3">Get-ChildItem &nbsp;/&nbsp; Get-ChildItem -Force</td>
+              <td class="py-2 pl-3 font-sans"><code class="font-mono">ls</code> works, <span class="text-[var(--warning)] font-semibold">ls -la fails!</span> Use <code class="font-mono">ls -Force</code></td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Move into folder / up / home</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">cd dir &nbsp;/&nbsp; cd .. &nbsp;/&nbsp; cd ~</td>
+              <td class="py-2 px-3">Set-Location dir</td>
+              <td class="py-2 pl-3 font-sans"><code class="font-mono">cd dir</code>, <code class="font-mono">cd ..</code>, <code class="font-mono">cd ~</code> all work</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Create an empty file</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">touch script.py</td>
+              <td class="py-2 px-3">New-Item script.py</td>
+              <td class="py-2 pl-3 font-sans"><span class="text-[var(--error)] font-semibold">Trap: touch does NOT exist!</span> Use <code class="font-mono">ni</code> / <code class="font-mono">New-Item</code></td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Edit file in Neovim</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">nvim script.py</td>
+              <td class="py-2 px-3">nvim script.py</td>
+              <td class="py-2 pl-3 font-sans">Each computer runs its own independent <code class="font-mono">nvim</code> process!</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Preview first / last N rows</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">head -n 3 file &nbsp;/&nbsp; tail -n 3 file</td>
+              <td class="py-2 px-3">Get-Content file -TotalCount 3 &nbsp;/&nbsp; -Tail 3</td>
+              <td class="py-2 pl-3 font-sans"><span class="text-[var(--warning)] font-semibold">head / tail not built-in</span> on PowerShell</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Search text inside a file</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">grep "Hanoi" sales.csv</td>
+              <td class="py-2 px-3">Select-String "Hanoi" sales.csv</td>
+              <td class="py-2 pl-3 font-sans">Use <code class="font-mono">sls "Hanoi" sales.csv</code> in PowerShell</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-sans font-medium">Delete file / folder tree</td>
+              <td class="py-2 px-3 text-[var(--code-foreground)]">rm file &nbsp;/&nbsp; rm -rf folder</td>
+              <td class="py-2 px-3">Remove-Item file &nbsp;/&nbsp; Remove-Item -Recurse -Force folder</td>
+              <td class="py-2 pl-3 font-sans"><span class="text-[var(--error)] font-semibold">Trap: rm -rf fails!</span> Use <code class="font-mono">rm -Recurse -Force</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Main Grid: Left Guided Lessons + Active Computer's Disk | Right Multi-Computer Terminal -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left Column (5 cols on lg): Guided Missions & Active Computer's Disk Tree -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- Guided Mission Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Guided Foundation Curriculum</span>
+            <div class="flex items-center gap-1">
+              <button id="prev-mission" type="button" class="px-2 py-1 rounded border border-[var(--border)] text-xs disabled:opacity-40">← Prev</button>
+              <button id="next-mission" type="button" class="px-2 py-1 rounded border border-[var(--border)] text-xs disabled:opacity-40">Next →</button>
+            </div>
+          </div>
+
+          <div id="mission-pills" class="flex flex-wrap gap-1.5"></div>
+          <div id="mission-body" class="space-y-2.5 pt-1 border-t border-[var(--card-border)]"></div>
+        </div>
+
+        <!-- Active Computer's Local Hard Drive Explorer -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Local Disk: <span id="disk-hostname" class="text-[var(--primary)] font-mono lowercase"></span>
+              </h2>
+              <p class="text-xs text-[var(--muted-foreground)] truncate">Isolated hard drive for this computer only.</p>
+            </div>
+            <span id="disk-ip-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] shrink-0"></span>
+          </div>
+          <div id="fs-tree" class="font-mono text-xs space-y-1 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+
+      </div>
+
+      <!-- Right Column (7 cols on lg): 4 Separate Computer Terminals -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+
+        <!-- Computer Selector Tabs -->
+        <div class="bg-[var(--sidebar)] border-b border-[var(--border)] px-3 pt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div id="shell-tabs" class="flex overflow-x-auto whitespace-nowrap gap-1.5 pb-2"></div>
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="hidden xl:inline text-xs text-[var(--muted-foreground)] font-mono" title="Cycle computers">Alt+[ / ]</span>
+            <button id="btn-clear-term" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Computer Hardware & OS Info Bar -->
+        <div id="machine-spec-bar" class="px-4 py-2 bg-[var(--content)] border-b border-[var(--card-border)] text-xs flex flex-wrap items-center justify-between gap-2"></div>
+
+        <!-- STANDARD SHELL PANE -->
+        <div id="shell-pane" class="flex flex-col">
+          <div id="terminal-viewport" class="p-4 font-mono text-xs space-y-2 h-[370px] overflow-y-auto cursor-text bg-[var(--background)]"></div>
+
+          <form id="terminal-form" class="px-4 py-3 bg-[var(--sidebar)] border-t border-[var(--border)] flex items-center gap-2 font-mono text-xs">
+            <span id="prompt-label" class="font-bold text-[var(--primary)] shrink-0 select-none"></span>
+            <input
+              id="terminal-input"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Type a command on this computer (e.g. pwd, ls, nvim scripts/hello.py)..."
+              class="w-full min-w-0 bg-transparent text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none text-xs"
+            />
+            <button type="submit" class="px-3 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-sans font-semibold text-xs shrink-0">
+              Run
+            </button>
+          </form>
+
+          <div class="px-4 py-2.5 bg-[var(--card)] border-t border-[var(--card-border)] flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)] mr-1">Quick insert:</span>
+            <div id="quick-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- NEOVIM MODAL EDITOR PANE (Independent per computer!) -->
+        <div id="nvim-pane" class="hidden flex-col focus:outline-none" tabindex="0">
+          <div class="px-3 py-1.5 bg-[var(--sidebar)] border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs font-mono">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-bold text-[var(--success)]">NVIM v0.10</span>
+              <span id="nvim-host-pill" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></span>
+              <span id="nvim-tab-filename" class="truncate text-[var(--foreground)]"></span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 font-sans">
+              <button type="button" data-nvim-action="insert" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs hover:border-[var(--primary)]">i Insert</button>
+              <button type="button" data-nvim-action="normal" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs hover:border-[var(--primary)]">Esc Normal</button>
+              <button type="button" data-nvim-action="wq" class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">:wq Save &amp; Quit</button>
+              <button type="button" data-nvim-action="q!" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--error)]">:q! Quit</button>
+            </div>
+          </div>
+
+          <div id="nvim-editor-area" class="h-[340px] overflow-y-auto bg-[var(--background)] font-mono text-xs py-2 select-none cursor-text"></div>
+
+          <div class="px-3 py-1 bg-[var(--sidebar)] border-t border-[var(--border)] flex items-center justify-between gap-2 font-mono text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="nvim-mode-pill" class="px-2 py-0.5 rounded font-bold text-xs">NORMAL</span>
+              <span id="nvim-status-file" class="truncate font-semibold"></span>
+              <span id="nvim-status-dirty" class="text-[var(--warning)] font-bold"></span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0 text-[var(--muted-foreground)]">
+              <span id="nvim-pending-keys" class="text-[var(--primary)] font-bold"></span>
+              <span id="nvim-filetype">python</span>
+              <span id="nvim-cursor-pos">1:1</span>
+            </div>
+          </div>
+
+          <div class="px-3 py-1.5 bg-[var(--background)] border-t border-[var(--card-border)] font-mono text-xs flex items-center gap-1 min-h-[32px]">
+            <span id="nvim-cmdline-prefix" class="font-bold text-[var(--primary)] hidden">:</span>
+            <input
+              id="nvim-cmdline-input"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              class="hidden w-full bg-transparent text-[var(--foreground)] focus:outline-none font-mono text-xs"
+            />
+            <span id="nvim-status-msg" class="text-xs truncate"></span>
+          </div>
+
+          <div class="px-3 py-2 bg-[var(--card)] border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span><strong class="text-[var(--foreground)]">Keys:</strong> <code class="font-mono">h j k l</code> move</span>
+            <span><code class="font-mono">i / a / o</code> insert</span>
+            <span><code class="font-mono">Esc</code> normal</span>
+            <span><code class="font-mono">dd</code> del line</span>
+            <span><code class="font-mono">yy / p</code> copy/paste</span>
+            <span><code class="font-mono">u</code> undo</span>
+            <span><code class="font-mono">/word</code> search</span>
+            <span><code class="font-mono">:w</code> save · <code class="font-mono">:wq</code> save&amp;exit · <code class="font-mono">:q!</code> force exit</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Theme Switcher for Standalone Browser / GitHub Pages (persisted across stages)
+    const themeBtn = document.getElementById('btn-theme-toggle');
+    if (localStorage.getItem('lab-theme') === 'light') {
+      document.documentElement.classList.remove('dark');
+      themeBtn.textContent = '🌙 Dark';
+    }
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('lab-theme', isDark ? 'dark' : 'light');
+      themeBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+    });
+
+    // =========================================================================
+    // 1. FOUR SEPARATE COMPUTERS — SPECIFICATIONS & INDEPENDENT DISKS
+    // =========================================================================
+    const SHELL_ORDER = ['gitbash', 'linux', 'mac', 'powershell'];
+
+    const COMPUTER_SPECS = {
+      gitbash: {
+        key: 'gitbash',
+        shortcut: 'Alt+1',
+        tabLabel: 'PC 1: Git Bash',
+        hostname: 'win-laptop',
+        ip: '10.0.0.11',
+        osName: 'Windows 11 + MINGW64 Git Bash',
+        uname: 'MINGW64_NT-10.0-22631 win-laptop 3.4.10.x86_64 Msys',
+        homePrefix: '/c/Users/admin',
+        sep: '/',
+        isPosix: true,
+        specNote: '<strong>PC 1 · win-laptop (10.0.0.11):</strong> Separate Windows laptop running <strong>Git Bash</strong> (<code class="font-mono">/c/Users/admin</code>). POSIX commands + <code class="font-mono">nvim</code> + <code class="font-mono">scp</code>.',
+        chips: ['pwd', 'ls -la', 'nvim scripts/hello.py', 'cd datasets', 'head -n 3 sales_2026.csv', 'scp notes.md ubuntu-vm:~/']
+      },
+      linux: {
+        key: 'linux',
+        shortcut: 'Alt+2',
+        tabLabel: 'PC 2: Linux',
+        hostname: 'ubuntu-vm',
+        ip: '10.0.0.12',
+        osName: 'Ubuntu 24.04 LTS Server (bash)',
+        uname: 'Linux ubuntu-vm 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux',
+        homePrefix: '/home/admin',
+        sep: '/',
+        isPosix: true,
+        specNote: '<strong>PC 2 · ubuntu-vm (10.0.0.12):</strong> Separate Linux cloud VM (<code class="font-mono">/home/admin</code>). Completely independent disk &amp; <code class="font-mono">nvim</code> process!',
+        chips: ['pwd', 'ls -la', 'hostname', 'nvim scripts/hello.py', 'grep "Hanoi" datasets/sales_2026.csv', 'python scripts/hello.py']
+      },
+      mac: {
+        key: 'mac',
+        shortcut: 'Alt+3',
+        tabLabel: 'PC 3: macOS iTerm2',
+        hostname: 'macbook-pro',
+        ip: '10.0.0.13',
+        osName: 'macOS Sequoia · iTerm2 (zsh)',
+        uname: 'Darwin macbook-pro.local 24.1.0 Darwin Kernel arm64',
+        homePrefix: '/Users/admin',
+        sep: '/',
+        isPosix: true,
+        specNote: '<strong>PC 3 · macbook-pro (10.0.0.13):</strong> Separate Apple Silicon MacBook running <strong>iTerm2 zsh</strong> (<code class="font-mono">/Users/admin</code>).',
+        chips: ['pwd', 'ls -la', 'nvim notes.md', 'tail -n 3 datasets/sales_2026.csv', 'open .', 'ping 10.0.0.12']
+      },
+      powershell: {
+        key: 'powershell',
+        shortcut: 'Alt+4',
+        tabLabel: 'PC 4: PowerShell',
+        hostname: 'win-workstation',
+        ip: '10.0.0.14',
+        osName: 'Windows 11 Desktop · PowerShell',
+        uname: 'Windows_NT win-workstation 10.0.22631 x64',
+        homePrefix: 'C:\\Users\\admin',
+        sep: '\\',
+        isPosix: false,
+        specNote: '<strong>PC 4 · win-workstation (10.0.0.14):</strong> Separate Windows desktop running <strong>PowerShell</strong> (<code class="font-mono">C:\\Users\\admin</code>). Verb-Noun cmdlets + <code class="font-mono">nvim</code>.',
+        chips: ['Get-Location', 'Get-ChildItem -Force', 'nvim scripts\\hello.py', 'New-Item test.py', 'Get-Content datasets\\sales_2026.csv -TotalCount 3', 'ipconfig']
+      }
+    };
+
+    function createInitialFSForComputer(shellKey) {
+      const spec = COMPUTER_SPECS[shellKey];
+      const baseChildren = {
+        'README.txt': {
+          type: 'file',
+          content: `Machine: ${spec.hostname} (${spec.ip})\nOS: ${spec.osName}\n\nThis computer has its OWN isolated hard drive!\nTry creating a file here, then press Alt+1..4 to check the other computers.`
+        },
+        'notes.md': {
+          type: 'file',
+          content: `# Notes on ${spec.hostname}\n1. Master terminal navigation + Neovim across 4 separate OS computers\n2. Move to Python Foundations\n3. Analyze CSVs with Pandas`
+        },
+        'datasets': {
+          type: 'dir',
+          children: {
+            'sales_2026.csv': {
+              type: 'file',
+              content: 'order_id,city,category,revenue\n1001,Hanoi,Laptop,1200\n1002,HoChiMinh,Monitor,350\n1003,DaNang,Keyboard,85\n1004,Hanoi,Mouse,45\n1005,HoChiMinh,Laptop,1450'
+            },
+            'customers.csv': {
+              type: 'file',
+              content: 'customer_id,name,tier\nC01,Linh,Gold\nC02,Minh,Silver\nC03,An,Gold'
+            }
+          }
+        },
+        'scripts': {
+          type: 'dir',
+          children: {
+            'hello.py': {
+              type: 'file',
+              content: `print("Hello from Python 3.12 running on ${spec.hostname} (${spec.ip})!")\nprint("Each terminal tab is now its own separate computer!")`
+            }
+          }
+        }
+      };
+
+      if (shellKey === 'gitbash') {
+        baseChildren['.gitconfig'] = {
+          type: 'file',
+          content: '[user]\n  name = Data Learner\n[core]\n  editor = nvim\n  autocrlf = true'
+        };
+        baseChildren['.bash_profile'] = {
+          type: 'file',
+          content: '# Git Bash on win-laptop\nalias ll="ls -la"'
+        };
+      } else if (shellKey === 'linux') {
+        baseChildren['.bashrc'] = {
+          type: 'file',
+          content: '# Ubuntu 24.04 ~/.bashrc on ubuntu-vm\nexport EDITOR="nvim"\nalias ll="ls -la"'
+        };
+        baseChildren['server_status.log'] = {
+          type: 'file',
+          content: '[2026-12-23 14:00] ubuntu-vm booted cleanly\n[2026-12-23 14:05] PostgreSQL & Python 3.12 ready for ETL jobs'
+        };
+      } else if (shellKey === 'mac') {
+        baseChildren['.zshrc'] = {
+          type: 'file',
+          content: '# macOS iTerm2 ~/.zshrc on macbook-pro\nexport EDITOR="nvim"\nexport PATH="/opt/homebrew/bin:$PATH"'
+        };
+        baseChildren['brew_packages.txt'] = {
+          type: 'file',
+          content: 'neovim\npython@3.12\ngit\nripgrep'
+        };
+      } else if (shellKey === 'powershell') {
+        baseChildren['.gitconfig'] = {
+          type: 'file',
+          content: '[user]\n  name = Data Learner\n[core]\n  editor = nvim'
+        };
+        baseChildren['PowerShell_Profile.ps1'] = {
+          type: 'file',
+          content: '# Windows PowerShell profile on win-workstation\nSet-Alias -Name vim -Value nvim'
+        };
+      }
+
+      return { type: 'dir', children: baseChildren };
+    }
+
+    function createEmptyNvimState() {
+      return {
+        active: false,
+        mode: 'NORMAL',
+        rawPathArg: '',
+        targetSegs: null,
+        lines: [''],
+        row: 0,
+        col: 0,
+        dirty: false,
+        showNumbers: true,
+        pendingKey: '',
+        yankLine: null,
+        undoStack: [],
+        lastSearch: '',
+        statusMsg: '',
+        statusIsError: false,
+        cmdPrefix: ':',
+        cmdDraft: ''
+      };
+    }
+
+    function createBootGreeting(shellKey) {
+      const spec = COMPUTER_SPECS[shellKey];
+      return `<span class="font-bold text-[var(--primary)]">Connected to ${spec.hostname} (${spec.ip}) — ${spec.osName}</span>
+• Isolated local hard drive at <code class="font-bold">${spec.homePrefix}</code> (changes here stay on <strong>${spec.hostname}</strong>!).
+• Switch computers with <code class="font-bold">Alt+1..4</code> or <code class="font-bold">Alt+[ / ]</code> · Edit with <code class="font-bold">nvim scripts${spec.sep}hello.py</code> · Copy across PCs with <code class="font-bold">scp</code>.`;
+    }
+
+    function createMachineState(shellKey) {
+      return {
+        spec: COMPUTER_SPECS[shellKey],
+        fs: createInitialFSForComputer(shellKey),
+        cwd: [],
+        prevCwd: [],
+        history: [],
+        historyIdx: 0,
+        inputDraft: '',
+        logs: [createBootGreeting(shellKey)],
+        scrollTop: 0,
+        nvim: createEmptyNvimState()
+      };
+    }
+
+    const state = {
+      shell: 'gitbash',
+      machines: {
+        gitbash: createMachineState('gitbash'),
+        linux: createMachineState('linux'),
+        mac: createMachineState('mac'),
+        powershell: createMachineState('powershell')
+      },
+      activeMission: 0,
+      completedMissions: new Set(),
+      flags: {
+        ranPwd: false,
+        ranLsHidden: false,
+        visitedDatasets: false,
+        returnedHome: false,
+        createdFolder: false,
+        createdPyFile: false,
+        inspectedCsv: false,
+        copiedOrMoved: false,
+        savedInNvim: false,
+        deletedItem: false,
+        ranPython: false
+      }
+    };
+
+    function M(shellKey = state.shell) {
+      return state.machines[shellKey];
+    }
+
+    // =========================================================================
+    // 2. GUIDED FOUNDATION MISSIONS
+    // =========================================================================
+    const MISSIONS = [
+      {
+        id: 0,
+        title: '1. Orient Yourself on Each Computer',
+        why: 'Try pressing Alt+1..4! Each tab is a separate computer with its own OS, hostname, and disk. Always check your working directory and list all files (including hidden dotfiles).',
+        goalText: 'Print your current directory AND list all files including hidden ones on any computer.',
+        hints: {
+          posix: ['pwd', 'ls -la'],
+          powershell: ['pwd', 'Get-ChildItem -Force']
+        },
+        check: () => state.flags.ranPwd && state.flags.ranLsHidden
+      },
+      {
+        id: 1,
+        title: '2. Navigate Folders (Relative, Parent .. & Home ~)',
+        why: 'Moving into datasets on PC 1 (win-laptop) leaves PC 2 (ubuntu-vm) still in its own home folder—because they are separate computers!',
+        goalText: 'Enter the datasets folder, list its files, and return back to your home folder.',
+        hints: {
+          posix: ['cd datasets', 'ls', 'cd ..'],
+          powershell: ['cd datasets', 'ls', 'cd ..']
+        },
+        check: () => state.flags.visitedDatasets && state.flags.returnedHome
+      },
+      {
+        id: 2,
+        title: '3. Build a Python Project Folder',
+        why: 'Notice how creating a folder on one computer updates only that computer\'s Local Disk tree on the left!',
+        goalText: 'Create a new folder (e.g., mkdir python_lab) on the active computer.',
+        hints: {
+          posix: ['mkdir python_lab'],
+          powershell: ['mkdir python_lab']
+        },
+        check: () => state.flags.createdFolder
+      },
+      {
+        id: 3,
+        title: '4. Create a .py File (Bash touch vs PowerShell New-Item)',
+        why: 'On Git Bash (Alt+1), Linux (Alt+2), and Mac iTerm (Alt+3), touch creates a file. On Windows PowerShell (Alt+4), touch does NOT exist—use New-Item (or ni)!',
+        goalText: 'Create a new Python file ending in .py (e.g., practice.py).',
+        hints: {
+          posix: ['touch practice.py'],
+          powershell: ['New-Item practice.py']
+        },
+        check: () => state.flags.createdPyFile
+      },
+      {
+        id: 4,
+        title: '5. Peek & Filter CSV Data (Before Loading in Pandas!)',
+        why: 'Inspect raw CSV headers and filter matching rows directly in the shell before writing Python/Pandas code.',
+        goalText: 'Preview lines or search for "Hanoi" inside datasets/sales_2026.csv.',
+        hints: {
+          posix: ['head -n 3 datasets/sales_2026.csv', 'grep "Hanoi" datasets/sales_2026.csv'],
+          powershell: ['Get-Content datasets\\sales_2026.csv -TotalCount 3', 'Select-String "Hanoi" datasets\\sales_2026.csv']
+        },
+        check: () => state.flags.inspectedCsv
+      },
+      {
+        id: 5,
+        title: '6. Copy, Move, or Transfer Across Computers (cp / mv / scp)',
+        why: 'Use cp/mv locally, or try scp notes.md ubuntu-vm:~/ to copy a file across the network from one virtual computer to another!',
+        goalText: 'Copy or move a file locally (cp / mv / Copy-Item) OR transfer a file to another computer with scp.',
+        hints: {
+          posix: ['cp notes.md notes_backup.md', 'scp notes.md ubuntu-vm:~/from_other_pc.md'],
+          powershell: ['Copy-Item notes.md notes_backup.md', 'scp notes.md ubuntu-vm:~/from_win_ps.md']
+        },
+        check: () => state.flags.copiedOrMoved
+      },
+      {
+        id: 6,
+        title: '7. Edit Code in Neovim (Independent per Computer!)',
+        why: 'You can even leave nvim open on Linux (Alt+2), switch to PowerShell (Alt+4) to run commands, and press Alt+2 to jump right back into Neovim!',
+        goalText: 'Open a file with nvim (e.g. nvim scripts/hello.py), edit in Insert mode (i), press Esc, and save with :wq.',
+        hints: {
+          posix: ['nvim scripts/hello.py'],
+          powershell: ['nvim scripts\\hello.py']
+        },
+        check: () => state.flags.savedInNvim
+      },
+      {
+        id: 7,
+        title: '8. Safe Cleanup & Run Python!',
+        why: 'Delete temporary files permanently with rm / Remove-Item, then run python scripts/hello.py to see which computer executes your script!',
+        goalText: 'Delete any temporary file AND run python scripts/hello.py.',
+        hints: {
+          posix: ['rm notes_backup.md', 'python scripts/hello.py'],
+          powershell: ['Remove-Item notes_backup.md', 'python scripts\\hello.py']
+        },
+        check: () => state.flags.deletedItem && state.flags.ranPython
+      }
+    ];
+
+    // =========================================================================
+    // 3. PER-COMPUTER PATH & FILESYSTEM HELPERS
+    // =========================================================================
+    function formatDisplayPath(segments, shellKey = state.shell, useTilde = false) {
+      const spec = COMPUTER_SPECS[shellKey];
+      if (useTilde) {
+        if (segments.length === 0) return '~';
+        return '~' + spec.sep + segments.join(spec.sep);
+      }
+      if (segments.length === 0) return spec.homePrefix;
+      return spec.homePrefix + spec.sep + segments.join(spec.sep);
+    }
+
+    function parseInputPathForMachine(rawPath, shellKey = state.shell) {
+      const mach = M(shellKey);
+      if (!rawPath || rawPath === '.') return [...mach.cwd];
+      if (rawPath === '~' || rawPath === '~/') return [];
+      if (rawPath === '-') return [...mach.prevCwd];
+
+      let normalized = rawPath.trim().replace(/\\/g, '/');
+      if ((normalized.startsWith('"') && normalized.endsWith('"')) ||
+          (normalized.startsWith("'") && normalized.endsWith("'"))) {
+        normalized = normalized.slice(1, -1);
+      }
+
+      let base = [...mach.cwd];
+      const lower = normalized.toLowerCase();
+      const ownPrefix = mach.spec.homePrefix.replace(/\\/g, '/');
+
+      if (normalized.startsWith('~/')) {
+        base = [];
+        normalized = normalized.slice(2);
+      } else if (lower === ownPrefix.toLowerCase() || lower.startsWith(ownPrefix.toLowerCase() + '/')) {
+        base = [];
+        normalized = normalized.slice(ownPrefix.length);
+      } else if (normalized.startsWith('/') || /^[a-zA-Z]:\//.test(normalized)) {
+        return null;
+      }
+
+      const parts = normalized.split('/').filter(Boolean);
+      for (const part of parts) {
+        if (part === '.') continue;
+        if (part === '..') {
+          if (base.length > 0) base.pop();
+        } else {
+          base.push(part);
+        }
+      }
+      return base;
+    }
+
+    function getNodeOnMachine(segments, shellKey = state.shell) {
+      if (!segments) return null;
+      let curr = M(shellKey).fs;
+      for (const seg of segments) {
+        if (!curr || curr.type !== 'dir' || !Object.prototype.hasOwnProperty.call(curr.children, seg)) {
+          return null;
+        }
+        curr = curr.children[seg];
+      }
+      return curr;
+    }
+
+    function getParentAndNameOnMachine(segments, shellKey = state.shell) {
+      if (!segments || segments.length === 0) return { parent: null, name: '' };
+      const parentSegs = segments.slice(0, -1);
+      const name = segments[segments.length - 1];
+      return { parent: getNodeOnMachine(parentSegs, shellKey), name, parentSegs };
+    }
+
+    function cloneNode(node) {
+      return JSON.parse(JSON.stringify(node));
+    }
+
+    function resolveComputerByHostOrIp(hostToken) {
+      const clean = hostToken.toLowerCase().replace(/^admin@/, '');
+      for (const key of SHELL_ORDER) {
+        const sp = COMPUTER_SPECS[key];
+        if (
+          clean === sp.hostname.toLowerCase() ||
+          clean === sp.hostname.toLowerCase() + '.local' ||
+          clean === sp.ip ||
+          clean === key
+        ) {
+          return key;
+        }
+      }
+      return null;
+    }
+
+    function tokenize(input) {
+      const tokens = [];
+      let current = '';
+      let quote = null;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input[i];
+        if (quote) {
+          if (ch === quote) quote = null;
+          else current += ch;
+        } else if (ch === '"' || ch === "'") {
+          quote = ch;
+        } else if (/\s/.test(ch)) {
+          if (current.length > 0) {
+            tokens.push(current);
+            current = '';
+          }
+        } else {
+          current += ch;
+        }
+      }
+      if (current.length > 0) tokens.push(current);
+      return tokens;
+    }
+
+    // =========================================================================
+    // 4. TERMINAL SCREEN & COMPUTER SWITCHING
+    // =========================================================================
+    const viewportEl = document.getElementById('terminal-viewport');
+    const inputEl = document.getElementById('terminal-input');
+    const shellPaneEl = document.getElementById('shell-pane');
+    const nvimPaneEl = document.getElementById('nvim-pane');
+    const nvimEditorArea = document.getElementById('nvim-editor-area');
+    const nvimCmdPrefix = document.getElementById('nvim-cmdline-prefix');
+    const nvimCmdInput = document.getElementById('nvim-cmdline-input');
+    const nvimStatusMsg = document.getElementById('nvim-status-msg');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function getPromptText(shellKey = state.shell) {
+      const mach = M(shellKey);
+      if (shellKey === 'gitbash') {
+        return `admin@${mach.spec.hostname} MINGW64 ${formatDisplayPath(mach.cwd, 'gitbash', true)} (main) $`;
+      }
+      if (shellKey === 'linux') {
+        return `admin@${mach.spec.hostname}:${formatDisplayPath(mach.cwd, 'linux', true)}$`;
+      }
+      if (shellKey === 'mac') {
+        const folder = mach.cwd.length === 0 ? '~' : mach.cwd[mach.cwd.length - 1];
+        return `admin@${mach.spec.hostname} ${folder} %`;
+      }
+      return `PS ${formatDisplayPath(mach.cwd, 'powershell', false)}>`;
+    }
+
+    function appendLine(html, shellKey = state.shell) {
+      const mach = M(shellKey);
+      mach.logs.push(html);
+      if (shellKey === state.shell) {
+        const div = document.createElement('div');
+        div.className = 'whitespace-pre-wrap break-words leading-relaxed';
+        div.innerHTML = html;
+        viewportEl.appendChild(div);
+        viewportEl.scrollTop = viewportEl.scrollHeight;
+        mach.scrollTop = viewportEl.scrollTop;
+      }
+    }
+
+    function renderActiveViewport() {
+      const mach = M();
+      viewportEl.innerHTML = mach.logs
+        .map(html => `<div class="whitespace-pre-wrap break-words leading-relaxed">${html}</div>`)
+        .join('');
+      viewportEl.scrollTop = mach.scrollTop || viewportEl.scrollHeight;
+    }
+
+    function appendTutorTip(text) {
+      appendLine(
+        `<span class="inline-block px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] text-[var(--primary)] font-sans text-xs">💡 Tutor Tip: ${text}</span>`
+      );
+    }
+
+    function syncActivePaneVisibility(focusTarget = true) {
+      const mach = M();
+      const nv = mach.nvim;
+      if (nv.active) {
+        shellPaneEl.classList.add('hidden');
+        nvimPaneEl.classList.remove('hidden');
+        nvimPaneEl.classList.add('flex');
+        if (nv.mode === 'COMMAND' || nv.mode === 'SEARCH') {
+          nvimCmdPrefix.textContent = nv.cmdPrefix;
+          nvimCmdPrefix.classList.remove('hidden');
+          nvimCmdInput.classList.remove('hidden');
+          nvimCmdInput.value = nv.cmdDraft || '';
+          nvimStatusMsg.classList.add('hidden');
+          renderNvim();
+          if (focusTarget) nvimCmdInput.focus();
+        } else {
+          nvimCmdPrefix.classList.add('hidden');
+          nvimCmdInput.classList.add('hidden');
+          nvimStatusMsg.classList.remove('hidden');
+          renderNvim();
+          if (focusTarget) nvimPaneEl.focus();
+        }
+      } else {
+        nvimPaneEl.classList.add('hidden');
+        nvimPaneEl.classList.remove('flex');
+        shellPaneEl.classList.remove('hidden');
+        renderActiveViewport();
+        inputEl.value = mach.inputDraft || '';
+        if (focusTarget) inputEl.focus();
+      }
+    }
+
+    function switchShell(nextShell) {
+      if (!COMPUTER_SPECS[nextShell] || nextShell === state.shell) return;
+
+      const prevMach = M();
+      if (prevMach.nvim.active) {
+        if (prevMach.nvim.mode === 'COMMAND' || prevMach.nvim.mode === 'SEARCH') {
+          prevMach.nvim.cmdDraft = nvimCmdInput.value;
+        }
+      } else {
+        prevMach.inputDraft = inputEl.value;
+        prevMach.scrollTop = viewportEl.scrollTop;
+      }
+
+      state.shell = nextShell;
+      renderShellUI();
+      renderFileTree();
+      renderMissions();
+      syncActivePaneVisibility(true);
+    }
+
+    function cycleShell(delta) {
+      const idx = SHELL_ORDER.indexOf(state.shell);
+      const nextIdx = (idx + delta + SHELL_ORDER.length) % SHELL_ORDER.length;
+      switchShell(SHELL_ORDER[nextIdx]);
+    }
+
+    // =========================================================================
+    // 5. NEOVIM MODAL EDITOR (Isolated per Computer!)
+    // =========================================================================
+    function detectFiletype(filename) {
+      if (!filename) return '[No Name]';
+      if (filename.endsWith('.py')) return 'python';
+      if (filename.endsWith('.csv')) return 'csv';
+      if (filename.endsWith('.md')) return 'markdown';
+      if (filename.endsWith('.ps1')) return 'ps1';
+      if (filename.endsWith('.txt') || filename.endsWith('.log')) return 'text';
+      return 'conf';
+    }
+
+    function openNeovim(rawFileArg) {
+      const mach = M();
+      let targetSegs = null;
+      let initialContent = '';
+      let isNew = true;
+
+      if (rawFileArg) {
+        targetSegs = parseInputPathForMachine(rawFileArg);
+        if (!targetSegs || targetSegs.length === 0) {
+          appendLine(`<span class="text-[var(--error)]">nvim: Cannot open '${escapeHtml(rawFileArg)}' on ${mach.spec.hostname}</span>`);
+          return;
+        }
+        const existing = getNodeOnMachine(targetSegs);
+        if (existing && existing.type === 'dir') {
+          appendLine(`<span class="text-[var(--error)]">nvim: '${escapeHtml(rawFileArg)}' is a directory</span>`);
+          return;
+        }
+        const { parent } = getParentAndNameOnMachine(targetSegs);
+        if (!parent || parent.type !== 'dir') {
+          appendLine(`<span class="text-[var(--error)]">nvim: Parent directory for '${escapeHtml(rawFileArg)}' does not exist on ${mach.spec.hostname}</span>`);
+          return;
+        }
+        if (existing && existing.type === 'file') {
+          initialContent = existing.content;
+          isNew = false;
+        }
+      }
+
+      const lines = initialContent ? initialContent.split('\n') : [''];
+
+      mach.nvim = {
+        active: true,
+        mode: 'NORMAL',
+        rawPathArg: rawFileArg || '',
+        targetSegs,
+        lines,
+        row: 0,
+        col: 0,
+        dirty: false,
+        showNumbers: true,
+        pendingKey: '',
+        yankLine: null,
+        undoStack: [],
+        lastSearch: '',
+        statusMsg: rawFileArg
+          ? `"${rawFileArg}" ${isNew ? '[New File]' : `${lines.length}L, ${initialContent.length}B`} on ${mach.spec.hostname}`
+          : `NVIM on ${mach.spec.hostname} — Press i to insert, :w <file> to save, :q to quit`,
+        statusIsError: false,
+        cmdPrefix: ':',
+        cmdDraft: ''
+      };
+
+      renderShellUI();
+      syncActivePaneVisibility(true);
+    }
+
+    function closeNeovim(summaryText) {
+      const mach = M();
+      mach.nvim.active = false;
+      if (summaryText) {
+        appendLine(`<span class="text-[var(--muted-foreground)]">${escapeHtml(summaryText)}</span>`);
+      }
+      afterCommandSync();
+      syncActivePaneVisibility(true);
+    }
+
+    function pushNvimUndo() {
+      const nv = M().nvim;
+      nv.undoStack.push({
+        lines: [...nv.lines],
+        row: nv.row,
+        col: nv.col,
+        dirty: nv.dirty
+      });
+      if (nv.undoStack.length > 50) nv.undoStack.shift();
+    }
+
+    function clampNvimCursor() {
+      const nv = M().nvim;
+      if (nv.lines.length === 0) nv.lines = [''];
+      if (nv.row < 0) nv.row = 0;
+      if (nv.row >= nv.lines.length) nv.row = nv.lines.length - 1;
+      const lineLen = nv.lines[nv.row].length;
+      const maxCol = nv.mode === 'INSERT' ? lineLen : Math.max(0, lineLen - 1);
+      if (nv.col < 0) nv.col = 0;
+      if (nv.col > maxCol) nv.col = maxCol;
+    }
+
+    function saveNvimBuffer(overridePathArg) {
+      const mach = M();
+      const nv = mach.nvim;
+      let segs = nv.targetSegs;
+      let label = nv.rawPathArg;
+
+      if (overridePathArg) {
+        segs = parseInputPathForMachine(overridePathArg);
+        label = overridePathArg;
+      }
+
+      if (!segs || segs.length === 0) {
+        nv.statusMsg = 'E32: No file name (use :w filename.py)';
+        nv.statusIsError = true;
+        return false;
+      }
+
+      const { parent, name } = getParentAndNameOnMachine(segs);
+      if (!parent || parent.type !== 'dir') {
+        nv.statusMsg = `E212: Can't open file for writing: parent folder missing on ${mach.spec.hostname}`;
+        nv.statusIsError = true;
+        return false;
+      }
+      if (parent.children[name] && parent.children[name].type === 'dir') {
+        nv.statusMsg = `E17: "${label}" is a directory`;
+        nv.statusIsError = true;
+        return false;
+      }
+
+      const content = nv.lines.join('\n');
+      parent.children[name] = { type: 'file', content };
+      nv.targetSegs = segs;
+      nv.rawPathArg = label || name;
+      nv.dirty = false;
+      nv.statusMsg = `"${nv.rawPathArg}" ${nv.lines.length}L, ${content.length}B written to ${mach.spec.hostname}`;
+      nv.statusIsError = false;
+
+      state.flags.savedInNvim = true;
+      if (name.endsWith('.py')) state.flags.createdPyFile = true;
+
+      renderFileTree();
+      evaluateMissions();
+      return true;
+    }
+
+    function enterNvimCommandMode(prefixChar) {
+      const nv = M().nvim;
+      nv.mode = prefixChar === '/' ? 'SEARCH' : 'COMMAND';
+      nv.cmdPrefix = prefixChar;
+      nv.cmdDraft = '';
+      nv.pendingKey = '';
+      nvimCmdPrefix.textContent = prefixChar;
+      nvimCmdPrefix.classList.remove('hidden');
+      nvimCmdInput.classList.remove('hidden');
+      nvimCmdInput.value = '';
+      nvimStatusMsg.classList.add('hidden');
+      renderNvim();
+      nvimCmdInput.focus();
+    }
+
+    function exitNvimCommandMode(msg = '', isErr = false) {
+      const nv = M().nvim;
+      nv.mode = 'NORMAL';
+      nv.cmdDraft = '';
+      nvimCmdPrefix.classList.add('hidden');
+      nvimCmdInput.classList.add('hidden');
+      nvimStatusMsg.classList.remove('hidden');
+      nv.statusMsg = msg;
+      nv.statusIsError = isErr;
+      clampNvimCursor();
+      renderNvim();
+      nvimPaneEl.focus();
+    }
+
+    function runNvimSearch(query, forward = true) {
+      const nv = M().nvim;
+      if (!query) {
+        exitNvimCommandMode('Pattern not provided', true);
+        return;
+      }
+      nv.lastSearch = query;
+      const total = nv.lines.length;
+      for (let offset = 0; offset < total; offset++) {
+        const idx = forward
+          ? (nv.row + offset) % total
+          : (nv.row - offset + total) % total;
+        const line = nv.lines[idx];
+        const startCol = (offset === 0) ? (forward ? nv.col + 1 : Math.max(0, nv.col - 1)) : (forward ? 0 : line.length);
+        const foundCol = forward
+          ? line.toLowerCase().indexOf(query.toLowerCase(), offset === 0 ? startCol : 0)
+          : line.toLowerCase().lastIndexOf(query.toLowerCase(), offset === 0 ? startCol : line.length);
+        if (foundCol !== -1 && !(offset === 0 && foundCol === nv.col)) {
+          nv.row = idx;
+          nv.col = foundCol;
+          exitNvimCommandMode(`/${query}`);
+          return;
+        }
+      }
+      const sameIdx = nv.lines[nv.row].toLowerCase().indexOf(query.toLowerCase());
+      if (sameIdx !== -1) {
+        nv.col = sameIdx;
+        exitNvimCommandMode(`/${query} (wrapped)`);
+        return;
+      }
+      exitNvimCommandMode(`E486: Pattern not found: ${query}`, true);
+    }
+
+    function executeNvimExCommand(rawCmd) {
+      const nv = M().nvim;
+      const cmdLine = rawCmd.trim();
+      if (!cmdLine) {
+        exitNvimCommandMode('');
+        return;
+      }
+
+      if (/^\d+$/.test(cmdLine)) {
+        nv.row = Math.max(0, parseInt(cmdLine, 10) - 1);
+        nv.col = 0;
+        exitNvimCommandMode('');
+        return;
+      }
+
+      const parts = cmdLine.split(/\s+/);
+      const c = parts[0];
+      const arg = parts.slice(1).join(' ');
+
+      if (c === 'w' || c === 'write') {
+        const ok = saveNvimBuffer(arg || null);
+        exitNvimCommandMode(nv.statusMsg, !ok);
+        return;
+      }
+      if (c === 'q' || c === 'quit') {
+        if (nv.dirty) {
+          exitNvimCommandMode('E37: No write since last change (add ! to override: :q! or :wq)', true);
+        } else {
+          const fname = nv.rawPathArg || '[No Name]';
+          exitNvimCommandMode('');
+          closeNeovim(`[Closed Neovim on ${M().spec.hostname}: ${fname}]`);
+        }
+        return;
+      }
+      if (c === 'q!' || c === 'quit!') {
+        exitNvimCommandMode('');
+        closeNeovim(`[Exited Neovim on ${M().spec.hostname} without saving]`);
+        return;
+      }
+      if (c === 'wq' || c === 'wq!' || c === 'x') {
+        const ok = saveNvimBuffer(arg || null);
+        if (ok) {
+          const msg = nv.statusMsg;
+          exitNvimCommandMode('');
+          closeNeovim(`[Neovim saved & closed] ${msg}`);
+        } else {
+          exitNvimCommandMode(nv.statusMsg, true);
+        }
+        return;
+      }
+      if (c === 'set') {
+        if (arg === 'nu' || arg === 'number') {
+          nv.showNumbers = true;
+          exitNvimCommandMode('Line numbers enabled');
+          return;
+        }
+        if (arg === 'nonu' || arg === 'nonumber') {
+          nv.showNumbers = false;
+          exitNvimCommandMode('Line numbers hidden');
+          return;
+        }
+      }
+      if (c === 'help' || c === 'h') {
+        exitNvimCommandMode('Normal: hjkl move, i insert, dd del, u undo | Command: :w save, :wq save&quit, :q! quit');
+        return;
+      }
+
+      exitNvimCommandMode(`E492: Not an editor command: ${cmdLine}`, true);
+    }
+
+    function renderNvim() {
+      const mach = M();
+      const nv = mach.nvim;
+      if (!nv.active) return;
+
+      clampNvimCursor();
+
+      const fileLabel = nv.rawPathArg || '[No Name]';
+      document.getElementById('nvim-host-pill').textContent = `${mach.spec.hostname} (${mach.spec.ip})`;
+      document.getElementById('nvim-tab-filename').textContent = fileLabel + (nv.dirty ? ' [+]' : '');
+      document.getElementById('nvim-status-file').textContent = fileLabel;
+      document.getElementById('nvim-status-dirty').textContent = nv.dirty ? '[+]' : '';
+      document.getElementById('nvim-pending-keys').textContent = nv.pendingKey;
+      document.getElementById('nvim-filetype').textContent = detectFiletype(nv.rawPathArg);
+      document.getElementById('nvim-cursor-pos').textContent = `${nv.row + 1}:${nv.col + 1}`;
+
+      const pill = document.getElementById('nvim-mode-pill');
+      pill.textContent = nv.mode === 'SEARCH' ? 'SEARCH' : nv.mode;
+      if (nv.mode === 'INSERT') {
+        pill.className = 'px-2 py-0.5 rounded font-bold text-xs bg-[var(--success)] text-[var(--primary-foreground)]';
+      } else if (nv.mode === 'COMMAND' || nv.mode === 'SEARCH') {
+        pill.className = 'px-2 py-0.5 rounded font-bold text-xs bg-[var(--warning)] text-[var(--primary-foreground)]';
+      } else {
+        pill.className = 'px-2 py-0.5 rounded font-bold text-xs bg-[var(--primary)] text-[var(--primary-foreground)]';
+      }
+
+      nvimStatusMsg.textContent = nv.mode === 'INSERT' ? '-- INSERT --' : nv.statusMsg;
+      nvimStatusMsg.className = `text-xs truncate ${
+        nv.statusIsError && nv.mode !== 'INSERT'
+          ? 'text-[var(--error)] font-semibold'
+          : nv.mode === 'INSERT'
+          ? 'text-[var(--success)] font-bold'
+          : 'text-[var(--muted-foreground)]'
+      }`;
+
+      const htmlRows = [];
+      nv.lines.forEach((line, rIdx) => {
+        const isCurrRow = rIdx === nv.row;
+        const gutter = nv.showNumbers
+          ? `<span class="w-9 shrink-0 text-right pr-3 select-none ${isCurrRow ? 'text-[var(--primary)] font-bold' : 'text-[var(--muted-foreground)]'}">${rIdx + 1}</span>`
+          : `<span class="w-3 shrink-0"></span>`;
+
+        let lineHtml = '';
+        if (isCurrRow) {
+          const before = escapeHtml(line.slice(0, nv.col));
+          const charUnder = nv.col < line.length ? escapeHtml(line[nv.col]) : '&nbsp;';
+          const after = nv.col < line.length ? escapeHtml(line.slice(nv.col + 1)) : '';
+          const cursorStyle = nv.mode === 'INSERT'
+            ? 'border-l-2 border-[var(--success)] bg-[var(--sidebar)]'
+            : 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+          lineHtml = `${before}<span id="nvim-active-cursor" class="${cursorStyle}">${charUnder}</span>${after}`;
+        } else {
+          lineHtml = line.length > 0 ? escapeHtml(line) : '&nbsp;';
+        }
+
+        htmlRows.push(
+          `<div data-row="${rIdx}" class="nvim-row flex items-start px-2 py-0.5 whitespace-pre ${isCurrRow ? 'bg-[var(--sidebar)]' : ''}">${gutter}<span class="min-w-0 break-all whitespace-pre-wrap">${lineHtml}</span></div>`
+        );
+      });
+
+      const tildeCount = Math.max(2, 12 - nv.lines.length);
+      for (let i = 0; i < tildeCount; i++) {
+        htmlRows.push(`<div class="px-2 py-0.5 text-[var(--muted-foreground)] opacity-60 select-none">~</div>`);
+      }
+
+      nvimEditorArea.innerHTML = htmlRows.join('');
+
+      nvimEditorArea.querySelectorAll('.nvim-row').forEach(el => {
+        el.addEventListener('click', () => {
+          const clickedRow = parseInt(el.dataset.row, 10);
+          if (!Number.isNaN(clickedRow)) {
+            nv.row = clickedRow;
+            clampNvimCursor();
+            renderNvim();
+          }
+          if (nv.mode !== 'COMMAND' && nv.mode !== 'SEARCH') {
+            nvimPaneEl.focus();
+          }
+        });
+      });
+
+      const activeCursorEl = document.getElementById('nvim-active-cursor');
+      if (activeCursorEl) activeCursorEl.scrollIntoView({ block: 'nearest' });
+    }
+
+    nvimPaneEl.addEventListener('keydown', (e) => {
+      const nv = M().nvim;
+      if (!nv.active || nv.mode === 'COMMAND' || nv.mode === 'SEARCH') return;
+      if (e.altKey) return;
+
+      if (nv.mode === 'INSERT') {
+        if (e.key === 'Escape' || (e.ctrlKey && e.key === '[')) {
+          e.preventDefault();
+          nv.mode = 'NORMAL';
+          if (nv.col > 0) nv.col--;
+          nv.statusMsg = '';
+          nv.statusIsError = false;
+          renderNvim();
+          return;
+        }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); if (nv.col > 0) nv.col--; renderNvim(); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); if (nv.col < nv.lines[nv.row].length) nv.col++; renderNvim(); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); if (nv.row > 0) nv.row--; clampNvimCursor(); renderNvim(); return; }
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (nv.row < nv.lines.length - 1) nv.row++; clampNvimCursor(); renderNvim(); return; }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          pushNvimUndo();
+          const line = nv.lines[nv.row];
+          nv.lines[nv.row] = line.slice(0, nv.col);
+          nv.lines.splice(nv.row + 1, 0, line.slice(nv.col));
+          nv.row++;
+          nv.col = 0;
+          nv.dirty = true;
+          renderNvim();
+          return;
+        }
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          pushNvimUndo();
+          const line = nv.lines[nv.row];
+          if (nv.col > 0) {
+            nv.lines[nv.row] = line.slice(0, nv.col - 1) + line.slice(nv.col);
+            nv.col--;
+            nv.dirty = true;
+          } else if (nv.row > 0) {
+            const prevLen = nv.lines[nv.row - 1].length;
+            nv.lines[nv.row - 1] += line;
+            nv.lines.splice(nv.row, 1);
+            nv.row--;
+            nv.col = prevLen;
+            nv.dirty = true;
+          }
+          renderNvim();
+          return;
+        }
+        if (e.key === 'Delete') {
+          e.preventDefault();
+          pushNvimUndo();
+          const line = nv.lines[nv.row];
+          if (nv.col < line.length) {
+            nv.lines[nv.row] = line.slice(0, nv.col) + line.slice(nv.col + 1);
+            nv.dirty = true;
+          } else if (nv.row < nv.lines.length - 1) {
+            nv.lines[nv.row] += nv.lines[nv.row + 1];
+            nv.lines.splice(nv.row + 1, 1);
+            nv.dirty = true;
+          }
+          renderNvim();
+          return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          pushNvimUndo();
+          const line = nv.lines[nv.row];
+          nv.lines[nv.row] = line.slice(0, nv.col) + '    ' + line.slice(nv.col);
+          nv.col += 4;
+          nv.dirty = true;
+          renderNvim();
+          return;
+        }
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+          pushNvimUndo();
+          const line = nv.lines[nv.row];
+          nv.lines[nv.row] = line.slice(0, nv.col) + e.key + line.slice(nv.col);
+          nv.col++;
+          nv.dirty = true;
+          renderNvim();
+        }
+        return;
+      }
+
+      if (nv.mode === 'NORMAL') {
+        if (e.ctrlKey || e.metaKey) return;
+
+        if (nv.pendingKey) {
+          const seq = nv.pendingKey + e.key;
+          nv.pendingKey = '';
+          e.preventDefault();
+          if (seq === 'dd') {
+            pushNvimUndo();
+            nv.yankLine = nv.lines[nv.row];
+            if (nv.lines.length > 1) {
+              nv.lines.splice(nv.row, 1);
+              if (nv.row >= nv.lines.length) nv.row = nv.lines.length - 1;
+            } else {
+              nv.lines[0] = '';
+            }
+            nv.dirty = true;
+            nv.statusMsg = '1 line deleted (p to paste, u to undo)';
+            nv.statusIsError = false;
+            renderNvim();
+            return;
+          }
+          if (seq === 'yy') {
+            nv.yankLine = nv.lines[nv.row];
+            nv.statusMsg = '1 line yanked (p to paste)';
+            nv.statusIsError = false;
+            renderNvim();
+            return;
+          }
+          if (seq === 'gg') { nv.row = 0; nv.col = 0; renderNvim(); return; }
+          if (seq === 'ZZ') { if (saveNvimBuffer(null)) closeNeovim(`[Neovim ZZ saved & closed] ${nv.statusMsg}`); else renderNvim(); return; }
+          if (seq === 'ZQ') { closeNeovim(`[Exited Neovim via ZQ without saving]`); return; }
+          renderNvim();
+          return;
+        }
+
+        if (['d', 'y', 'g', 'Z'].includes(e.key)) { e.preventDefault(); nv.pendingKey = e.key; renderNvim(); return; }
+        if (e.key === 'Escape') { e.preventDefault(); nv.pendingKey = ''; nv.statusMsg = ''; renderNvim(); return; }
+        if (e.key === ':') { e.preventDefault(); enterNvimCommandMode(':'); return; }
+        if (e.key === '/') { e.preventDefault(); enterNvimCommandMode('/'); return; }
+
+        if (e.key === 'h' || e.key === 'ArrowLeft') { e.preventDefault(); if (nv.col > 0) nv.col--; renderNvim(); return; }
+        if (e.key === 'l' || e.key === 'ArrowRight') { e.preventDefault(); if (nv.col < nv.lines[nv.row].length - 1) nv.col++; renderNvim(); return; }
+        if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); if (nv.row < nv.lines.length - 1) nv.row++; renderNvim(); return; }
+        if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); if (nv.row > 0) nv.row--; renderNvim(); return; }
+        if (e.key === '0' || e.key === 'Home') { e.preventDefault(); nv.col = 0; renderNvim(); return; }
+        if (e.key === '$' || e.key === 'End') { e.preventDefault(); nv.col = Math.max(0, nv.lines[nv.row].length - 1); renderNvim(); return; }
+        if (e.key === 'G') { e.preventDefault(); nv.row = nv.lines.length - 1; nv.col = 0; renderNvim(); return; }
+        if (e.key === 'w') {
+          e.preventDefault();
+          const m = nv.lines[nv.row].slice(nv.col).match(/^\S+\s+/);
+          if (m) nv.col += m[0].length;
+          else if (nv.row < nv.lines.length - 1) { nv.row++; nv.col = 0; }
+          renderNvim();
+          return;
+        }
+        if (e.key === 'b') {
+          e.preventDefault();
+          const m = nv.lines[nv.row].slice(0, nv.col).match(/\S+\s*$/);
+          if (m) nv.col -= m[0].length;
+          else if (nv.row > 0) { nv.row--; nv.col = Math.max(0, nv.lines[nv.row].length - 1); }
+          renderNvim();
+          return;
+        }
+        if (e.key === 'n' && nv.lastSearch) { e.preventDefault(); runNvimSearch(nv.lastSearch, true); return; }
+        if (e.key === 'N' && nv.lastSearch) { e.preventDefault(); runNvimSearch(nv.lastSearch, false); return; }
+
+        if (e.key === 'i') { e.preventDefault(); nv.mode = 'INSERT'; renderNvim(); return; }
+        if (e.key === 'I') { e.preventDefault(); nv.col = 0; nv.mode = 'INSERT'; renderNvim(); return; }
+        if (e.key === 'a') { e.preventDefault(); nv.mode = 'INSERT'; if (nv.lines[nv.row].length > 0) nv.col++; renderNvim(); return; }
+        if (e.key === 'A') { e.preventDefault(); nv.mode = 'INSERT'; nv.col = nv.lines[nv.row].length; renderNvim(); return; }
+        if (e.key === 'o') {
+          e.preventDefault();
+          pushNvimUndo();
+          nv.lines.splice(nv.row + 1, 0, '');
+          nv.row++; nv.col = 0; nv.dirty = true; nv.mode = 'INSERT';
+          renderNvim();
+          return;
+        }
+        if (e.key === 'O') {
+          e.preventDefault();
+          pushNvimUndo();
+          nv.lines.splice(nv.row, 0, '');
+          nv.col = 0; nv.dirty = true; nv.mode = 'INSERT';
+          renderNvim();
+          return;
+        }
+        if (e.key === 'x') {
+          e.preventDefault();
+          const line = nv.lines[nv.row];
+          if (line.length > 0) {
+            pushNvimUndo();
+            nv.lines[nv.row] = line.slice(0, nv.col) + line.slice(nv.col + 1);
+            nv.dirty = true;
+            renderNvim();
+          }
+          return;
+        }
+        if (e.key === 'p' && nv.yankLine !== null) {
+          e.preventDefault();
+          pushNvimUndo();
+          nv.lines.splice(nv.row + 1, 0, nv.yankLine);
+          nv.row++; nv.col = 0; nv.dirty = true; nv.statusMsg = 'Pasted line'; nv.statusIsError = false;
+          renderNvim();
+          return;
+        }
+        if (e.key === 'u') {
+          e.preventDefault();
+          if (nv.undoStack.length > 0) {
+            const snap = nv.undoStack.pop();
+            nv.lines = snap.lines; nv.row = snap.row; nv.col = snap.col; nv.dirty = snap.dirty;
+            nv.statusMsg = '1 change undone'; nv.statusIsError = false;
+          } else {
+            nv.statusMsg = 'Already at oldest change'; nv.statusIsError = false;
+          }
+          renderNvim();
+        }
+      }
+    });
+
+    nvimCmdInput.addEventListener('keydown', (e) => {
+      if (e.altKey) return;
+      if (e.key === 'Escape' || (e.ctrlKey && e.key === '[')) {
+        e.preventDefault();
+        exitNvimCommandMode('');
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = nvimCmdInput.value;
+        if (M().nvim.mode === 'SEARCH') runNvimSearch(val, true);
+        else executeNvimExCommand(val);
+      }
+    });
+
+    document.querySelectorAll('[data-nvim-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nv = M().nvim;
+        if (!nv.active) return;
+        const act = btn.dataset.nvimAction;
+        if (act === 'insert') { nv.mode = 'INSERT'; renderNvim(); nvimPaneEl.focus(); }
+        else if (act === 'normal') {
+          if (nv.mode === 'COMMAND' || nv.mode === 'SEARCH') exitNvimCommandMode('');
+          else { nv.mode = 'NORMAL'; renderNvim(); nvimPaneEl.focus(); }
+        }
+        else if (act === 'wq') executeNvimExCommand('wq');
+        else if (act === 'q!') executeNvimExCommand('q!');
+      });
+    });
+
+    // =========================================================================
+    // 6. SHELL COMMAND EXECUTION (Per Computer + Multi-PC Networking!)
+    // =========================================================================
+    function executeCommand(rawInput) {
+      const mach = M();
+      const trimmed = rawInput.trim();
+      const promptSnapshot = escapeHtml(getPromptText());
+      appendLine(`<span class="text-[var(--primary)] font-bold">${promptSnapshot}</span> <span class="font-semibold">${escapeHtml(trimmed)}</span>`);
+
+      if (!trimmed) return;
+
+      mach.history.push(trimmed);
+      mach.historyIdx = mach.history.length;
+
+      const redirectMatch = trimmed.match(/^echo\s+(.+?)\s*(>>|>)\s*(\S+)$/i);
+      if (redirectMatch) {
+        handleEchoRedirect(redirectMatch[1], redirectMatch[2], redirectMatch[3]);
+        afterCommandSync();
+        return;
+      }
+
+      const tokens = tokenize(trimmed);
+      if (tokens.length === 0) return;
+
+      const rawCmd = tokens[0];
+      const args = tokens.slice(1);
+      const isPS = state.shell === 'powershell';
+      const cmd = isPS ? rawCmd.toLowerCase() : rawCmd;
+
+      if (['nvim', 'vim', 'vi'].includes(cmd.toLowerCase())) {
+        if (args[0] === '--version' || args[0] === '-v') {
+          appendLine(`NVIM v0.10.2 on ${mach.spec.hostname} (${mach.spec.ip})`);
+          afterCommandSync();
+          return;
+        }
+        const fileTarget = args.find(a => !a.startsWith('-')) || '';
+        openNeovim(fileTarget);
+        return;
+      }
+      if (cmd.toLowerCase() === 'nano') {
+        appendTutorTip(`Opening <strong>Neovim</strong> (<code class="font-mono">nvim</code>) on ${mach.spec.hostname}...`);
+        openNeovim(args[0] || '');
+        return;
+      }
+
+      if ((!isPS && cmd === 'clear') || (isPS && ['clear', 'cls', 'clear-host'].includes(cmd))) {
+        mach.logs = [];
+        viewportEl.innerHTML = '';
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd === 'help' || cmd === '--help') {
+        printHelp(isPS);
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd.toLowerCase() === 'hostname') {
+        appendLine(escapeHtml(mach.spec.hostname));
+        afterCommandSync();
+        return;
+      }
+      if (!isPS && cmd === 'uname') {
+        appendLine(escapeHtml(args.includes('-a') ? mach.spec.uname : mach.spec.uname.split(' ')[0]));
+        afterCommandSync();
+        return;
+      }
+      if ((isPS && cmd === 'ipconfig') || (!isPS && (cmd === 'ifconfig' || cmd === 'ip'))) {
+        appendLine(
+`Ethernet adapter eth0 (${escapeHtml(mach.spec.hostname)}):
+   IPv4 Address . . . . : <span class="font-bold text-[var(--success)]">${mach.spec.ip}</span>
+   Subnet Mask  . . . . : 255.255.255.0
+   LAN Peers    . . . . : win-laptop (10.0.0.11), ubuntu-vm (10.0.0.12), macbook-pro (10.0.0.13), win-workstation (10.0.0.14)`
+        );
+        afterCommandSync();
+        return;
+      }
+      if (cmd.toLowerCase() === 'ping') {
+        handlePing(args);
+        afterCommandSync();
+        return;
+      }
+      if (cmd.toLowerCase() === 'scp') {
+        handleScp(args);
+        afterCommandSync();
+        return;
+      }
+      if (cmd.toLowerCase() === 'ssh') {
+        handleSshHint(args);
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd === 'history' || (isPS && cmd === 'get-history')) {
+        const lines = mach.history.map((h, idx) => `  ${String(idx + 1).padStart(3, ' ')}  ${escapeHtml(h)}`).join('\n');
+        appendLine(lines);
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd === 'whoami') {
+        appendLine(isPS ? `${mach.spec.hostname}\\admin` : 'admin');
+        afterCommandSync();
+        return;
+      }
+
+      if ((!isPS && cmd === 'pwd') || (isPS && ['pwd', 'gl', 'get-location'].includes(cmd))) {
+        state.flags.ranPwd = true;
+        if (isPS) {
+          appendLine(`\nPath\n----\n${escapeHtml(formatDisplayPath(mach.cwd, 'powershell', false))}\n`);
+        } else {
+          appendLine(escapeHtml(formatDisplayPath(mach.cwd, state.shell, false)));
+        }
+        afterCommandSync();
+        return;
+      }
+
+      if ((!isPS && (cmd === 'ls' || cmd === 'll')) || (isPS && ['ls', 'dir', 'gci', 'get-childitem'].includes(cmd))) {
+        handleLs(rawCmd, args, isPS);
+        afterCommandSync();
+        return;
+      }
+      if (!isPS && cmd === 'dir') {
+        if (state.shell === 'mac') {
+          appendLine(`<span class="text-[var(--error)]">zsh: command not found: dir</span>`);
+          appendTutorTip(`On <strong>macbook-pro</strong> (zsh), use <code class="font-mono">ls</code> or <code class="font-mono">ls -la</code>!`);
+        } else {
+          handleLs('ls', args, false);
+        }
+        afterCommandSync();
+        return;
+      }
+
+      if ((!isPS && cmd === 'cd') || (isPS && ['cd', 'sl', 'chdir', 'set-location'].includes(cmd))) {
+        handleCd(args);
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd === 'mkdir') {
+        handleMkdir(args, isPS);
+        afterCommandSync();
+        return;
+      }
+      if (isPS && ['ni', 'new-item'].includes(cmd)) {
+        handlePowerShellNewItem(args);
+        afterCommandSync();
+        return;
+      }
+      if (!isPS && ['new-item', 'get-childitem', 'get-location', 'set-location', 'get-content', 'select-string', 'remove-item'].includes(cmd.toLowerCase())) {
+        appendLine(`<span class="text-[var(--error)]">${escapeHtml(rawCmd)}: command not found on ${mach.spec.hostname}</span>`);
+        appendTutorTip(`PowerShell cmdlets only exist on <strong>PC 4: win-workstation (Alt+4)</strong>!`);
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd === 'touch') {
+        if (isPS) {
+          appendLine(`<span class="text-[var(--error)]">touch : The term 'touch' is not recognized on win-workstation (PowerShell).</span>`);
+          appendTutorTip(`Use <code class="font-mono">New-Item ${escapeHtml(args[0] || 'file.py')}</code> (or <code class="font-mono">nvim ${escapeHtml(args[0] || 'file.py')}</code>) on Windows PowerShell!`);
+        } else {
+          handleTouch(args);
+        }
+        afterCommandSync();
+        return;
+      }
+
+      if ((!isPS && cmd === 'cat') || (isPS && ['cat', 'gc', 'type', 'get-content'].includes(cmd))) {
+        handleCat(args, isPS);
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd === 'head' || cmd === 'tail') {
+        if (isPS) {
+          const sampleFile = args[args.length - 1] || 'datasets\\sales_2026.csv';
+          const flag = cmd === 'head' ? '-TotalCount 3' : '-Tail 3';
+          appendLine(`<span class="text-[var(--error)]">${cmd} : Not recognized in Windows PowerShell.</span>`);
+          appendTutorTip(`Use <code class="font-mono">Get-Content ${escapeHtml(sampleFile)} ${flag}</code> on PC 4!`);
+        } else {
+          handleHeadTail(cmd, args);
+        }
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd === 'grep') {
+        if (isPS) {
+          appendLine(`<span class="text-[var(--error)]">grep : Not recognized in Windows PowerShell.</span>`);
+          appendTutorTip(`Use <code class="font-mono">Select-String "pattern" file.csv</code> (alias <code class="font-mono">sls</code>) on PC 4!`);
+        } else {
+          handleGrep(args, false);
+        }
+        afterCommandSync();
+        return;
+      }
+      if (isPS && ['select-string', 'sls'].includes(cmd)) {
+        handleGrep(args, true);
+        afterCommandSync();
+        return;
+      }
+
+      if ((!isPS && cmd === 'cp') || (isPS && ['cp', 'copy', 'cpi', 'copy-item'].includes(cmd))) {
+        handleCopy(args, isPS);
+        afterCommandSync();
+        return;
+      }
+
+      if ((!isPS && cmd === 'mv') || (isPS && ['mv', 'move', 'mi', 'move-item', 'ren', 'rename-item'].includes(cmd))) {
+        handleMove(args);
+        afterCommandSync();
+        return;
+      }
+
+      if ((!isPS && (cmd === 'rm' || cmd === 'rmdir')) || (isPS && ['rm', 'del', 'erase', 'ri', 'rmdir', 'remove-item'].includes(cmd))) {
+        handleRm(cmd, args, isPS);
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd === 'echo' || (isPS && cmd === 'write-output')) {
+        appendLine(escapeHtml(args.join(' ')));
+        afterCommandSync();
+        return;
+      }
+
+      if (state.shell === 'mac' && cmd === 'open') {
+        appendLine(`<span class="text-[var(--success)]">[macbook-pro Finder] Opened ${escapeHtml(formatDisplayPath(mach.cwd, 'mac'))}</span>`);
+        afterCommandSync();
+        return;
+      }
+      if ((state.shell === 'gitbash' || isPS) && (cmd === 'explorer' || cmd === 'explorer.exe')) {
+        appendLine(`<span class="text-[var(--success)]">[${mach.spec.hostname} Explorer] Opened ${escapeHtml(formatDisplayPath(mach.cwd, state.shell))}</span>`);
+        afterCommandSync();
+        return;
+      }
+
+      if (cmd === 'git') {
+        const sub = (args[0] || '').toLowerCase();
+        if (sub === '--version' || sub === '-v') appendLine('git version 2.47.1');
+        else appendLine(`On branch <span class="font-bold text-[var(--success)]">main</span> (${mach.spec.hostname})`);
+        afterCommandSync();
+        return;
+      }
+
+      if (['python', 'python3', 'py'].includes(cmd.toLowerCase())) {
+        handlePythonPreview(args);
+        afterCommandSync();
+        return;
+      }
+
+      if (isPS) {
+        appendLine(`<span class="text-[var(--error)]">${escapeHtml(rawCmd)} : Not recognized on ${mach.spec.hostname}. Type 'help' for commands.</span>`);
+      } else {
+        const shName = state.shell === 'mac' ? 'zsh' : 'bash';
+        appendLine(`<span class="text-[var(--error)]">${shName}: ${escapeHtml(rawCmd)}: command not found on ${mach.spec.hostname} (type 'help')</span>`);
+      }
+      afterCommandSync();
+    }
+
+    function handlePing(args) {
+      const target = args.find(a => !a.startsWith('-'));
+      if (!target) {
+        appendLine(`<span class="text-[var(--error)]">Usage: ping &lt;hostname-or-ip&gt; (e.g. ping ubuntu-vm or ping 10.0.0.12)</span>`);
+        return;
+      }
+      const key = resolveComputerByHostOrIp(target);
+      if (!key) {
+        appendLine(`<span class="text-[var(--error)]">ping: cannot resolve ${escapeHtml(target)}: Unknown host (LAN hosts: win-laptop, ubuntu-vm, macbook-pro, win-workstation)</span>`);
+        return;
+      }
+      const sp = COMPUTER_SPECS[key];
+      appendLine(
+`PING ${sp.hostname} (${sp.ip}): 56 data bytes
+64 bytes from ${sp.ip}: icmp_seq=0 ttl=64 time=0.42 ms
+64 bytes from ${sp.ip}: icmp_seq=1 ttl=64 time=0.38 ms
+<span class="text-[var(--success)]">--- ${sp.hostname} (${sp.osName}) is online and reachable! ---</span>`
+      );
+    }
+
+    function handleSshHint(args) {
+      const target = args.find(a => !a.startsWith('-'));
+      const key = target ? resolveComputerByHostOrIp(target) : null;
+      if (key) {
+        const sp = COMPUTER_SPECS[key];
+        appendLine(`<span class="text-[var(--success)]">[SSH Jumping directly to ${sp.hostname} (${sp.ip}) — Tip: you can also press ${sp.shortcut} anytime!]</span>`);
+        switchShell(key);
+      } else {
+        appendLine(`Usage: <code class="font-mono">ssh ubuntu-vm</code> (or press <code class="font-mono">Alt+1..4</code> to switch between the 4 computers!)`);
+      }
+    }
+
+    function handleScp(args) {
+      const positional = args.filter(a => !a.startsWith('-'));
+      if (positional.length < 2) {
+        appendLine(`<span class="text-[var(--error)]">Usage: scp &lt;local_file&gt; &lt;target_pc&gt;:~/[dest_file]  (e.g. scp notes.md ubuntu-vm:~/)</span>`);
+        return;
+      }
+      const srcArg = positional[0];
+      const dstArg = positional[1];
+
+      const colonIdx = dstArg.indexOf(':');
+      if (colonIdx === -1) {
+        appendLine(`<span class="text-[var(--error)]">scp: Destination must specify remote computer with ':' (e.g. ubuntu-vm:~/ or 10.0.0.12:~/copy.py)</span>`);
+        return;
+      }
+
+      const hostPart = dstArg.slice(0, colonIdx);
+      const remotePathPart = dstArg.slice(colonIdx + 1) || '~/';
+      const remoteKey = resolveComputerByHostOrIp(hostPart);
+
+      if (!remoteKey) {
+        appendLine(`<span class="text-[var(--error)]">scp: Could not resolve hostname '${escapeHtml(hostPart)}'. Valid computers: win-laptop, ubuntu-vm, macbook-pro, win-workstation</span>`);
+        return;
+      }
+
+      const srcSegs = parseInputPathForMachine(srcArg, state.shell);
+      const srcNode = getNodeOnMachine(srcSegs, state.shell);
+      if (!srcNode || srcNode.type !== 'file') {
+        appendLine(`<span class="text-[var(--error)]">scp: '${escapeHtml(srcArg)}': No such local file on ${M().spec.hostname} (or is a directory)</span>`);
+        return;
+      }
+
+      const srcFilename = srcSegs[srcSegs.length - 1];
+      const dstSegs = parseInputPathForMachine(remotePathPart, remoteKey);
+      if (!dstSegs) {
+        appendLine(`<span class="text-[var(--error)]">scp: Invalid remote path '${escapeHtml(remotePathPart)}' on ${COMPUTER_SPECS[remoteKey].hostname}</span>`);
+        return;
+      }
+
+      const existingRemote = getNodeOnMachine(dstSegs, remoteKey);
+      if (existingRemote && existingRemote.type === 'dir') {
+        existingRemote.children[srcFilename] = cloneNode(srcNode);
+      } else {
+        const { parent, name } = getParentAndNameOnMachine(dstSegs, remoteKey);
+        if (!parent || parent.type !== 'dir') {
+          appendLine(`<span class="text-[var(--error)]">scp: Remote folder does not exist on ${COMPUTER_SPECS[remoteKey].hostname}</span>`);
+          return;
+        }
+        parent.children[name] = cloneNode(srcNode);
+      }
+
+      state.flags.copiedOrMoved = true;
+      const remoteSpec = COMPUTER_SPECS[remoteKey];
+      appendLine(
+        `<span class="text-[var(--success)]">${escapeHtml(srcFilename)}                                100%  ${srcNode.content.length}B   1.8MB/s   00:00\n✓ Transferred from ${M().spec.hostname} (${M().spec.ip}) → ${remoteSpec.hostname} (${remoteSpec.ip})! Press ${remoteSpec.shortcut} to see it there.</span>`
+      );
+    }
+
+    function printHelp(isPS) {
+      const sp = M().spec;
+      if (isPS) {
+        appendLine(
+`<span class="font-bold text-[var(--primary)]">Commands on ${sp.hostname} (${sp.ip} · Windows PowerShell):</span>
+  Get-Location (pwd)                    Show current folder path on ${sp.hostname}
+  Get-ChildItem [-Force] (ls, dir)      List local files (-Force reveals dotfiles)
+  Set-Location &lt;dir&gt; (cd)               Change folder (cd .., cd ~, cd datasets)
+  mkdir &lt;dir&gt; / New-Item &lt;file&gt; (ni)    Create folder or empty file
+  nvim &lt;file&gt;                           Open isolated Neovim editor on ${sp.hostname}
+  Get-Content &lt;file&gt; [-TotalCount N]    Read file (alias: cat; also -Tail N)
+  Select-String &lt;text&gt; &lt;file&gt; (sls)     Search matching lines inside a file
+  Copy-Item / Move-Item / Remove-Item   Copy (cp), move (mv), or delete (rm)
+  hostname / ipconfig / ping &lt;host&gt;     Inspect this PC or ping another PC
+  scp &lt;file&gt; ubuntu-vm:~/               Copy a file across the network to another PC!
+  python &lt;script.py&gt;                    Run Python 3.12 on ${sp.hostname}`
+        );
+      } else {
+        appendLine(
+`<span class="font-bold text-[var(--primary)]">Commands on ${sp.hostname} (${sp.ip} · ${sp.osName}):</span>
+  pwd / ls [-la] / cd &lt;dir&gt;     Navigate ${sp.hostname}'s local hard drive
+  mkdir [-p] &lt;dir&gt;              Create folder
+  touch &lt;file&gt;                  Create empty file
+  nvim &lt;file&gt;                   Open isolated Neovim editor on ${sp.hostname}
+  cat / head -n N / tail -n N   Read or preview CSV &amp; text files
+  grep &lt;pattern&gt; &lt;file&gt;         Filter lines containing pattern
+  cp / mv / rm [-rf]            Copy, move/rename, or permanently delete
+  hostname / ip a / ping &lt;pc&gt;   Check this computer's network identity
+  scp &lt;file&gt; &lt;pc&gt;:~/            Transfer a file to win-laptop, ubuntu-vm, macbook-pro, or win-workstation!
+  ssh &lt;pc&gt; (or Alt+1..4)        Switch to another computer`
+        );
+      }
+    }
+
+    function handleLs(rawCmd, args, isPS) {
+      const mach = M();
+      let showHidden = rawCmd === 'll';
+      let longFormat = rawCmd === 'll' || isPS;
+      let targetArg = null;
+
+      for (const a of args) {
+        if (isPS) {
+          if (a.toLowerCase() === '-la' || a.toLowerCase() === '-al') {
+            appendLine(`<span class="text-[var(--error)]">Get-ChildItem : Parameter 'la' not found.</span>`);
+            appendTutorTip(`Use <code class="font-mono">Get-ChildItem -Force</code> or <code class="font-mono">ls -Force</code> on PowerShell!`);
+            return;
+          }
+          if (a.toLowerCase() === '-force' || a.toLowerCase() === '-hidden') showHidden = true;
+          else if (!a.startsWith('-')) targetArg = a;
+        } else {
+          if (a.startsWith('-')) {
+            if (a.includes('a')) showHidden = true;
+            if (a.includes('l')) longFormat = true;
+          } else targetArg = a;
+        }
+      }
+
+      const targetSegs = targetArg ? parseInputPathForMachine(targetArg) : [...mach.cwd];
+      const node = getNodeOnMachine(targetSegs);
+      if (!node) {
+        appendLine(`<span class="text-[var(--error)]">Cannot access '${escapeHtml(targetArg)}': No such file or directory on ${mach.spec.hostname}</span>`);
+        return;
+      }
+
+      if (showHidden) state.flags.ranLsHidden = true;
+
+      if (node.type === 'file') {
+        appendLine(escapeHtml(targetSegs[targetSegs.length - 1]));
+        return;
+      }
+
+      let entries = Object.keys(node.children).sort();
+      if (!showHidden) entries = entries.filter(name => !name.startsWith('.'));
+
+      if (entries.length === 0) {
+        appendLine(`<span class="text-[var(--muted-foreground)]">(empty directory)</span>`);
+        return;
+      }
+
+      if (isPS) {
+        const dirDisplay = formatDisplayPath(targetSegs, 'powershell');
+        const rows = entries.map(name => {
+          const item = node.children[name];
+          const mode = item.type === 'dir' ? 'd-----' : '-a----';
+          const len = item.type === 'dir' ? '' : String(item.content.length).padStart(8, ' ');
+          const styledName = item.type === 'dir'
+            ? `<span class="font-bold text-[var(--primary)]">${escapeHtml(name)}</span>`
+            : escapeHtml(name);
+          return `${mode}        12/23/2026   2:14 PM   ${len.padEnd(8, ' ')} ${styledName}`;
+        });
+        appendLine(`\n    Directory: ${escapeHtml(dirDisplay)}\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n${rows.join('\n')}\n`);
+      } else if (longFormat) {
+        const lines = [];
+        if (showHidden) {
+          lines.push(`drwxr-xr-x  admin staff   4096 Dec 23 14:14 <span class="font-bold text-[var(--primary)]">.</span>`);
+          lines.push(`drwxr-xr-x  admin staff   4096 Dec 23 14:14 <span class="font-bold text-[var(--primary)]">..</span>`);
+        }
+        for (const name of entries) {
+          const item = node.children[name];
+          const perm = item.type === 'dir' ? 'drwxr-xr-x' : '-rw-r--r--';
+          const size = item.type === 'dir' ? '4096' : String(item.content.length).padStart(4, ' ');
+          const display = item.type === 'dir'
+            ? `<span class="font-bold text-[var(--primary)]">${escapeHtml(name)}/</span>`
+            : escapeHtml(name);
+          lines.push(`${perm}  admin staff   ${size} Dec 23 14:14 ${display}`);
+        }
+        appendLine(lines.join('\n'));
+      } else {
+        const formatted = entries.map(name => {
+          const item = node.children[name];
+          return item.type === 'dir'
+            ? `<span class="font-bold text-[var(--primary)]">${escapeHtml(name)}/</span>`
+            : escapeHtml(name);
+        }).join('   ');
+        appendLine(formatted);
+      }
+    }
+
+    function handleCd(args) {
+      const mach = M();
+      const target = args[0] || '~';
+      const segs = parseInputPathForMachine(target);
+      if (!segs) {
+        appendLine(`<span class="text-[var(--error)]">cd: '${escapeHtml(target)}' is not a valid path on ${mach.spec.hostname} (home is ${escapeHtml(mach.spec.homePrefix)})</span>`);
+        return;
+      }
+      const node = getNodeOnMachine(segs);
+      if (!node) {
+        appendLine(`<span class="text-[var(--error)]">cd: '${escapeHtml(target)}': No such directory on ${mach.spec.hostname}</span>`);
+        return;
+      }
+      if (node.type !== 'dir') {
+        appendLine(`<span class="text-[var(--error)]">cd: '${escapeHtml(target)}': Not a directory</span>`);
+        return;
+      }
+      const wasInSubfolder = mach.cwd.length > 0;
+      mach.prevCwd = [...mach.cwd];
+      mach.cwd = segs;
+
+      if (segs.length === 1 && segs[0] === 'datasets') state.flags.visitedDatasets = true;
+      if (wasInSubfolder && segs.length === 0) state.flags.returnedHome = true;
+    }
+
+    function handleMkdir(args, isPS) {
+      const mach = M();
+      const createParents = args.includes('-p');
+      const targets = args.filter(a => !a.startsWith('-'));
+      if (targets.length === 0) {
+        appendLine(`<span class="text-[var(--error)]">mkdir: missing folder name</span>`);
+        return;
+      }
+      for (const t of targets) {
+        const segs = parseInputPathForMachine(t);
+        if (!segs || segs.length === 0) {
+          appendLine(`<span class="text-[var(--error)]">mkdir: cannot create '${escapeHtml(t)}'</span>`);
+          continue;
+        }
+        if (createParents) {
+          let curr = mach.fs;
+          for (const seg of segs) {
+            if (!curr.children[seg]) curr.children[seg] = { type: 'dir', children: {} };
+            curr = curr.children[seg];
+          }
+          state.flags.createdFolder = true;
+        } else {
+          const { parent, name } = getParentAndNameOnMachine(segs);
+          if (!parent || parent.type !== 'dir') {
+            appendLine(`<span class="text-[var(--error)]">mkdir: '${escapeHtml(t)}': Parent folder does not exist</span>`);
+            continue;
+          }
+          if (parent.children[name]) {
+            appendLine(`<span class="text-[var(--error)]">mkdir: '${escapeHtml(t)}': Already exists on ${mach.spec.hostname}</span>`);
+            continue;
+          }
+          parent.children[name] = { type: 'dir', children: {} };
+          state.flags.createdFolder = true;
+          if (isPS) appendLine(`<span class="text-[var(--success)]">Created directory '${escapeHtml(name)}' on ${mach.spec.hostname}</span>`);
+        }
+      }
+    }
+
+    function handlePowerShellNewItem(args) {
+      let itemType = 'file';
+      const paths = [];
+      for (let i = 0; i < args.length; i++) {
+        const a = args[i].toLowerCase();
+        if (a === '-itemtype' || a === '-type') {
+          const next = (args[i + 1] || '').toLowerCase();
+          if (next === 'directory' || next === 'container') itemType = 'dir';
+          i++;
+        } else if (a === '-path' || a === '-name') {
+          if (args[i + 1]) paths.push(args[i + 1]);
+          i++;
+        } else if (!a.startsWith('-')) {
+          paths.push(args[i]);
+        }
+      }
+      if (paths.length === 0) {
+        appendLine(`<span class="text-[var(--error)]">New-Item : Missing path (e.g. New-Item practice.py)</span>`);
+        return;
+      }
+      for (const p of paths) {
+        if (itemType === 'dir') handleMkdir([p], true);
+        else if (createFileAtPath(p, '')) appendLine(`<span class="text-[var(--success)]">Created file '${escapeHtml(p)}' on ${M().spec.hostname}</span>`);
+      }
+    }
+
+    function createFileAtPath(rawPath, content = '') {
+      const segs = parseInputPathForMachine(rawPath);
+      const { parent, name } = getParentAndNameOnMachine(segs);
+      if (!parent || parent.type !== 'dir') {
+        appendLine(`<span class="text-[var(--error)]">Cannot create '${escapeHtml(rawPath)}': No such directory</span>`);
+        return false;
+      }
+      if (parent.children[name] && parent.children[name].type === 'dir') {
+        appendLine(`<span class="text-[var(--error)]">'${escapeHtml(rawPath)}' is a directory</span>`);
+        return false;
+      }
+      if (!parent.children[name]) parent.children[name] = { type: 'file', content };
+      else if (content !== '') parent.children[name].content = content;
+
+      if (name.endsWith('.py')) state.flags.createdPyFile = true;
+      return true;
+    }
+
+    function handleTouch(args) {
+      const targets = args.filter(a => !a.startsWith('-'));
+      if (targets.length === 0) {
+        appendLine(`<span class="text-[var(--error)]">touch: missing file operand</span>`);
+        return;
+      }
+      for (const t of targets) createFileAtPath(t, '');
+    }
+
+    function handleEchoRedirect(rawText, op, targetFile) {
+      let text = rawText.trim();
+      if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) {
+        text = text.slice(1, -1);
+      }
+      const segs = parseInputPathForMachine(targetFile);
+      const { parent, name } = getParentAndNameOnMachine(segs);
+      if (!parent || parent.type !== 'dir') {
+        appendLine(`<span class="text-[var(--error)]">Cannot write to '${escapeHtml(targetFile)}': No such directory</span>`);
+        return;
+      }
+      if (op === '>>' && parent.children[name] && parent.children[name].type === 'file') {
+        parent.children[name].content += (parent.children[name].content ? '\n' : '') + text;
+      } else {
+        parent.children[name] = { type: 'file', content: text };
+      }
+      if (name.endsWith('.py')) state.flags.createdPyFile = true;
+    }
+
+    function handleCat(args, isPS) {
+      let headN = null;
+      let tailN = null;
+      const files = [];
+      for (let i = 0; i < args.length; i++) {
+        const low = args[i].toLowerCase();
+        if (isPS && (low === '-totalcount' || low === '-head' || low === '-first')) {
+          headN = parseInt(args[i + 1], 10) || 5; i++;
+        } else if (isPS && (low === '-tail' || low === '-last')) {
+          tailN = parseInt(args[i + 1], 10) || 5; i++;
+        } else if (!args[i].startsWith('-')) files.push(args[i]);
+      }
+      if (files.length === 0) {
+        appendLine(`<span class="text-[var(--error)]">${isPS ? 'Get-Content' : 'cat'}: missing file path</span>`);
+        return;
+      }
+      for (const f of files) {
+        const segs = parseInputPathForMachine(f);
+        const node = getNodeOnMachine(segs);
+        if (!node) {
+          appendLine(`<span class="text-[var(--error)]">${escapeHtml(f)}: No such file on ${M().spec.hostname}</span>`);
+          continue;
+        }
+        if (node.type === 'dir') {
+          appendLine(`<span class="text-[var(--error)]">${escapeHtml(f)}: Is a directory</span>`);
+          continue;
+        }
+        if (segs[segs.length - 1].endsWith('.csv')) state.flags.inspectedCsv = true;
+        let lines = node.content ? node.content.split('\n') : [''];
+        if (headN !== null) lines = lines.slice(0, headN);
+        if (tailN !== null) lines = lines.slice(-tailN);
+        appendLine(escapeHtml(lines.join('\n')));
+      }
+    }
+
+    function handleHeadTail(mode, args) {
+      let count = 5;
+      const files = [];
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] === '-n' && args[i + 1]) { count = parseInt(args[i + 1], 10) || 5; i++; }
+        else if (/^-\d+$/.test(args[i])) count = parseInt(args[i].slice(1), 10) || 5;
+        else if (!args[i].startsWith('-')) files.push(args[i]);
+      }
+      if (files.length === 0) {
+        appendLine(`<span class="text-[var(--error)]">${mode}: missing file operand</span>`);
+        return;
+      }
+      for (const f of files) {
+        const segs = parseInputPathForMachine(f);
+        const node = getNodeOnMachine(segs);
+        if (!node || node.type !== 'file') {
+          appendLine(`<span class="text-[var(--error)]">${mode}: cannot open '${escapeHtml(f)}' on ${M().spec.hostname}</span>`);
+          continue;
+        }
+        if (segs[segs.length - 1].endsWith('.csv')) state.flags.inspectedCsv = true;
+        const lines = node.content.split('\n');
+        const slice = mode === 'head' ? lines.slice(0, count) : lines.slice(-count);
+        appendLine(escapeHtml(slice.join('\n')));
+      }
+    }
+
+    function handleGrep(args, isPS) {
+      let caseInsensitive = isPS;
+      const positional = [];
+      for (const a of args) {
+        if (a === '-i' || a.toLowerCase() === '-casesensitive') caseInsensitive = a === '-i';
+        else if (!a.startsWith('-')) positional.push(a);
+      }
+      if (positional.length < 2) {
+        appendLine(`<span class="text-[var(--error)]">Usage: ${isPS ? 'Select-String "pattern" <file>' : 'grep [-i] "pattern" <file>'}</span>`);
+        return;
+      }
+      const pattern = positional[0];
+      const fileArg = positional[1];
+      const segs = parseInputPathForMachine(fileArg);
+      const node = getNodeOnMachine(segs);
+      if (!node || node.type !== 'file') {
+        appendLine(`<span class="text-[var(--error)]">${escapeHtml(fileArg)}: No such file on ${M().spec.hostname}</span>`);
+        return;
+      }
+      if (segs[segs.length - 1].endsWith('.csv')) state.flags.inspectedCsv = true;
+      const matches = [];
+      node.content.split('\n').forEach((line, idx) => {
+        const hay = caseInsensitive ? line.toLowerCase() : line;
+        const needle = caseInsensitive ? pattern.toLowerCase() : pattern;
+        if (hay.includes(needle)) {
+          const highlighted = escapeHtml(line).replace(
+            new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), caseInsensitive ? 'gi' : 'g'),
+            m => `<span class="font-bold text-[var(--success)] underline">${m}</span>`
+          );
+          matches.push(isPS ? `${escapeHtml(fileArg)}:${idx + 1}:${highlighted}` : highlighted);
+        }
+      });
+      appendLine(matches.length > 0 ? matches.join('\n') : `<span class="text-[var(--muted-foreground)]">(no matching lines)</span>`);
+    }
+
+    function handleCopy(args, isPS) {
+      const recursive = args.some(a => a === '-r' || a === '-R' || a.toLowerCase() === '-recurse');
+      const positional = args.filter(a => !a.startsWith('-'));
+      if (positional.length < 2) {
+        appendLine(`<span class="text-[var(--error)]">${isPS ? 'Copy-Item' : 'cp'}: requires <source> and <destination></span>`);
+        return;
+      }
+      const srcSegs = parseInputPathForMachine(positional[0]);
+      const dstSegs = parseInputPathForMachine(positional[1]);
+      const srcNode = getNodeOnMachine(srcSegs);
+      if (!srcNode) {
+        appendLine(`<span class="text-[var(--error)]">Cannot stat '${escapeHtml(positional[0])}': No such file on ${M().spec.hostname}</span>`);
+        return;
+      }
+      if (srcNode.type === 'dir' && !recursive) {
+        appendLine(`<span class="text-[var(--error)]">'${escapeHtml(positional[0])}' is a directory (use ${isPS ? '-Recurse' : '-r'})</span>`);
+        return;
+      }
+      const dstExisting = getNodeOnMachine(dstSegs);
+      if (dstExisting && dstExisting.type === 'dir') {
+        dstExisting.children[srcSegs[srcSegs.length - 1]] = cloneNode(srcNode);
+        state.flags.copiedOrMoved = true;
+        return;
+      }
+      const { parent, name } = getParentAndNameOnMachine(dstSegs);
+      if (!parent || parent.type !== 'dir') {
+        appendLine(`<span class="text-[var(--error)]">Destination folder does not exist</span>`);
+        return;
+      }
+      parent.children[name] = cloneNode(srcNode);
+      state.flags.copiedOrMoved = true;
+    }
+
+    function handleMove(args) {
+      const positional = args.filter(a => !a.startsWith('-'));
+      if (positional.length < 2) {
+        appendLine(`<span class="text-[var(--error)]">Move/rename requires <source> and <destination></span>`);
+        return;
+      }
+      const srcSegs = parseInputPathForMachine(positional[0]);
+      const dstSegs = parseInputPathForMachine(positional[1]);
+      const srcInfo = getParentAndNameOnMachine(srcSegs);
+      const srcNode = getNodeOnMachine(srcSegs);
+      if (!srcNode || !srcInfo.parent) {
+        appendLine(`<span class="text-[var(--error)]">Cannot move '${escapeHtml(positional[0])}': No such file on ${M().spec.hostname}</span>`);
+        return;
+      }
+      const dstExisting = getNodeOnMachine(dstSegs);
+      if (dstExisting && dstExisting.type === 'dir') {
+        dstExisting.children[srcInfo.name] = cloneNode(srcNode);
+        delete srcInfo.parent.children[srcInfo.name];
+        state.flags.copiedOrMoved = true;
+        return;
+      }
+      const dstInfo = getParentAndNameOnMachine(dstSegs);
+      if (!dstInfo.parent || dstInfo.parent.type !== 'dir') {
+        appendLine(`<span class="text-[var(--error)]">Destination directory does not exist</span>`);
+        return;
+      }
+      dstInfo.parent.children[dstInfo.name] = cloneNode(srcNode);
+      delete srcInfo.parent.children[srcInfo.name];
+      state.flags.copiedOrMoved = true;
+    }
+
+    function handleRm(cmd, args, isPS) {
+      if (isPS && args.some(a => a === '-rf' || a === '-fr')) {
+        appendLine(`<span class="text-[var(--error)]">Remove-Item : Parameter 'rf' not found.</span>`);
+        appendTutorTip(`Use <code class="font-mono">Remove-Item -Recurse -Force &lt;folder&gt;</code> on PowerShell!`);
+        return;
+      }
+      const recursive = args.some(a => ['-r', '-R', '-rf', '-fr'].includes(a) || a.toLowerCase() === '-recurse');
+      const targets = args.filter(a => !a.startsWith('-'));
+      if (targets.length === 0) {
+        appendLine(`<span class="text-[var(--error)]">${cmd}: missing operand</span>`);
+        return;
+      }
+      for (const t of targets) {
+        const segs = parseInputPathForMachine(t);
+        if (!segs || segs.length === 0) {
+          appendLine(`<span class="text-[var(--error)]">Refusing to delete home directory!</span>`);
+          continue;
+        }
+        const { parent, name } = getParentAndNameOnMachine(segs);
+        const node = getNodeOnMachine(segs);
+        if (!node || !parent) {
+          appendLine(`<span class="text-[var(--error)]">Cannot remove '${escapeHtml(t)}': No such file on ${M().spec.hostname}</span>`);
+          continue;
+        }
+        if (node.type === 'dir' && cmd === 'rmdir' && Object.keys(node.children).length > 0 && !recursive) {
+          appendLine(`<span class="text-[var(--error)]">rmdir: '${escapeHtml(t)}': Directory not empty</span>`);
+          continue;
+        }
+        if (node.type === 'dir' && cmd !== 'rmdir' && !recursive) {
+          appendLine(`<span class="text-[var(--error)]">Cannot remove '${escapeHtml(t)}': Is a directory (use ${isPS ? '-Recurse -Force' : '-r or -rf'})</span>`);
+          continue;
+        }
+        delete parent.children[name];
+        state.flags.deletedItem = true;
+      }
+    }
+
+    function handlePythonPreview(args) {
+      const mach = M();
+      if (args.length === 0 || args[0] === '--version' || args[0] === '-V') {
+        appendLine(`Python 3.12.7 (installed on ${mach.spec.hostname})`);
+        state.flags.ranPython = true;
+        return;
+      }
+      const segs = parseInputPathForMachine(args[0]);
+      const node = getNodeOnMachine(segs);
+      if (!node || node.type !== 'file') {
+        appendLine(`<span class="text-[var(--error)]">python: can't open file '${escapeHtml(args[0])}' on ${mach.spec.hostname}: [Errno 2] No such file</span>`);
+        return;
+      }
+      state.flags.ranPython = true;
+      const prints = [];
+      for (const line of node.content.split('\n')) {
+        const m = line.trim().match(/^print\((['"])(.*)\1\)$/);
+        if (m) prints.push(m[2]);
+      }
+      if (prints.length > 0) {
+        appendLine(`<span class="text-[var(--success)]">${escapeHtml(prints.join('\n'))}</span>`);
+      } else {
+        appendLine(`<span class="text-[var(--success)]">[Executed ${escapeHtml(args[0])} on ${mach.spec.hostname} — 0 errors!]\n${escapeHtml(node.content)}</span>`);
+      }
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING (Computer Tabs, Local Disk Tree, Missions, Shortcuts)
+    // =========================================================================
+    function renderShellUI() {
+      const mach = M();
+      const tabsContainer = document.getElementById('shell-tabs');
+      tabsContainer.innerHTML = '';
+
+      SHELL_ORDER.forEach(key => {
+        const comp = state.machines[key];
+        const active = key === state.shell;
+        const hasNvim = comp.nvim.active;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition flex items-center gap-1.5'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--card-border)] transition flex items-center gap-1.5';
+
+        const nvimBadge = hasNvim
+          ? `<span class="px-1 rounded text-[10px] font-mono font-bold bg-[var(--success)] text-[var(--primary-foreground)]" title="Neovim is running on ${comp.spec.hostname}">NVIM</span>`
+          : '';
+
+        btn.innerHTML = `
+          <span>🖥️ ${escapeHtml(comp.spec.tabLabel)}</span>
+          ${nvimBadge}
+          <kbd class="px-1 rounded text-[11px] font-mono opacity-80 border border-current">${comp.spec.shortcut}</kbd>
+        `;
+        btn.addEventListener('click', () => switchShell(key));
+        tabsContainer.appendChild(btn);
+      });
+
+      document.getElementById('machine-spec-bar').innerHTML = `
+        <div class="min-w-0">${mach.spec.specNote}</div>
+        <span class="px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono text-xs shrink-0">
+          LAN: ${mach.spec.ip}
+        </span>
+      `;
+      document.getElementById('prompt-label').textContent = getPromptText();
+
+      const chipsContainer = document.getElementById('quick-chips');
+      chipsContainer.innerHTML = '';
+      mach.spec.chips.forEach(cmdStr => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--sidebar)] hover:border-[var(--primary)] font-mono text-xs transition';
+        b.textContent = cmdStr;
+        b.addEventListener('click', () => {
+          inputEl.value = cmdStr;
+          mach.inputDraft = cmdStr;
+          inputEl.focus();
+        });
+        chipsContainer.appendChild(b);
+      });
+    }
+
+    function renderFileTree() {
+      const mach = M();
+      const treeEl = document.getElementById('fs-tree');
+      document.getElementById('disk-hostname').textContent = `${mach.spec.hostname}`;
+      document.getElementById('disk-ip-badge').textContent = `${mach.spec.ip}`;
+
+      const lines = [];
+      const isHomeActive = mach.cwd.length === 0;
+      lines.push(
+        `<div class="px-1.5 py-0.5 rounded ${isHomeActive ? 'bg-[var(--sidebar)] font-bold text-[var(--primary)] border border-[var(--card-border)]' : ''}">💽 ${escapeHtml(mach.spec.homePrefix)} ${isHomeActive ? '← (you are here)' : ''}</div>`
+      );
+
+      function walk(node, prefix, segsSoFar) {
+        const names = Object.keys(node.children).sort((a, b) => {
+          const aDir = node.children[a].type === 'dir' ? 0 : 1;
+          const bDir = node.children[b].type === 'dir' ? 0 : 1;
+          return aDir - bDir || a.localeCompare(b);
+        });
+        names.forEach((name, idx) => {
+          const child = node.children[name];
+          const isLast = idx === names.length - 1;
+          const branch = isLast ? '└── ' : '├── ';
+          const childSegs = [...segsSoFar, name];
+          const isHere =
+            child.type === 'dir' &&
+            childSegs.length === mach.cwd.length &&
+            childSegs.every((s, i) => s === mach.cwd[i]);
+
+          const icon = child.type === 'dir' ? '📁' : (name.endsWith('.csv') ? '📊' : (name.endsWith('.py') ? '🐍' : '📄'));
+          const activeClass = isHere
+            ? 'bg-[var(--sidebar)] font-bold text-[var(--primary)] border border-[var(--card-border)]'
+            : (name.startsWith('.') ? 'text-[var(--muted-foreground)]' : '');
+
+          lines.push(
+            `<div class="px-1.5 py-0.5 rounded ${activeClass}">${escapeHtml(prefix + branch)}${icon} ${escapeHtml(name)}${isHere ? ' ← (here)' : ''}</div>`
+          );
+
+          if (child.type === 'dir') {
+            walk(child, prefix + (isLast ? '    ' : '│   '), childSegs);
+          }
+        });
+      }
+
+      walk(mach.fs, '', []);
+      treeEl.innerHTML = lines.join('');
+    }
+
+    function evaluateMissions() {
+      let newlyCompleted = null;
+      MISSIONS.forEach(m => {
+        if (!state.completedMissions.has(m.id) && m.check()) {
+          state.completedMissions.add(m.id);
+          newlyCompleted = m;
+        }
+      });
+
+      document.getElementById('progress-badge').textContent = `${state.completedMissions.size} / ${MISSIONS.length}`;
+
+      if (newlyCompleted) {
+        appendLine(
+          `<span class="inline-block px-2 py-1 rounded bg-[var(--sidebar)] border border-[var(--primary)] text-[var(--success)] font-sans font-semibold text-xs">✅ Completed ${escapeHtml(newlyCompleted.title)}!</span>`
+        );
+        if (newlyCompleted.id === state.activeMission && state.activeMission < MISSIONS.length - 1) {
+          state.activeMission++;
+        }
+      }
+      renderMissions();
+    }
+
+    function renderMissions() {
+      const pillsEl = document.getElementById('mission-pills');
+      pillsEl.innerHTML = '';
+      MISSIONS.forEach(m => {
+        const done = state.completedMissions.has(m.id);
+        const active = m.id === state.activeMission;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-2.5 py-1 rounded-md text-xs font-semibold border transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : done
+            ? 'bg-[var(--sidebar)] text-[var(--success)] border-[var(--card-border)]'
+            : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)]'
+        }`;
+        btn.textContent = `${done ? '✓ ' : ''}M${m.id + 1}`;
+        btn.addEventListener('click', () => {
+          state.activeMission = m.id;
+          renderMissions();
+        });
+        pillsEl.appendChild(btn);
+      });
+
+      document.getElementById('prev-mission').disabled = state.activeMission === 0;
+      document.getElementById('next-mission').disabled = state.activeMission === MISSIONS.length - 1;
+
+      const m = MISSIONS[state.activeMission];
+      const done = state.completedMissions.has(m.id);
+      const isPS = state.shell === 'powershell';
+      const activeHints = isPS ? m.hints.powershell : m.hints.posix;
+      const otherHints = isPS ? m.hints.posix : m.hints.powershell;
+      const otherLabel = isPS ? 'PC 1–3 (Git Bash / Linux / Mac)' : 'PC 4 (Windows PowerShell)';
+
+      const bodyEl = document.getElementById('mission-body');
+      bodyEl.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="text-sm font-bold">${escapeHtml(m.title)}</h3>
+          <span class="px-2 py-0.5 rounded text-xs font-semibold shrink-0 ${done ? 'bg-[var(--sidebar)] text-[var(--success)]' : 'bg-[var(--sidebar)] text-[var(--warning)]'}">
+            ${done ? 'Completed' : 'In Progress'}
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(m.why)}</p>
+        <div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] space-y-2">
+          <div class="text-xs font-semibold">🎯 Goal: <span class="font-normal">${escapeHtml(m.goalText)}</span></div>
+          <div class="text-xs space-y-1">
+            <div class="text-[var(--muted-foreground)]">Paste into <strong>${escapeHtml(M().spec.hostname)} (${escapeHtml(M().spec.tabLabel)})</strong>:</div>
+            <div class="flex flex-wrap gap-1.5" id="mission-hint-btns"></div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
+            Compare on <strong>${otherLabel}</strong>: <code class="font-mono text-[var(--code-foreground)]">${escapeHtml(otherHints.join('  →  '))}</code>
+          </div>
+        </div>
+      `;
+
+      const hintContainer = document.getElementById('mission-hint-btns');
+      activeHints.forEach(cmdStr => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-xs font-semibold transition';
+        b.textContent = cmdStr;
+        b.addEventListener('click', () => {
+          const mach = M();
+          if (mach.nvim.active) {
+            mach.nvim.statusMsg = `Exit Neovim on ${mach.spec.hostname} (:wq or :q!) or switch to another PC (Alt+1..4)`;
+            mach.nvim.statusIsError = true;
+            renderNvim();
+            nvimPaneEl.focus();
+            return;
+          }
+          inputEl.value = cmdStr;
+          mach.inputDraft = cmdStr;
+          inputEl.focus();
+        });
+        hintContainer.appendChild(b);
+      });
+    }
+
+    function afterCommandSync() {
+      renderShellUI();
+      renderFileTree();
+      evaluateMissions();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+
+      if (e.code === 'Digit1' || e.key === '1') { e.preventDefault(); switchShell('gitbash'); }
+      else if (e.code === 'Digit2' || e.key === '2') { e.preventDefault(); switchShell('linux'); }
+      else if (e.code === 'Digit3' || e.key === '3') { e.preventDefault(); switchShell('mac'); }
+      else if (e.code === 'Digit4' || e.key === '4') { e.preventDefault(); switchShell('powershell'); }
+      else if (e.key === '[' || e.code === 'BracketLeft' || e.key === 'ArrowLeft') { e.preventDefault(); cycleShell(-1); }
+      else if (e.key === ']' || e.code === 'BracketRight' || e.key === 'ArrowRight') { e.preventDefault(); cycleShell(1); }
+    });
+
+    document.getElementById('terminal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = inputEl.value;
+      inputEl.value = '';
+      M().inputDraft = '';
+      executeCommand(val);
+    });
+
+    viewportEl.addEventListener('click', () => {
+      if (window.getSelection().toString().length === 0) inputEl.focus();
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.altKey) return;
+      const mach = M();
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (mach.history.length > 0 && mach.historyIdx > 0) {
+          mach.historyIdx--;
+          inputEl.value = mach.history[mach.historyIdx];
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (mach.historyIdx < mach.history.length - 1) {
+          mach.historyIdx++;
+          inputEl.value = mach.history[mach.historyIdx];
+        } else {
+          mach.historyIdx = mach.history.length;
+          inputEl.value = '';
+        }
+      } else if (e.key === 'l' && e.ctrlKey) {
+        e.preventDefault();
+        mach.logs = [];
+        viewportEl.innerHTML = '';
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const val = inputEl.value;
+        const parts = val.split(/\s+/);
+        const partial = parts[parts.length - 1] || '';
+        const sep = mach.spec.sep;
+        const lastSlash = Math.max(partial.lastIndexOf('/'), partial.lastIndexOf('\\'));
+        const dirPrefix = lastSlash >= 0 ? partial.slice(0, lastSlash) : '';
+        const namePrefix = lastSlash >= 0 ? partial.slice(lastSlash + 1) : partial;
+
+        const dirSegs = dirPrefix ? parseInputPathForMachine(dirPrefix) : [...mach.cwd];
+        const dirNode = getNodeOnMachine(dirSegs);
+        if (dirNode && dirNode.type === 'dir') {
+          const matches = Object.keys(dirNode.children).filter(k =>
+            state.shell === 'powershell'
+              ? k.toLowerCase().startsWith(namePrefix.toLowerCase())
+              : k.startsWith(namePrefix)
+          );
+          if (matches.length === 1) {
+            const matched = matches[0];
+            const suffix = dirNode.children[matched].type === 'dir' ? sep : '';
+            parts[parts.length - 1] = (dirPrefix ? dirPrefix + sep : '') + matched + suffix;
+            inputEl.value = parts.join(' ');
+          } else if (matches.length > 1) {
+            appendLine(`<span class="text-[var(--muted-foreground)]">${matches.map(escapeHtml).join('   ')}</span>`);
+          }
+        }
+      }
+    });
+
+    document.getElementById('prev-mission').addEventListener('click', () => {
+      if (state.activeMission > 0) { state.activeMission--; renderMissions(); }
+    });
+    document.getElementById('next-mission').addEventListener('click', () => {
+      if (state.activeMission < MISSIONS.length - 1) { state.activeMission++; renderMissions(); }
+    });
+
+    document.getElementById('btn-clear-term').addEventListener('click', () => {
+      if (M().nvim.active) return;
+      M().logs = [];
+      viewportEl.innerHTML = '';
+      inputEl.focus();
+    });
+
+    document.getElementById('btn-reset-pc').addEventListener('click', () => {
+      const key = state.shell;
+      state.machines[key] = createMachineState(key);
+      renderShellUI();
+      renderFileTree();
+      renderMissions();
+      syncActivePaneVisibility(true);
+    });
+
+    const cheatPanel = document.getElementById('cheatsheet-panel');
+    document.getElementById('btn-toggle-cheatsheet').addEventListener('click', () => cheatPanel.classList.toggle('hidden'));
+    document.getElementById('btn-close-cheatsheet').addEventListener('click', () => cheatPanel.classList.add('hidden'));
+
+    renderShellUI();
+    renderFileTree();
+    renderMissions();
+    syncActivePaneVisibility(false);
+  </script>
+</body>
+</html>
