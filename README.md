@@ -33,6 +33,8 @@ An interactive, zero-dependency browser learning platform (**mô phỏng termina
 
 3. **Stage 3: Pandas Data Analysis Lab** *(Coming Next!)*
 
+Both labs are in English and Vietnamese (**Tiếng Việt**). Use the button in the menu bar, or add `?lang=vi` to the address.
+
 ## 🚀 Run Locally
 
 Open `index.html` (the homepage) directly in any browser, or run a local web server:

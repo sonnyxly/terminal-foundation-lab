@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>4-Computer Foundation Terminal & Neovim Lab</title>
+  <title data-vi="Phòng lab Terminal và Neovim với 4 máy tính">4-Computer Foundation Terminal & Neovim Lab</title>
   <style>
     :root {
       color-scheme: light;
@@ -44,6 +44,7 @@
     /* ---- Menu bar ---- */
     #menubar { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; gap: 2px; min-height: 30px; padding: 0 10px; background: var(--bar); backdrop-filter: blur(24px) saturate(1.6); }
     #menubar .app { font-weight: 700; padding: 0 10px; }
+    #btn-lang { padding: 1px 9px; background: none; border-color: color-mix(in srgb, var(--foreground) 35%, transparent); }
     .menu { position: relative; }
     .menu summary { list-style: none; padding: 4px 10px; border-radius: 5px; cursor: default; user-select: none; }
     .menu summary::-webkit-details-marker { display: none; }
@@ -141,7 +142,7 @@
     #nvim-status-msg.ins { color: var(--success); font-weight: 700; }
 
     /* Cheat sheet */
-    #cheatsheet-panel .scroll { padding: 16px; display: grid; gap: 18px; align-content: start; }
+    #cheatsheet-panel .scroll { padding: 16px; display: grid; grid-auto-rows: max-content; gap: 18px; align-content: start; }
     .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
     .cols h3, #cheatsheet-panel table h3 { font-size: 13px; margin-bottom: 4px; }
     #cheatsheet-panel table { width: 100%; border-collapse: collapse; text-align: left; }
@@ -203,10 +204,13 @@
       #run-btn { display: block; }
       #terminal-input { flex: 1 1 180px; font-size: 16px; }
       #terminal-form { flex-wrap: wrap; }
-      #menubar { padding: 0 4px; }
+      #menubar { padding: 0 4px; flex-wrap: wrap; }
       #menubar .app { display: none; }
       .menu summary { padding: 9px 9px; }
-      .menu > div { position: fixed; top: 44px; left: 8px; right: 8px; }
+      .menu { position: static; }
+      .menu > div { left: 8px; right: 8px; }
+      #btn-lang { padding: 5px 9px; }
+      #menubar .right { gap: 10px; }
       .menu > div > * { padding: 10px; }
       .chip, .btn { padding: 7px 10px; }
       #places button, #fs-tree button { padding: 8px; }
@@ -232,35 +236,36 @@
 
   <header id="menubar">
     <span class="app">Terminal</span>
-    <details class="menu" name="menubar"><summary>Computer</summary><div>
+    <details class="menu" name="menubar"><summary data-vi="Máy tính">Computer</summary><div>
       <div id="menu-computers" style="display:contents"></div>
       <hr>
-      <button id="btn-clear-term" type="button">Clear the screen <kbd>Ctrl+L</kbd></button>
-      <button id="btn-reset-pc" type="button">Reset this computer’s disk</button>
+      <button id="btn-clear-term" type="button" data-vi="Xóa màn hình <kbd>Ctrl+L</kbd>">Clear the screen <kbd>Ctrl+L</kbd></button>
+      <button id="btn-reset-pc" type="button" data-vi="Khôi phục ổ đĩa của máy này">Reset this computer’s disk</button>
     </div></details>
-    <details class="menu" name="menubar"><summary>Go</summary><div>
-      <a href="./index.html">Home</a>
-      <a href="./terminal.html" aria-current="page">Terminal lab</a>
-      <a href="./python.html">Python lab</a>
-      <a href="./cs50p-textbook.html">Eleven Missions textbook</a>
+    <details class="menu" name="menubar"><summary data-vi="Đi tới">Go</summary><div>
+      <a href="./index.html" data-vi="Trang chủ">Home</a>
+      <a href="./terminal.html" aria-current="page" data-vi="Phòng lab Terminal">Terminal lab</a>
+      <a href="./python.html" data-vi="Phòng lab Python">Python lab</a>
+      <a href="./cs50p-textbook.html" data-vi="Giáo trình Eleven Missions (tiếng Anh)">Eleven Missions textbook</a>
     </div></details>
-    <details class="menu" name="menubar"><summary>View</summary><div>
+    <details class="menu" name="menubar"><summary data-vi="Hiển thị">View</summary><div>
       <button id="btn-theme-toggle" type="button">Switch to light</button>
-      <button id="btn-tidy" type="button">Put windows back</button>
+      <button id="btn-tidy" type="button" data-vi="Xếp lại các cửa sổ">Put windows back</button>
     </div></details>
-    <details class="menu" name="menubar"><summary>Help</summary><div>
-      <button id="btn-toggle-cheatsheet" type="button">Cheat sheet</button>
+    <details class="menu" name="menubar"><summary data-vi="Trợ giúp">Help</summary><div>
+      <button id="btn-toggle-cheatsheet" type="button" data-vi="Bảng tra nhanh">Cheat sheet</button>
     </div></details>
     <div class="right">
-      <span><span id="progress-badge">0 / 8</span> missions</span>
+      <span><span id="progress-badge">0 / 8</span> <span data-vi="nhiệm vụ">missions</span></span>
+      <button id="btn-lang" class="btn" type="button" lang="vi">Tiếng Việt</button>
       <span id="clock" class="wide"></span>
     </div>
   </header>
 
   <main id="desktop">
-    <section id="missions-win" class="win" aria-label="Missions">
-      <div class="bar"><div class="lights"></div><h2>Missions</h2>
-        <div class="end"><button id="prev-mission" class="btn" type="button">Back</button><button id="next-mission" class="btn" type="button">Next</button></div>
+    <section id="missions-win" class="win" aria-label="Missions" data-vi-aria-label="Nhiệm vụ">
+      <div class="bar"><div class="lights"></div><h2 data-vi="Nhiệm vụ">Missions</h2>
+        <div class="end"><button id="prev-mission" class="btn" type="button" data-vi="Trước">Back</button><button id="next-mission" class="btn" type="button" data-vi="Tiếp">Next</button></div>
       </div>
       <div class="scroll"><div id="mission-pills"></div><div id="mission-body"></div></div>
     </section>
@@ -274,11 +279,11 @@
           <div id="terminal-viewport"></div>
           <form id="terminal-form">
             <label id="prompt-label" for="terminal-input"></label>
-            <input id="terminal-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type a command" />
-            <button id="run-btn" type="submit" class="btn main">Run</button>
+            <input id="terminal-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type a command" data-vi-placeholder="gõ một lệnh" />
+            <button id="run-btn" type="submit" class="btn main" data-vi="Chạy">Run</button>
           </form>
         </div>
-        <div class="tray"><span class="soft">Try</span><div id="quick-chips" class="chips"></div></div>
+        <div class="tray"><span class="soft" data-vi="Thử">Try</span><div id="quick-chips" class="chips"></div></div>
       </div>
 
       <div id="nvim-pane" class="hidden" tabindex="0">
@@ -287,8 +292,8 @@
           <div>
             <button type="button" data-nvim-action="insert" class="btn">i Insert</button>
             <button type="button" data-nvim-action="normal" class="btn">Esc Normal</button>
-            <button type="button" data-nvim-action="wq" class="btn main">:wq Save and quit</button>
-            <button type="button" data-nvim-action="q!" class="btn">:q! Quit</button>
+            <button type="button" data-nvim-action="wq" class="btn main" data-vi=":wq Lưu và thoát">:wq Save and quit</button>
+            <button type="button" data-nvim-action="q!" class="btn" data-vi=":q! Thoát">:q! Quit</button>
           </div>
         </div>
         <div id="nvim-editor-area" class="scroll"></div>
@@ -298,53 +303,53 @@
         </div>
         <div id="nvim-cmdline">
           <span id="nvim-cmdline-prefix" class="hidden">:</span>
-          <input id="nvim-cmdline-input" class="hidden" type="text" aria-label="Neovim command" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input id="nvim-cmdline-input" class="hidden" type="text" aria-label="Neovim command" data-vi-aria-label="Lệnh Neovim" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
           <span id="nvim-status-msg"></span>
         </div>
-        <div class="tray soft"><span><code>h j k l</code> move, <code>i a o</code> insert, <code>Esc</code> normal, <code>dd</code> delete line, <code>yy p</code> copy and paste, <code>u</code> undo, <code>/word</code> search, <code>:w</code> save, <code>:wq</code> save and quit</span></div>
+        <div class="tray soft"><span data-vi="<code>h j k l</code> di chuyển, <code>i a o</code> chèn chữ, <code>Esc</code> về chế độ normal, <code>dd</code> xóa dòng, <code>yy p</code> sao chép và dán, <code>u</code> hoàn tác, <code>/từ</code> tìm kiếm, <code>:w</code> lưu, <code>:wq</code> lưu và thoát"><code>h j k l</code> move, <code>i a o</code> insert, <code>Esc</code> normal, <code>dd</code> delete line, <code>yy p</code> copy and paste, <code>u</code> undo, <code>/word</code> search, <code>:w</code> save, <code>:wq</code> save and quit</span></div>
       </div>
     </section>
 
-    <section id="files-win" class="win" aria-label="Files">
+    <section id="files-win" class="win" aria-label="Files" data-vi-aria-label="Tệp">
       <div class="bar"><div class="lights"></div><h2 id="disk-hostname"></h2><div class="end soft mono" id="disk-ip-badge"></div></div>
       <div id="files-body">
-        <div id="places"><h3>Computers</h3><div id="places-list"></div></div>
+        <div id="places"><h3 data-vi="Các máy tính">Computers</h3><div id="places-list"></div></div>
         <div id="fs-tree"></div>
       </div>
-      <div class="foot">Click an item to put its command in the terminal.</div>
+      <div class="foot" data-vi="Bấm vào một mục để đưa lệnh của nó vào terminal.">Click an item to put its command in the terminal.</div>
     </section>
 
-    <section id="cheatsheet-panel" class="win away" aria-label="Cheat sheet">
-      <div class="bar"><div class="lights"></div><h2>Cheat sheet</h2><div class="end"><button id="btn-close-cheatsheet" class="btn" type="button">Close</button></div></div>
+    <section id="cheatsheet-panel" class="win away" aria-label="Cheat sheet" data-vi-aria-label="Bảng tra nhanh">
+      <div class="bar"><div class="lights"></div><h2 data-vi="Bảng tra nhanh">Cheat sheet</h2><div class="end"><button id="btn-close-cheatsheet" class="btn" type="button" data-vi="Đóng">Close</button></div></div>
       <div class="scroll">
-        <p>Every tab is a separate computer on the network <code>10.0.0.x</code>. A file you create on one computer does <strong>not</strong> appear on the others unless you copy it there with <code>scp</code>.</p>
+        <p data-vi="Mỗi tab là một máy tính riêng trong mạng <code>10.0.0.x</code>. Tệp bạn tạo trên máy này <strong>không</strong> xuất hiện trên máy khác, trừ khi bạn sao chép sang đó bằng <code>scp</code>.">Every tab is a separate computer on the network <code>10.0.0.x</code>. A file you create on one computer does <strong>not</strong> appear on the others unless you copy it there with <code>scp</code>.</p>
         <div class="cols">
-          <div><h3>Switch computers</h3>
-            <div><code>Alt+1</code> win-laptop (Git Bash)</div><div><code>Alt+2</code> ubuntu-vm (Linux bash)</div><div><code>Alt+3</code> macbook-pro (macOS zsh)</div><div><code>Alt+4</code> win-workstation (PowerShell)</div><div><code>Alt+[</code> and <code>Alt+]</code> previous and next</div></div>
+          <div><h3 data-vi="Chuyển máy tính">Switch computers</h3>
+            <div><code>Alt+1</code> win-laptop (Git Bash)</div><div><code>Alt+2</code> ubuntu-vm (Linux bash)</div><div><code>Alt+3</code> macbook-pro (macOS zsh)</div><div><code>Alt+4</code> win-workstation (PowerShell)</div><div data-vi="<code>Alt+[</code> và <code>Alt+]</code> máy trước và máy sau"><code>Alt+[</code> and <code>Alt+]</code> previous and next</div></div>
           <div><h3>Neovim: <code>nvim &lt;file&gt;</code></h3>
-            <div><code>h j k l</code> or arrows: move</div><div><code>i / a / o</code> start inserting text</div><div><code>Esc</code> back to normal mode</div><div><code>dd</code> delete line, <code>yy / p</code> copy and paste, <code>u</code> undo</div><div><code>:w</code> save, <code>:wq</code> save and quit, <code>:q!</code> quit without saving</div></div>
-          <div><h3>Between computers</h3>
-            <div><code>hostname</code> print this computer’s name</div><div><code>ip a</code> / <code>ifconfig</code> / <code>ipconfig</code> show its address</div><div><code>ping ubuntu-vm</code> check the connection</div><div><code>scp file.py ubuntu-vm:~/</code> copy a file to another computer</div></div>
+            <div data-vi="<code>h j k l</code> hoặc phím mũi tên: di chuyển"><code>h j k l</code> or arrows: move</div><div data-vi="<code>i / a / o</code> bắt đầu chèn chữ"><code>i / a / o</code> start inserting text</div><div data-vi="<code>Esc</code> về chế độ normal"><code>Esc</code> back to normal mode</div><div data-vi="<code>dd</code> xóa dòng, <code>yy / p</code> sao chép và dán, <code>u</code> hoàn tác"><code>dd</code> delete line, <code>yy / p</code> copy and paste, <code>u</code> undo</div><div data-vi="<code>:w</code> lưu, <code>:wq</code> lưu và thoát, <code>:q!</code> thoát không lưu"><code>:w</code> save, <code>:wq</code> save and quit, <code>:q!</code> quit without saving</div></div>
+          <div><h3 data-vi="Giữa các máy tính">Between computers</h3>
+            <div data-vi="<code>hostname</code> in ra tên của máy này"><code>hostname</code> print this computer’s name</div><div data-vi="<code>ip a</code> / <code>ifconfig</code> / <code>ipconfig</code> hiện địa chỉ của máy"><code>ip a</code> / <code>ifconfig</code> / <code>ipconfig</code> show its address</div><div data-vi="<code>ping ubuntu-vm</code> kiểm tra kết nối"><code>ping ubuntu-vm</code> check the connection</div><div data-vi="<code>scp file.py ubuntu-vm:~/</code> sao chép tệp sang máy khác"><code>scp file.py ubuntu-vm:~/</code> copy a file to another computer</div></div>
         </div>
         <div class="table">
 <table>
           <thead>
             <tr>
-              <th>Action</th>
+              <th data-vi="Việc cần làm">Action</th>
               <th>Git Bash / Linux / macOS</th>
-              <th>Windows PowerShell (Native)</th>
-              <th>PowerShell notes</th>
+              <th data-vi="Windows PowerShell (lệnh gốc)">Windows PowerShell (Native)</th>
+              <th data-vi="Lưu ý về PowerShell">PowerShell notes</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>Print current folder</td><td class="mono">pwd</td><td class="mono">Get-Location</td><td><code>pwd</code> works as alias</td></tr>
-            <tr><td>List files (normal / hidden)</td><td class="mono">ls &nbsp;/&nbsp; ls -la</td><td class="mono">Get-ChildItem &nbsp;/&nbsp; Get-ChildItem -Force</td><td><code>ls</code> works, <strong>ls -la fails!</strong> Use <code>ls -Force</code></td></tr>
-            <tr><td>Move into folder / up / home</td><td class="mono">cd dir &nbsp;/&nbsp; cd .. &nbsp;/&nbsp; cd ~</td><td class="mono">Set-Location dir</td><td><code>cd dir</code>, <code>cd ..</code>, <code>cd ~</code> all work</td></tr>
-            <tr><td>Create an empty file</td><td class="mono">touch script.py</td><td class="mono">New-Item script.py</td><td><strong>Trap: touch does NOT exist!</strong> Use <code>ni</code> / <code>New-Item</code></td></tr>
-            <tr><td>Edit file in Neovim</td><td class="mono">nvim script.py</td><td class="mono">nvim script.py</td><td>Each computer runs its own independent <code>nvim</code> process!</td></tr>
-            <tr><td>Preview first / last N rows</td><td class="mono">head -n 3 file &nbsp;/&nbsp; tail -n 3 file</td><td class="mono">Get-Content file -TotalCount 3 &nbsp;/&nbsp; -Tail 3</td><td><strong>head / tail not built-in</strong> on PowerShell</td></tr>
-            <tr><td>Search text inside a file</td><td class="mono">grep "Hanoi" sales.csv</td><td class="mono">Select-String "Hanoi" sales.csv</td><td>Use <code>sls "Hanoi" sales.csv</code> in PowerShell</td></tr>
-            <tr><td>Delete file / folder tree</td><td class="mono">rm file &nbsp;/&nbsp; rm -rf folder</td><td class="mono">Remove-Item file &nbsp;/&nbsp; Remove-Item -Recurse -Force folder</td><td><strong>Trap: rm -rf fails!</strong> Use <code>rm -Recurse -Force</code></td></tr>
+            <tr><td data-vi="In thư mục hiện tại">Print current folder</td><td class="mono">pwd</td><td class="mono">Get-Location</td><td data-vi="Gõ tắt <code>pwd</code> cũng được"><code>pwd</code> works as alias</td></tr>
+            <tr><td data-vi="Liệt kê tệp (thường / cả tệp ẩn)">List files (normal / hidden)</td><td class="mono">ls &nbsp;/&nbsp; ls -la</td><td class="mono">Get-ChildItem &nbsp;/&nbsp; Get-ChildItem -Force</td><td data-vi="<code>ls</code> dùng được, nhưng <strong>ls -la báo lỗi!</strong> Hãy dùng <code>ls -Force</code>"><code>ls</code> works, <strong>ls -la fails!</strong> Use <code>ls -Force</code></td></tr>
+            <tr><td data-vi="Vào thư mục / lên một cấp / về thư mục home">Move into folder / up / home</td><td class="mono">cd dir &nbsp;/&nbsp; cd .. &nbsp;/&nbsp; cd ~</td><td class="mono">Set-Location dir</td><td data-vi="<code>cd dir</code>, <code>cd ..</code>, <code>cd ~</code> đều dùng được"><code>cd dir</code>, <code>cd ..</code>, <code>cd ~</code> all work</td></tr>
+            <tr><td data-vi="Tạo tệp trống">Create an empty file</td><td class="mono">touch script.py</td><td class="mono">New-Item script.py</td><td data-vi="<strong>Dễ nhầm: không có lệnh touch!</strong> Hãy dùng <code>ni</code> / <code>New-Item</code>"><strong>Trap: touch does NOT exist!</strong> Use <code>ni</code> / <code>New-Item</code></td></tr>
+            <tr><td data-vi="Sửa tệp trong Neovim">Edit file in Neovim</td><td class="mono">nvim script.py</td><td class="mono">nvim script.py</td><td data-vi="Mỗi máy chạy một <code>nvim</code> riêng">Each computer runs its own independent <code>nvim</code> process!</td></tr>
+            <tr><td data-vi="Xem N dòng đầu / cuối">Preview first / last N rows</td><td class="mono">head -n 3 file &nbsp;/&nbsp; tail -n 3 file</td><td class="mono">Get-Content file -TotalCount 3 &nbsp;/&nbsp; -Tail 3</td><td data-vi="PowerShell <strong>không có sẵn head / tail</strong>"><strong>head / tail not built-in</strong> on PowerShell</td></tr>
+            <tr><td data-vi="Tìm chữ trong tệp">Search text inside a file</td><td class="mono">grep "Hanoi" sales.csv</td><td class="mono">Select-String "Hanoi" sales.csv</td><td data-vi="Trong PowerShell, dùng <code>sls &quot;Hanoi&quot; sales.csv</code>">Use <code>sls "Hanoi" sales.csv</code> in PowerShell</td></tr>
+            <tr><td data-vi="Xóa tệp / cả thư mục">Delete file / folder tree</td><td class="mono">rm file &nbsp;/&nbsp; rm -rf folder</td><td class="mono">Remove-Item file &nbsp;/&nbsp; Remove-Item -Recurse -Force folder</td><td data-vi="<strong>Dễ nhầm: rm -rf báo lỗi!</strong> Hãy dùng <code>rm -Recurse -Force</code>"><strong>Trap: rm -rf fails!</strong> Use <code>rm -Recurse -Force</code></td></tr>
           </tbody>
         </table>
         </div>
@@ -353,27 +358,123 @@
   </main>
 
   <nav id="dock" aria-label="Dock">
-    <button type="button" data-win="files-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#e9f3fd"/><path fill="#4ea3ea" d="M9 16a3 3 0 0 1 3-3h8l4 4h12a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"/><path fill="#8ac6f7" d="M9 22h30v11a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"/></svg><span>Files</span></button>
+    <button type="button" data-win="files-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#e9f3fd"/><path fill="#4ea3ea" d="M9 16a3 3 0 0 1 3-3h8l4 4h12a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"/><path fill="#8ac6f7" d="M9 22h30v11a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"/></svg><span data-vi="Tệp">Files</span></button>
     <button type="button" data-win="terminal-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17171a"/><rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#6a6a72"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m12 15 8 8-8 8M24 32h11"/></svg><span>Terminal</span></button>
-    <button type="button" data-win="missions-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff"/><path stroke="#c9c9cf" stroke-width="2.500" stroke-linecap="round" d="M22 15h15M22 24h15M22 33h15"/><circle cx="13" cy="15" r="3.500" fill="#2f8f4e"/><circle cx="13" cy="24" r="3.500" fill="#e08a1e"/><circle cx="13" cy="33" r="3.500" fill="#3b7de0"/></svg><span>Missions</span></button>
-    <button type="button" data-win="cheatsheet-panel"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#f2b632"/><path fill="none" stroke="#3a2a00" stroke-width="3.500" stroke-linecap="round" d="M18 19a6 6 0 1 1 9 5.200c-2 1.200-3 2.300-3 4.800"/><circle cx="24" cy="35.500" r="2.300" fill="#3a2a00"/></svg><span>Cheat sheet</span></button>
+    <button type="button" data-win="missions-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff"/><path stroke="#c9c9cf" stroke-width="2.500" stroke-linecap="round" d="M22 15h15M22 24h15M22 33h15"/><circle cx="13" cy="15" r="3.500" fill="#2f8f4e"/><circle cx="13" cy="24" r="3.500" fill="#e08a1e"/><circle cx="13" cy="33" r="3.500" fill="#3b7de0"/></svg><span data-vi="Nhiệm vụ">Missions</span></button>
+    <button type="button" data-win="cheatsheet-panel"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#f2b632"/><path fill="none" stroke="#3a2a00" stroke-width="3.500" stroke-linecap="round" d="M18 19a6 6 0 1 1 9 5.200c-2 1.200-3 2.300-3 4.800"/><circle cx="24" cy="35.500" r="2.300" fill="#3a2a00"/></svg><span data-vi="Bảng tra nhanh">Cheat sheet</span></button>
     <hr>
-    <a href="./python.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#2c5c96"/><path fill="none" stroke="#ffd65c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" d="m18 15-8 9 8 9M30 15l8 9-8 9"/></svg><span>Python lab</span></a>
-    <a href="./cs50p-textbook.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#23263a"/><circle cx="24" cy="24" r="13" fill="#e4e2dc"/><circle cx="19" cy="20" r="3" fill="#b9b6ad"/><circle cx="28" cy="28" r="4" fill="#b9b6ad"/><circle cx="29" cy="17" r="1.800" fill="#b9b6ad"/></svg><span>Eleven Missions</span></a>
-    <a href="./index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fdfcf9"/><path fill="none" stroke="#1d5fc4" stroke-width="3" stroke-linejoin="round" d="M12 23 24 12l12 11v13H12zM21 36v-8h6v8"/></svg><span>Home</span></a>
+    <a href="./python.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#2c5c96"/><path fill="none" stroke="#ffd65c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" d="m18 15-8 9 8 9M30 15l8 9-8 9"/></svg><span data-vi="Phòng lab Python">Python lab</span></a>
+    <a href="./cs50p-textbook.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#23263a"/><circle cx="24" cy="24" r="13" fill="#e4e2dc"/><circle cx="19" cy="20" r="3" fill="#b9b6ad"/><circle cx="28" cy="28" r="4" fill="#b9b6ad"/><circle cx="29" cy="17" r="1.800" fill="#b9b6ad"/></svg><span data-vi="Eleven Missions (tiếng Anh)">Eleven Missions</span></a>
+    <a href="./index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fdfcf9"/><path fill="none" stroke="#1d5fc4" stroke-width="3" stroke-linejoin="round" d="M12 23 24 12l12 11v13H12zM21 36v-8h6v8"/></svg><span data-vi="Trang chủ">Home</span></a>
   </nav>
 
   <script>
     // Theme Switcher for Standalone Browser / GitHub Pages (persisted across stages)
     const themeBtn = document.getElementById('btn-theme-toggle');
-    if (localStorage.getItem('lab-theme') === 'light') {
-      document.documentElement.classList.remove('dark');
-      themeBtn.textContent = 'Switch to dark';
-    }
+    const labelTheme = () => { themeBtn.textContent = T(document.documentElement.classList.contains('dark') ? 'Switch to light' : 'Switch to dark'); };
+    if (localStorage.getItem('lab-theme') === 'light') document.documentElement.classList.remove('dark');
     themeBtn.addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('lab-theme', isDark ? 'dark' : 'light');
-      themeBtn.textContent = isDark ? 'Switch to light' : 'Switch to dark';
+      labelTheme();
+    });
+
+    // =========================================================================
+    // 0. LANGUAGE (English / Vietnamese)
+    // =========================================================================
+    // Text in the HTML has its Vietnamese beside it in data-vi (or data-vi-title and so on).
+    // Text made by the script goes through T(), which looks it up here.
+    // Command output and Python's own error messages stay in English, as on a real computer.
+    let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lab-lang');
+    if (lang !== 'vi') lang = 'en';
+    localStorage.setItem('lab-lang', lang);
+
+    const VI = {
+      "Switch to light": "Chuyển sang nền sáng",
+      "Switch to dark": "Chuyển sang nền tối",
+      "Close": "Đóng",
+      "Minimise": "Thu nhỏ",
+      "Zoom": "Phóng to",
+      "Not done yet": "Chưa xong",
+      "Goal:": "Mục tiêu:",
+      "Completed": "Đã xong",
+      "Files on {0}": "Tệp trên {0}",
+      " (you are here)": " (bạn đang ở đây)",
+      "✅ Completed {0}!": "✅ Đã xong: {0}",
+      "Mission {0}": "Nhiệm vụ {0}",
+      ", completed": ", đã xong",
+      "Commands for {0}. Click one to put it in the terminal.": "Các lệnh cho {0}. Bấm vào một lệnh để đưa nó vào terminal.",
+      "On {0}:": "Trên {0}:",
+      "💡 Tutor Tip: {0}": "💡 Mẹo: {0}",
+      "Opening <strong>Neovim</strong> (<code class=\"font-mono\">nvim</code>) on {0}...": "Đang mở <strong>Neovim</strong> (<code class=\"font-mono\">nvim</code>) trên {0}...",
+      "On <strong>macbook-pro</strong> (zsh), use <code class=\"font-mono\">ls</code> or <code class=\"font-mono\">ls -la</code>!": "Trên <strong>macbook-pro</strong> (zsh), hãy dùng <code class=\"font-mono\">ls</code> hoặc <code class=\"font-mono\">ls -la</code>!",
+      "PowerShell cmdlets only exist on <strong>PC 4: win-workstation (Alt+4)</strong>!": "Các lệnh PowerShell chỉ có trên <strong>PC 4: win-workstation (Alt+4)</strong>!",
+      "Use <code class=\"font-mono\">New-Item {0}</code> (or <code class=\"font-mono\">nvim {0}</code>) on Windows PowerShell!": "Trên Windows PowerShell, hãy dùng <code class=\"font-mono\">New-Item {0}</code> (hoặc <code class=\"font-mono\">nvim {0}</code>)!",
+      "Use <code class=\"font-mono\">Get-Content {0} {1}</code> on PC 4!": "Trên PC 4, hãy dùng <code class=\"font-mono\">Get-Content {0} {1}</code>!",
+      "Use <code class=\"font-mono\">Select-String \"pattern\" file.csv</code> (alias <code class=\"font-mono\">sls</code>) on PC 4!": "Trên PC 4, hãy dùng <code class=\"font-mono\">Select-String \"pattern\" file.csv</code> (viết tắt: <code class=\"font-mono\">sls</code>)!",
+      "Use <code class=\"font-mono\">Get-ChildItem -Force</code> or <code class=\"font-mono\">ls -Force</code> on PowerShell!": "Trên PowerShell, hãy dùng <code class=\"font-mono\">Get-ChildItem -Force</code> hoặc <code class=\"font-mono\">ls -Force</code>!",
+      "Use <code class=\"font-mono\">Remove-Item -Recurse -Force &lt;folder&gt;</code> on PowerShell!": "Trên PowerShell, hãy dùng <code class=\"font-mono\">Remove-Item -Recurse -Force &lt;folder&gt;</code>!",
+      "(empty directory)": "(thư mục trống)",
+      "(no matching lines)": "(không có dòng nào khớp)",
+      "(type 'help')": "(gõ 'help' để xem các lệnh)",
+      "Type 'help' for commands.": "Gõ 'help' để xem các lệnh.",
+      "[SSH Jumping directly to {0} ({1}) — Tip: you can also press {2} anytime!]": "[SSH: đang chuyển sang {0} ({1}). Mẹo: bạn cũng có thể nhấn {2} bất cứ lúc nào!]",
+      "Usage: <code class=\"font-mono\">ssh ubuntu-vm</code> (or press <code class=\"font-mono\">Alt+1..4</code> to switch between the 4 computers!)": "Cách dùng: <code class=\"font-mono\">ssh ubuntu-vm</code> (hoặc nhấn <code class=\"font-mono\">Alt+1..4</code> để chuyển giữa 4 máy tính!)",
+      "✓ Transferred from {0} → {1}! Press {2} to see it there.": "✓ Đã gửi từ {0} → {1}! Nhấn {2} để xem tệp ở máy đó.",
+      "[Executed {0} on {1} — 0 errors!]": "[Đã chạy {0} trên {1}, không có lỗi!]",
+      "Exit Neovim on {0} (:wq or :q!) or switch to another PC (Alt+1..4)": "Hãy thoát Neovim trên {0} (:wq hoặc :q!) hoặc chuyển sang máy khác (Alt+1..4)",
+      "NVIM on {0} — Press i to insert, :w <file> to save, :q to quit": "NVIM trên {0}: nhấn i để chèn chữ, :w <tệp> để lưu, :q để thoát",
+      "1 line deleted (p to paste, u to undo)": "Đã xóa 1 dòng (p để dán, u để hoàn tác)",
+      "1 line yanked (p to paste)": "Đã sao chép 1 dòng (p để dán)",
+      "Pasted line": "Đã dán dòng",
+      "1 change undone": "Đã hoàn tác 1 thay đổi",
+      "Already at oldest change": "Không còn gì để hoàn tác",
+      "[Neovim saved & closed] {0}": "[Đã lưu và đóng Neovim] {0}",
+      "Machine: {0} ({1})\nOS: {2}\n\nThis computer has its OWN isolated hard drive!\nTry creating a file here, then press Alt+1..4 to check the other computers.": "Máy: {0} ({1})\nHệ điều hành: {2}\n\nMáy tính này có ổ đĩa RIÊNG của nó!\nHãy thử tạo một tệp ở đây, rồi nhấn Alt+1..4 để xem các máy khác.",
+      "# Notes on {0}\n1. Master terminal navigation + Neovim across 4 separate OS computers\n2. Move to Python Foundations\n3. Analyze CSVs with Pandas": "# Ghi chú trên {0}\n1. Dùng thành thạo terminal và Neovim trên 4 máy tính khác nhau\n2. Học Python cơ bản\n3. Phân tích tệp CSV bằng Pandas"
+    };
+    const T = (text, ...values) => ((lang === 'vi' && VI[text]) || text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+
+    function translatePage() {
+      const vi = lang === 'vi';
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-vi]').forEach(el => {
+        el.dataset.en ??= el.innerHTML;
+        el.innerHTML = vi ? el.dataset.vi : el.dataset.en;
+      });
+      for (const attr of ['title', 'placeholder', 'aria-label']) {
+        document.querySelectorAll(`[data-vi-${attr}]`).forEach(el => {
+          if (!el.hasAttribute(`data-en-${attr}`)) el.setAttribute(`data-en-${attr}`, el.getAttribute(attr));
+          el.setAttribute(attr, el.getAttribute(`data-${lang}-${attr}`));
+        });
+      }
+      langBtn.textContent = vi ? 'English' : 'Tiếng Việt';
+      langBtn.lang = vi ? 'en' : 'vi';
+      labelTheme();
+      labelLights();
+      tick();
+    }
+
+    const langBtn = document.getElementById('btn-lang');
+    langBtn.addEventListener('click', () => {
+      // Untouched starting text (greetings, README.txt, notes.md) follows the language; the learner's own work stays.
+      const untouched = SHELL_ORDER.map(key => [state.machines[key], createMachineState(key)]);
+      lang = lang === 'vi' ? 'en' : 'vi';
+      localStorage.setItem('lab-lang', lang);
+      history.replaceState(null, '', `?lang=${lang}`);
+      for (const [mach, before] of untouched) {
+        const after = createMachineState(mach.spec.key);
+        if (mach.logs[0] === before.logs[0]) mach.logs[0] = after.logs[0];
+        for (const name of ['README.txt', 'notes.md']) {
+          const file = mach.fs.children[name];
+          if (file && file.content === before.fs.children[name].content) file.content = after.fs.children[name].content;
+        }
+      }
+      if (!M().nvim.active) M().inputDraft = inputEl.value;
+      translatePage();
+      renderFileTree();
+      renderMissions();
+      syncActivePaneVisibility(isDesktop.matches);
     });
 
     // =========================================================================
@@ -441,11 +542,11 @@
       const baseChildren = {
         'README.txt': {
           type: 'file',
-          content: `Machine: ${spec.hostname} (${spec.ip})\nOS: ${spec.osName}\n\nThis computer has its OWN isolated hard drive!\nTry creating a file here, then press Alt+1..4 to check the other computers.`
+          content: T('Machine: {0} ({1})\nOS: {2}\n\nThis computer has its OWN isolated hard drive!\nTry creating a file here, then press Alt+1..4 to check the other computers.', spec.hostname, spec.ip, spec.osName)
         },
         'notes.md': {
           type: 'file',
-          content: `# Notes on ${spec.hostname}\n1. Master terminal navigation + Neovim across 4 separate OS computers\n2. Move to Python Foundations\n3. Analyze CSVs with Pandas`
+          content: T('# Notes on {0}\n1. Master terminal navigation + Neovim across 4 separate OS computers\n2. Move to Python Foundations\n3. Analyze CSVs with Pandas', spec.hostname)
         },
         'datasets': {
           type: 'dir',
@@ -536,6 +637,9 @@
 
     function createBootGreeting(shellKey) {
       const spec = COMPUTER_SPECS[shellKey];
+      if (lang === 'vi') return `<span class="font-bold text-[var(--primary)]">Đã kết nối với ${spec.hostname} (${spec.ip}) — ${spec.osName}</span>
+• Ổ đĩa riêng tại <code class="font-bold">${spec.homePrefix}</code> (mọi thay đổi ở đây chỉ nằm trên <strong>${spec.hostname}</strong>!).
+• Chuyển máy bằng <code class="font-bold">Alt+1..4</code> hoặc <code class="font-bold">Alt+[ / ]</code> · Sửa tệp bằng <code class="font-bold">nvim scripts${spec.sep}hello.py</code> · Sao chép sang máy khác bằng <code class="font-bold">scp</code>.`;
       return `<span class="font-bold text-[var(--primary)]">Connected to ${spec.hostname} (${spec.ip}) — ${spec.osName}</span>
 • Isolated local hard drive at <code class="font-bold">${spec.homePrefix}</code> (changes here stay on <strong>${spec.hostname}</strong>!).
 • Switch computers with <code class="font-bold">Alt+1..4</code> or <code class="font-bold">Alt+[ / ]</code> · Edit with <code class="font-bold">nvim scripts${spec.sep}hello.py</code> · Copy across PCs with <code class="font-bold">scp</code>.`;
@@ -594,6 +698,11 @@
         title: '1. Orient Yourself on Each Computer',
         why: 'Try pressing Alt+1..4! Each tab is a separate computer with its own OS, hostname, and disk. Always check your working directory and list all files (including hidden dotfiles).',
         goalText: 'Print your current directory AND list all files including hidden ones on any computer.',
+        vi: {
+          title: "1. Xác định vị trí trên mỗi máy",
+          why: "Hãy thử nhấn Alt+1..4! Mỗi tab là một máy tính riêng, có hệ điều hành, tên máy và ổ đĩa của nó. Khi mới vào một máy, hãy xem mình đang ở thư mục nào và liệt kê mọi tệp, kể cả tệp ẩn (tên bắt đầu bằng dấu chấm).",
+          goalText: "Trên một máy bất kỳ, in ra thư mục hiện tại VÀ liệt kê mọi tệp, kể cả tệp ẩn."
+        },
         hints: {
           posix: ['pwd', 'ls -la'],
           powershell: ['pwd', 'Get-ChildItem -Force']
@@ -605,6 +714,11 @@
         title: '2. Navigate Folders (Relative, Parent .. & Home ~)',
         why: 'Moving into datasets on PC 1 (win-laptop) leaves PC 2 (ubuntu-vm) still in its own home folder—because they are separate computers!',
         goalText: 'Enter the datasets folder, list its files, and return back to your home folder.',
+        vi: {
+          title: "2. Di chuyển giữa các thư mục (đường dẫn tương đối, .. và ~)",
+          why: "Khi bạn vào thư mục datasets trên PC 1 (win-laptop), PC 2 (ubuntu-vm) vẫn ở thư mục home của nó, vì đó là hai máy khác nhau!",
+          goalText: "Vào thư mục datasets, liệt kê các tệp trong đó, rồi quay về thư mục home."
+        },
         hints: {
           posix: ['cd datasets', 'ls', 'cd ..'],
           powershell: ['cd datasets', 'ls', 'cd ..']
@@ -616,6 +730,11 @@
         title: '3. Build a Python Project Folder',
         why: 'Notice how creating a folder on one computer updates only that computer\'s list in the Files window!',
         goalText: 'Create a new folder (e.g., mkdir python_lab) on the active computer.',
+        vi: {
+          title: "3. Tạo thư mục cho dự án Python",
+          why: "Hãy để ý: khi bạn tạo thư mục trên một máy, chỉ danh sách của máy đó trong cửa sổ Tệp thay đổi!",
+          goalText: "Tạo một thư mục mới (ví dụ: mkdir python_lab) trên máy đang dùng."
+        },
         hints: {
           posix: ['mkdir python_lab'],
           powershell: ['mkdir python_lab']
@@ -627,6 +746,11 @@
         title: '4. Create a .py File (Bash touch vs PowerShell New-Item)',
         why: 'On Git Bash (Alt+1), Linux (Alt+2), and Mac iTerm (Alt+3), touch creates a file. On Windows PowerShell (Alt+4), touch does NOT exist—use New-Item (or ni)!',
         goalText: 'Create a new Python file ending in .py (e.g., practice.py).',
+        vi: {
+          title: "4. Tạo tệp .py (touch của Bash và New-Item của PowerShell)",
+          why: "Trên Git Bash (Alt+1), Linux (Alt+2) và Mac iTerm (Alt+3), lệnh touch tạo ra tệp. Windows PowerShell (Alt+4) KHÔNG có lệnh touch, hãy dùng New-Item (hoặc ni)!",
+          goalText: "Tạo một tệp Python mới có đuôi .py (ví dụ: practice.py)."
+        },
         hints: {
           posix: ['touch practice.py'],
           powershell: ['New-Item practice.py']
@@ -638,6 +762,11 @@
         title: '5. Peek & Filter CSV Data (Before Loading in Pandas!)',
         why: 'Inspect raw CSV headers and filter matching rows directly in the shell before writing Python/Pandas code.',
         goalText: 'Preview lines or search for "Hanoi" inside datasets/sales_2026.csv.',
+        vi: {
+          title: "5. Xem trước và lọc dữ liệu CSV (trước khi dùng Pandas!)",
+          why: "Bạn có thể xem dòng tiêu đề của tệp CSV và lọc các dòng cần tìm ngay trong terminal, trước khi viết mã Python/Pandas.",
+          goalText: "Xem trước vài dòng hoặc tìm chữ \"Hanoi\" trong datasets/sales_2026.csv."
+        },
         hints: {
           posix: ['head -n 3 datasets/sales_2026.csv', 'grep "Hanoi" datasets/sales_2026.csv'],
           powershell: ['Get-Content datasets\\sales_2026.csv -TotalCount 3', 'Select-String "Hanoi" datasets\\sales_2026.csv']
@@ -649,6 +778,11 @@
         title: '6. Copy, Move, or Transfer Across Computers (cp / mv / scp)',
         why: 'Use cp/mv locally, or try scp notes.md ubuntu-vm:~/ to copy a file across the network from one virtual computer to another!',
         goalText: 'Copy or move a file locally (cp / mv / Copy-Item) OR transfer a file to another computer with scp.',
+        vi: {
+          title: "6. Sao chép, di chuyển hoặc gửi tệp sang máy khác (cp / mv / scp)",
+          why: "Dùng cp/mv trong cùng một máy, hoặc thử scp notes.md ubuntu-vm:~/ để gửi tệp qua mạng từ máy ảo này sang máy ảo khác!",
+          goalText: "Sao chép hoặc di chuyển một tệp trong máy (cp / mv / Copy-Item) HOẶC gửi một tệp sang máy khác bằng scp."
+        },
         hints: {
           posix: ['cp notes.md notes_backup.md', 'scp notes.md ubuntu-vm:~/from_other_pc.md'],
           powershell: ['Copy-Item notes.md notes_backup.md', 'scp notes.md ubuntu-vm:~/from_win_ps.md']
@@ -660,6 +794,11 @@
         title: '7. Edit Code in Neovim (Independent per Computer!)',
         why: 'You can even leave nvim open on Linux (Alt+2), switch to PowerShell (Alt+4) to run commands, and press Alt+2 to jump right back into Neovim!',
         goalText: 'Open a file with nvim (e.g. nvim scripts/hello.py), edit in Insert mode (i), press Esc, and save with :wq.',
+        vi: {
+          title: "7. Sửa mã trong Neovim (mỗi máy một Neovim riêng!)",
+          why: "Bạn có thể để nvim mở trên Linux (Alt+2), chuyển sang PowerShell (Alt+4) để chạy lệnh, rồi nhấn Alt+2 để quay lại đúng chỗ đang làm trong Neovim!",
+          goalText: "Mở một tệp bằng nvim (ví dụ: nvim scripts/hello.py), sửa trong chế độ Insert (i), nhấn Esc, rồi lưu bằng :wq."
+        },
         hints: {
           posix: ['nvim scripts/hello.py'],
           powershell: ['nvim scripts\\hello.py']
@@ -671,6 +810,11 @@
         title: '8. Safe Cleanup & Run Python!',
         why: 'Delete temporary files permanently with rm / Remove-Item, then run python scripts/hello.py to see which computer executes your script!',
         goalText: 'Delete any temporary file AND run python scripts/hello.py.',
+        vi: {
+          title: "8. Dọn dẹp an toàn và chạy Python!",
+          why: "Lệnh rm / Remove-Item xóa hẳn tệp tạm, không lấy lại được. Sau đó chạy python scripts/hello.py để xem máy nào đang chạy chương trình của bạn!",
+          goalText: "Xóa một tệp tạm bất kỳ VÀ chạy python scripts/hello.py."
+        },
         hints: {
           posix: ['rm notes_backup.md', 'python scripts/hello.py'],
           powershell: ['Remove-Item notes_backup.md', 'python scripts\\hello.py']
@@ -851,7 +995,7 @@
 
     function appendTutorTip(text) {
       appendLine(
-        `<span class="inline-block px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] text-[var(--primary)] font-sans text-xs">💡 Tutor Tip: ${text}</span>`
+        `<span class="inline-block px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] text-[var(--primary)] font-sans text-xs">${T('💡 Tutor Tip: {0}', text)}</span>`
       );
     }
 
@@ -890,7 +1034,7 @@
       const mach = M();
       openWindow('terminal-win');
       if (mach.nvim.active) {
-        mach.nvim.statusMsg = `Exit Neovim on ${mach.spec.hostname} (:wq or :q!) or switch to another PC (Alt+1..4)`;
+        mach.nvim.statusMsg = T('Exit Neovim on {0} (:wq or :q!) or switch to another PC (Alt+1..4)', mach.spec.hostname);
         mach.nvim.statusIsError = true;
         renderNvim();
         nvimPaneEl.focus();
@@ -986,7 +1130,7 @@
         lastSearch: '',
         statusMsg: rawFileArg
           ? `"${rawFileArg}" ${isNew ? '[New File]' : `${lines.length}L, ${initialContent.length}B`} on ${mach.spec.hostname}`
-          : `NVIM on ${mach.spec.hostname} — Press i to insert, :w <file> to save, :q to quit`,
+          : T('NVIM on {0} — Press i to insert, :w <file> to save, :q to quit', mach.spec.hostname),
         statusIsError: false,
         cmdPrefix: ':',
         cmdDraft: ''
@@ -1179,7 +1323,7 @@
         if (ok) {
           const msg = nv.statusMsg;
           exitNvimCommandMode('');
-          closeNeovim(`[Neovim saved & closed] ${msg}`);
+          closeNeovim(T('[Neovim saved & closed] {0}', msg));
         } else {
           exitNvimCommandMode(nv.statusMsg, true);
         }
@@ -1380,20 +1524,20 @@
               nv.lines[0] = '';
             }
             nv.dirty = true;
-            nv.statusMsg = '1 line deleted (p to paste, u to undo)';
+            nv.statusMsg = T('1 line deleted (p to paste, u to undo)');
             nv.statusIsError = false;
             renderNvim();
             return;
           }
           if (seq === 'yy') {
             nv.yankLine = nv.lines[nv.row];
-            nv.statusMsg = '1 line yanked (p to paste)';
+            nv.statusMsg = T('1 line yanked (p to paste)');
             nv.statusIsError = false;
             renderNvim();
             return;
           }
           if (seq === 'gg') { nv.row = 0; nv.col = 0; renderNvim(); return; }
-          if (seq === 'ZZ') { if (saveNvimBuffer(null)) closeNeovim(`[Neovim ZZ saved & closed] ${nv.statusMsg}`); else renderNvim(); return; }
+          if (seq === 'ZZ') { if (saveNvimBuffer(null)) closeNeovim(T('[Neovim saved & closed] {0}', nv.statusMsg)); else renderNvim(); return; }
           if (seq === 'ZQ') { closeNeovim(`[Exited Neovim via ZQ without saving]`); return; }
           renderNvim();
           return;
@@ -1465,7 +1609,7 @@
           e.preventDefault();
           pushNvimUndo();
           nv.lines.splice(nv.row + 1, 0, nv.yankLine);
-          nv.row++; nv.col = 0; nv.dirty = true; nv.statusMsg = 'Pasted line'; nv.statusIsError = false;
+          nv.row++; nv.col = 0; nv.dirty = true; nv.statusMsg = T('Pasted line'); nv.statusIsError = false;
           renderNvim();
           return;
         }
@@ -1474,9 +1618,9 @@
           if (nv.undoStack.length > 0) {
             const snap = nv.undoStack.pop();
             nv.lines = snap.lines; nv.row = snap.row; nv.col = snap.col; nv.dirty = snap.dirty;
-            nv.statusMsg = '1 change undone'; nv.statusIsError = false;
+            nv.statusMsg = T('1 change undone'); nv.statusIsError = false;
           } else {
-            nv.statusMsg = 'Already at oldest change'; nv.statusIsError = false;
+            nv.statusMsg = T('Already at oldest change'); nv.statusIsError = false;
           }
           renderNvim();
         }
@@ -1551,7 +1695,7 @@
         return;
       }
       if (cmd.toLowerCase() === 'nano') {
-        appendTutorTip(`Opening <strong>Neovim</strong> (<code class="font-mono">nvim</code>) on ${mach.spec.hostname}...`);
+        appendTutorTip(T('Opening <strong>Neovim</strong> (<code class="font-mono">nvim</code>) on {0}...', mach.spec.hostname));
         openNeovim(args[0] || '');
         return;
       }
@@ -1637,7 +1781,7 @@
       if (!isPS && cmd === 'dir') {
         if (state.shell === 'mac') {
           appendLine(`<span class="text-[var(--error)]">zsh: command not found: dir</span>`);
-          appendTutorTip(`On <strong>macbook-pro</strong> (zsh), use <code class="font-mono">ls</code> or <code class="font-mono">ls -la</code>!`);
+          appendTutorTip(T('On <strong>macbook-pro</strong> (zsh), use <code class="font-mono">ls</code> or <code class="font-mono">ls -la</code>!'));
         } else {
           handleLs('ls', args, false);
         }
@@ -1663,7 +1807,7 @@
       }
       if (!isPS && ['new-item', 'get-childitem', 'get-location', 'set-location', 'get-content', 'select-string', 'remove-item'].includes(cmd.toLowerCase())) {
         appendLine(`<span class="text-[var(--error)]">${escapeHtml(rawCmd)}: command not found on ${mach.spec.hostname}</span>`);
-        appendTutorTip(`PowerShell cmdlets only exist on <strong>PC 4: win-workstation (Alt+4)</strong>!`);
+        appendTutorTip(T('PowerShell cmdlets only exist on <strong>PC 4: win-workstation (Alt+4)</strong>!'));
         afterCommandSync();
         return;
       }
@@ -1671,7 +1815,7 @@
       if (cmd === 'touch') {
         if (isPS) {
           appendLine(`<span class="text-[var(--error)]">touch : The term 'touch' is not recognized on win-workstation (PowerShell).</span>`);
-          appendTutorTip(`Use <code class="font-mono">New-Item ${escapeHtml(args[0] || 'file.py')}</code> (or <code class="font-mono">nvim ${escapeHtml(args[0] || 'file.py')}</code>) on Windows PowerShell!`);
+          appendTutorTip(T('Use <code class="font-mono">New-Item {0}</code> (or <code class="font-mono">nvim {0}</code>) on Windows PowerShell!', escapeHtml(args[0] || 'file.py')));
         } else {
           handleTouch(args);
         }
@@ -1690,7 +1834,7 @@
           const sampleFile = args[args.length - 1] || 'datasets\\sales_2026.csv';
           const flag = cmd === 'head' ? '-TotalCount 3' : '-Tail 3';
           appendLine(`<span class="text-[var(--error)]">${cmd} : Not recognized in Windows PowerShell.</span>`);
-          appendTutorTip(`Use <code class="font-mono">Get-Content ${escapeHtml(sampleFile)} ${flag}</code> on PC 4!`);
+          appendTutorTip(T('Use <code class="font-mono">Get-Content {0} {1}</code> on PC 4!', escapeHtml(sampleFile), flag));
         } else {
           handleHeadTail(cmd, args);
         }
@@ -1701,7 +1845,7 @@
       if (cmd === 'grep') {
         if (isPS) {
           appendLine(`<span class="text-[var(--error)]">grep : Not recognized in Windows PowerShell.</span>`);
-          appendTutorTip(`Use <code class="font-mono">Select-String "pattern" file.csv</code> (alias <code class="font-mono">sls</code>) on PC 4!`);
+          appendTutorTip(T('Use <code class="font-mono">Select-String "pattern" file.csv</code> (alias <code class="font-mono">sls</code>) on PC 4!'));
         } else {
           handleGrep(args, false);
         }
@@ -1764,10 +1908,10 @@
       }
 
       if (isPS) {
-        appendLine(`<span class="text-[var(--error)]">${escapeHtml(rawCmd)} : Not recognized on ${mach.spec.hostname}. Type 'help' for commands.</span>`);
+        appendLine(`<span class="text-[var(--error)]">${escapeHtml(rawCmd)} : Not recognized on ${mach.spec.hostname}. ${T("Type 'help' for commands.")}</span>`);
       } else {
         const shName = state.shell === 'mac' ? 'zsh' : 'bash';
-        appendLine(`<span class="text-[var(--error)]">${shName}: ${escapeHtml(rawCmd)}: command not found on ${mach.spec.hostname} (type 'help')</span>`);
+        appendLine(`<span class="text-[var(--error)]">${shName}: ${escapeHtml(rawCmd)}: command not found on ${mach.spec.hostname} ${T("(type 'help')")}</span>`);
       }
       afterCommandSync();
     }
@@ -1797,10 +1941,10 @@
       const key = target ? resolveComputerByHostOrIp(target) : null;
       if (key) {
         const sp = COMPUTER_SPECS[key];
-        appendLine(`<span class="text-[var(--success)]">[SSH Jumping directly to ${sp.hostname} (${sp.ip}) — Tip: you can also press ${sp.shortcut} anytime!]</span>`);
+        appendLine(`<span class="text-[var(--success)]">${T('[SSH Jumping directly to {0} ({1}) — Tip: you can also press {2} anytime!]', sp.hostname, sp.ip, sp.shortcut)}</span>`);
         switchShell(key);
       } else {
-        appendLine(`Usage: <code class="font-mono">ssh ubuntu-vm</code> (or press <code class="font-mono">Alt+1..4</code> to switch between the 4 computers!)`);
+        appendLine(T('Usage: <code class="font-mono">ssh ubuntu-vm</code> (or press <code class="font-mono">Alt+1..4</code> to switch between the 4 computers!)'));
       }
     }
 
@@ -1857,14 +2001,26 @@
       state.flags.copiedOrMoved = true;
       const remoteSpec = COMPUTER_SPECS[remoteKey];
       appendLine(
-        `<span class="text-[var(--success)]">${escapeHtml(srcFilename)}                                100%  ${srcNode.content.length}B   1.8MB/s   00:00\n✓ Transferred from ${M().spec.hostname} (${M().spec.ip}) → ${remoteSpec.hostname} (${remoteSpec.ip})! Press ${remoteSpec.shortcut} to see it there.</span>`
+        `<span class="text-[var(--success)]">${escapeHtml(srcFilename)}                                100%  ${srcNode.content.length}B   1.8MB/s   00:00\n${T('✓ Transferred from {0} → {1}! Press {2} to see it there.', `${M().spec.hostname} (${M().spec.ip})`, `${remoteSpec.hostname} (${remoteSpec.ip})`, remoteSpec.shortcut)}</span>`
       );
     }
 
     function printHelp(isPS) {
       const sp = M().spec;
       if (isPS) {
-        appendLine(
+        appendLine(lang === 'vi' ?
+`<span class="font-bold text-[var(--primary)]">Các lệnh trên ${sp.hostname} (${sp.ip} · Windows PowerShell):</span>
+  Get-Location (pwd)                    Hiện đường dẫn thư mục hiện tại
+  Get-ChildItem [-Force] (ls, dir)      Liệt kê tệp (-Force hiện cả tệp ẩn)
+  Set-Location &lt;dir&gt; (cd)               Đổi thư mục (cd .., cd ~, cd datasets)
+  mkdir &lt;dir&gt; / New-Item &lt;file&gt; (ni)    Tạo thư mục hoặc tệp trống
+  nvim &lt;file&gt;                           Mở Neovim trên ${sp.hostname}
+  Get-Content &lt;file&gt; [-TotalCount N]    Đọc tệp (viết tắt: cat; có cả -Tail N)
+  Select-String &lt;text&gt; &lt;file&gt; (sls)     Tìm các dòng khớp trong tệp
+  Copy-Item / Move-Item / Remove-Item   Sao chép (cp), di chuyển (mv) hoặc xóa (rm)
+  hostname / ipconfig / ping &lt;host&gt;     Xem thông tin máy này hoặc ping máy khác
+  scp &lt;file&gt; ubuntu-vm:~/               Gửi một tệp qua mạng sang máy khác!
+  python &lt;script.py&gt;                    Chạy Python 3.12 trên ${sp.hostname}` :
 `<span class="font-bold text-[var(--primary)]">Commands on ${sp.hostname} (${sp.ip} · Windows PowerShell):</span>
   Get-Location (pwd)                    Show current folder path on ${sp.hostname}
   Get-ChildItem [-Force] (ls, dir)      List local files (-Force reveals dotfiles)
@@ -1879,7 +2035,18 @@
   python &lt;script.py&gt;                    Run Python 3.12 on ${sp.hostname}`
         );
       } else {
-        appendLine(
+        appendLine(lang === 'vi' ?
+`<span class="font-bold text-[var(--primary)]">Các lệnh trên ${sp.hostname} (${sp.ip} · ${sp.osName}):</span>
+  pwd / ls [-la] / cd &lt;dir&gt;     Đi lại trong ổ đĩa của ${sp.hostname}
+  mkdir [-p] &lt;dir&gt;              Tạo thư mục
+  touch &lt;file&gt;                  Tạo tệp trống
+  nvim &lt;file&gt;                   Mở Neovim trên ${sp.hostname}
+  cat / head -n N / tail -n N   Đọc hoặc xem trước tệp CSV và tệp văn bản
+  grep &lt;pattern&gt; &lt;file&gt;         Lọc các dòng có chứa mẫu chữ
+  cp / mv / rm [-rf]            Sao chép, di chuyển/đổi tên hoặc xóa hẳn
+  hostname / ip a / ping &lt;pc&gt;   Xem tên và địa chỉ mạng của máy này
+  scp &lt;file&gt; &lt;pc&gt;:~/            Gửi tệp sang win-laptop, ubuntu-vm, macbook-pro hoặc win-workstation!
+  ssh &lt;pc&gt; (hoặc Alt+1..4)      Chuyển sang máy khác` :
 `<span class="font-bold text-[var(--primary)]">Commands on ${sp.hostname} (${sp.ip} · ${sp.osName}):</span>
   pwd / ls [-la] / cd &lt;dir&gt;     Navigate ${sp.hostname}'s local hard drive
   mkdir [-p] &lt;dir&gt;              Create folder
@@ -1905,7 +2072,7 @@
         if (isPS) {
           if (a.toLowerCase() === '-la' || a.toLowerCase() === '-al') {
             appendLine(`<span class="text-[var(--error)]">Get-ChildItem : Parameter 'la' not found.</span>`);
-            appendTutorTip(`Use <code class="font-mono">Get-ChildItem -Force</code> or <code class="font-mono">ls -Force</code> on PowerShell!`);
+            appendTutorTip(T('Use <code class="font-mono">Get-ChildItem -Force</code> or <code class="font-mono">ls -Force</code> on PowerShell!'));
             return;
           }
           if (a.toLowerCase() === '-force' || a.toLowerCase() === '-hidden') showHidden = true;
@@ -1936,7 +2103,7 @@
       if (!showHidden) entries = entries.filter(name => !name.startsWith('.'));
 
       if (entries.length === 0) {
-        appendLine(`<span class="text-[var(--muted-foreground)]">(empty directory)</span>`);
+        appendLine(`<span class="text-[var(--muted-foreground)]">${T('(empty directory)')}</span>`);
         return;
       }
 
@@ -2207,7 +2374,7 @@
           matches.push(isPS ? `${escapeHtml(fileArg)}:${idx + 1}:${highlighted}` : highlighted);
         }
       });
-      appendLine(matches.length > 0 ? matches.join('\n') : `<span class="text-[var(--muted-foreground)]">(no matching lines)</span>`);
+      appendLine(matches.length > 0 ? matches.join('\n') : `<span class="text-[var(--muted-foreground)]">${T('(no matching lines)')}</span>`);
     }
 
     function handleCopy(args, isPS) {
@@ -2277,7 +2444,7 @@
     function handleRm(cmd, args, isPS) {
       if (isPS && args.some(a => a === '-rf' || a === '-fr')) {
         appendLine(`<span class="text-[var(--error)]">Remove-Item : Parameter 'rf' not found.</span>`);
-        appendTutorTip(`Use <code class="font-mono">Remove-Item -Recurse -Force &lt;folder&gt;</code> on PowerShell!`);
+        appendTutorTip(T('Use <code class="font-mono">Remove-Item -Recurse -Force &lt;folder&gt;</code> on PowerShell!'));
         return;
       }
       const recursive = args.some(a => ['-r', '-R', '-rf', '-fr'].includes(a) || a.toLowerCase() === '-recurse');
@@ -2333,7 +2500,7 @@
       if (prints.length > 0) {
         appendLine(`<span class="text-[var(--success)]">${escapeHtml(prints.join('\n'))}</span>`);
       } else {
-        appendLine(`<span class="text-[var(--success)]">[Executed ${escapeHtml(args[0])} on ${mach.spec.hostname} — 0 errors!]\n${escapeHtml(node.content)}</span>`);
+        appendLine(`<span class="text-[var(--success)]">${T('[Executed {0} on {1} — 0 errors!]', escapeHtml(args[0]), mach.spec.hostname)}\n${escapeHtml(node.content)}</span>`);
       }
     }
 
@@ -2377,7 +2544,7 @@
     function renderFileTree() {
       const mach = M();
       const treeEl = document.getElementById('fs-tree');
-      document.getElementById('disk-hostname').textContent = `Files on ${mach.spec.hostname}`;
+      document.getElementById('disk-hostname').textContent = T('Files on {0}', mach.spec.hostname);
       document.getElementById('disk-ip-badge').textContent = mach.spec.ip;
 
       const here = mach.cwd.join('/');
@@ -2391,7 +2558,7 @@
         btn.type = 'button';
         btn.style.paddingLeft = `${8 + segs.length * 18}px`;
         btn.className = isHere ? 'here' : name.startsWith('.') ? 'dot' : '';
-        btn.innerHTML = `<svg aria-hidden="true"><use href="#i-${icon}"/></svg>${escapeHtml(name)}${isHere ? ' (you are here)' : ''}`;
+        btn.innerHTML = `<svg aria-hidden="true"><use href="#i-${icon}"/></svg>${escapeHtml(name)}${isHere ? T(' (you are here)') : ''}`;
         btn.addEventListener('click', () => suggestCommand(`${isDir ? 'cd' : 'cat'} ${/\s/.test(path) ? `"${path}"` : path}`));
         rows.push(btn);
       }
@@ -2409,6 +2576,8 @@
       treeEl.replaceChildren(...rows);
     }
 
+    const missionText = m => lang === 'vi' ? m.vi : m;
+
     function evaluateMissions() {
       let newlyCompleted = null;
       MISSIONS.forEach(m => {
@@ -2422,7 +2591,7 @@
 
       if (newlyCompleted) {
         appendLine(
-          `<span class="inline-block px-2 py-1 rounded bg-[var(--sidebar)] border border-[var(--primary)] text-[var(--success)] font-sans font-semibold text-xs">✅ Completed ${escapeHtml(newlyCompleted.title)}!</span>`
+          `<span class="inline-block px-2 py-1 rounded bg-[var(--sidebar)] border border-[var(--primary)] text-[var(--success)] font-sans font-semibold text-xs">${T('✅ Completed {0}!', escapeHtml(missionText(newlyCompleted).title))}</span>`
         );
         if (newlyCompleted.id === state.activeMission && state.activeMission < MISSIONS.length - 1) {
           state.activeMission++;
@@ -2440,7 +2609,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = active ? 'now' : done ? 'done' : '';
-        btn.setAttribute('aria-label', `Mission ${m.id + 1}${done ? ', completed' : ''}`);
+        btn.setAttribute('aria-label', T('Mission {0}', m.id + 1) + (done ? T(', completed') : ''));
         if (active) btn.setAttribute('aria-current', 'true');
         btn.textContent = done ? '✓' : m.id + 1;
         btn.addEventListener('click', () => {
@@ -2454,6 +2623,7 @@
       document.getElementById('next-mission').disabled = state.activeMission === MISSIONS.length - 1;
 
       const m = MISSIONS[state.activeMission];
+      const text = missionText(m);
       const done = state.completedMissions.has(m.id);
       const isPS = state.shell === 'powershell';
       const activeHints = isPS ? m.hints.powershell : m.hints.posix;
@@ -2462,14 +2632,14 @@
 
       const bodyEl = document.getElementById('mission-body');
       bodyEl.innerHTML = `
-        <div><h3>${escapeHtml(m.title)}</h3><span class="state ${done ? 'done' : ''}">${done ? 'Completed' : 'Not done yet'}</span></div>
-        <p>${escapeHtml(m.why)}</p>
+        <div><h3>${escapeHtml(text.title)}</h3><span class="state ${done ? 'done' : ''}">${T(done ? 'Completed' : 'Not done yet')}</span></div>
+        <p>${escapeHtml(text.why)}</p>
         <div class="goal">
-          <p><strong>Goal:</strong> ${escapeHtml(m.goalText)}</p>
-          <p class="soft">Commands for ${escapeHtml(M().spec.hostname)}. Click one to put it in the terminal.</p>
+          <p><strong>${T('Goal:')}</strong> ${escapeHtml(text.goalText)}</p>
+          <p class="soft">${T('Commands for {0}. Click one to put it in the terminal.', M().spec.hostname)}</p>
           <div class="chips" id="mission-hint-btns"></div>
         </div>
-        <p class="soft">On ${otherLabel}: <code>${escapeHtml(otherHints.join('  →  '))}</code></p>
+        <p class="soft">${T('On {0}:', otherLabel)} <code>${escapeHtml(otherHints.join('  →  '))}</code></p>
       `;
       document.getElementById('mission-hint-btns').replaceChildren(...activeHints.map(commandChip));
     }
@@ -2610,10 +2780,9 @@
     }
 
     wins.forEach(win => {
-      const name = win.getAttribute('aria-label');
-      const light = (label, fill, path) => `<button type="button" aria-label="${label} ${name}" title="${label}"><svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="${fill}" stroke="rgba(0,0,0,0.2)"/><path fill="none" stroke="#3b1d00" stroke-width="1.3" d="${path}"/></svg></button>`;
+      const light = (fill, path) => `<button type="button"><svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="${fill}" stroke="rgba(0,0,0,0.2)"/><path fill="none" stroke="#3b1d00" stroke-width="1.3" d="${path}"/></svg></button>`;
       const lights = win.querySelector('.lights');
-      lights.innerHTML = light('Close', '#ff5f57', 'm4 4 5 5M9 4 4 9') + light('Minimise', '#febc2e', 'M3.500 6.500h6') + light('Zoom', '#28c840', 'M6.500 3.500v6M3.500 6.500h6');
+      lights.innerHTML = light('#ff5f57', 'm4 4 5 5M9 4 4 9') + light('#febc2e', 'M3.500 6.500h6') + light('#28c840', 'M6.500 3.500v6M3.500 6.500h6');
       const [close, minimise, zoom] = lights.children;
       close.addEventListener('click', () => hideWindow(win.id));
       minimise.addEventListener('click', () => hideWindow(win.id));
@@ -2645,6 +2814,13 @@
       });
     });
 
+    function labelLights() {
+      wins.forEach(win => [...win.querySelectorAll('.lights button')].forEach((b, i) => {
+        b.title = T(['Close', 'Minimise', 'Zoom'][i]);
+        b.setAttribute('aria-label', `${b.title} ${win.getAttribute('aria-label')}`);
+      }));
+    }
+
     dockBtns.forEach(b => b.addEventListener('click', () => {
       openWindow(b.dataset.win);
       if (b.dataset.win === 'terminal-win') syncActivePaneVisibility(true);
@@ -2672,9 +2848,9 @@
     menus.forEach(m => m.addEventListener('pointerenter', () => { if (menus.some(o => o.open)) { closeMenus(); m.open = true; } }));
 
     function tick() {
-      document.getElementById('clock').textContent = new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(/,/g, '');
+      document.getElementById('clock').textContent = new Date().toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(/,/g, '');
     }
-    tick();
+    translatePage();
     setInterval(tick, 10000);
 
     renderShellUI();

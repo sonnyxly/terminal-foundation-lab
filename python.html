@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python Foundation Lab</title>
+  <title data-vi="Phòng lab Python cơ bản">Python Foundation Lab</title>
   <style>
     :root {
       color-scheme: light;
@@ -44,6 +44,7 @@
     /* ---- Menu bar ---- */
     #menubar { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; gap: 2px; min-height: 30px; padding: 0 10px; background: var(--bar); backdrop-filter: blur(24px) saturate(1.6); }
     #menubar .app { font-weight: 700; padding: 0 10px; }
+    #btn-lang { padding: 1px 9px; background: none; border-color: color-mix(in srgb, var(--foreground) 35%, transparent); }
     .menu { position: relative; }
     .menu summary { list-style: none; padding: 4px 10px; border-radius: 5px; cursor: default; user-select: none; }
     .menu summary::-webkit-details-marker { display: none; }
@@ -133,7 +134,7 @@
     #dataset-preview { flex: none; max-height: 45%; margin: 0; padding: 8px 14px; overflow: auto; border-top: 1px solid var(--card-border); background: var(--background); font: 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
     /* Cheat sheet */
-    #cheatsheet-panel .scroll { padding: 16px; display: grid; gap: 18px; align-content: start; }
+    #cheatsheet-panel .scroll { padding: 16px; display: grid; grid-auto-rows: max-content; gap: 18px; align-content: start; }
     #cheatsheet-panel table { width: 100%; border-collapse: collapse; text-align: left; }
     #cheatsheet-panel :is(th, td) { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--card-border); vertical-align: top; }
     #cheatsheet-panel td.mono { color: var(--code-foreground); }
@@ -183,10 +184,13 @@
       #vars-win { max-height: 480px; }
       #editor-body, #repl-input, #nvim-ex-input { font-size: 16px; }
       #repl-form button { display: block; }
-      #menubar { padding: 0 4px; }
+      #menubar { padding: 0 4px; flex-wrap: wrap; }
       #menubar .app { display: none; }
       .menu summary { padding: 9px 9px; }
-      .menu > div { position: fixed; top: 44px; left: 8px; right: 8px; }
+      .menu { position: static; }
+      .menu > div { left: 8px; right: 8px; }
+      #btn-lang { padding: 5px 9px; }
+      #menubar .right { gap: 10px; }
       .menu > div > * { padding: 10px; }
       .chip, .btn { padding: 7px 10px; }
     }
@@ -202,126 +206,220 @@
 
   <header id="menubar">
     <span class="app">Python</span>
-    <details class="menu" name="menubar"><summary>Lesson</summary><div id="menu-lessons"></div></details>
-    <details class="menu" name="menubar"><summary>Go</summary><div>
-      <a href="./index.html">Home</a>
-      <a href="./terminal.html">Terminal lab</a>
-      <a href="./python.html" aria-current="page">Python lab</a>
-      <a href="./cs50p-textbook.html">Eleven Missions textbook</a>
+    <details class="menu" name="menubar"><summary data-vi="Bài học">Lesson</summary><div id="menu-lessons"></div></details>
+    <details class="menu" name="menubar"><summary data-vi="Đi tới">Go</summary><div>
+      <a href="./index.html" data-vi="Trang chủ">Home</a>
+      <a href="./terminal.html" data-vi="Phòng lab Terminal">Terminal lab</a>
+      <a href="./python.html" aria-current="page" data-vi="Phòng lab Python">Python lab</a>
+      <a href="./cs50p-textbook.html" data-vi="Giáo trình Eleven Missions (tiếng Anh)">Eleven Missions textbook</a>
     </div></details>
-    <details class="menu" name="menubar"><summary>View</summary><div>
+    <details class="menu" name="menubar"><summary data-vi="Hiển thị">View</summary><div>
       <button id="btn-theme-toggle" type="button">Switch to light</button>
-      <button id="btn-tidy" type="button">Put windows back</button>
+      <button id="btn-tidy" type="button" data-vi="Xếp lại các cửa sổ">Put windows back</button>
     </div></details>
-    <details class="menu" name="menubar"><summary>Help</summary><div>
-      <button id="btn-toggle-cheatsheet" type="button">Python to Pandas cheat sheet</button>
-      <button id="btn-toggle-keys" type="button">Keyboard shortcuts</button>
+    <details class="menu" name="menubar"><summary data-vi="Trợ giúp">Help</summary><div>
+      <button id="btn-toggle-cheatsheet" type="button" data-vi="Bảng tra nhanh từ Python đến Pandas">Python to Pandas cheat sheet</button>
+      <button id="btn-toggle-keys" type="button" data-vi="Phím tắt">Keyboard shortcuts</button>
     </div></details>
     <div class="right">
-      <span><span id="progress-badge">0 / 8</span> lessons</span>
+      <span><span id="progress-badge">0 / 8</span> <span data-vi="bài học">lessons</span></span>
+      <button id="btn-lang" class="btn" type="button" lang="vi">Tiếng Việt</button>
       <span id="clock" class="wide"></span>
     </div>
   </header>
 
   <main id="desktop">
-    <section id="lessons-win" class="win" aria-label="Lessons">
-      <div class="bar"><div class="lights"></div><h2>Lessons</h2>
-        <div class="end"><button id="prev-module" class="btn" type="button">Back</button><button id="next-module" class="btn" type="button">Next</button></div>
+    <section id="lessons-win" class="win" aria-label="Lessons" data-vi-aria-label="Bài học">
+      <div class="bar"><div class="lights"></div><h2 data-vi="Bài học">Lessons</h2>
+        <div class="end"><button id="prev-module" class="btn" type="button" data-vi="Trước">Back</button><button id="next-module" class="btn" type="button" data-vi="Tiếp">Next</button></div>
       </div>
       <div class="scroll"><div id="module-pills"></div><div id="module-body"></div></div>
     </section>
 
-    <section id="editor-win" class="win front" aria-label="Editor">
+    <section id="editor-win" class="win front" aria-label="Editor" data-vi-aria-label="Trình soạn thảo">
       <div class="bar"><div class="lights"></div><h1 id="active-filename"></h1><span id="nvim-mode-indicator" class="hidden">NORMAL</span>
         <div class="end">
-          <button id="btn-toggle-nvim" class="btn" type="button" aria-pressed="false" title="Alt+V">Neovim keys</button>
-          <button id="btn-reset-lesson" class="btn" type="button" title="Bring back this lesson’s starting code">Reset</button>
-          <button id="btn-load-solution" class="btn" type="button" title="Replace your code with a working example">Show example</button>
-          <button id="btn-run-script" class="btn main" type="button" title="Ctrl+Enter">Run</button>
+          <button id="btn-toggle-nvim" class="btn" type="button" aria-pressed="false" title="Alt+V" data-vi="Phím Neovim">Neovim keys</button>
+          <button id="btn-reset-lesson" class="btn" type="button" title="Bring back this lesson’s starting code" data-vi-title="Lấy lại mã ban đầu của bài này" data-vi="Làm lại">Reset</button>
+          <button id="btn-load-solution" class="btn" type="button" title="Replace your code with a working example" data-vi-title="Thay mã của bạn bằng một ví dụ chạy được" data-vi="Xem lời giải mẫu">Show example</button>
+          <button id="btn-run-script" class="btn main" type="button" title="Ctrl+Enter" data-vi="Chạy">Run</button>
         </div>
       </div>
       <div id="editor-body">
         <div id="editor-gutter" aria-hidden="true">1</div>
-        <textarea id="code-editor" aria-label="Python code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        <textarea id="code-editor" aria-label="Python code" data-vi-aria-label="Mã Python" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
       </div>
-      <div id="nvim-ex-bar" class="hidden"><span>:</span><input id="nvim-ex-input" type="text" aria-label="Neovim command" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="w runs the script" /></div>
+      <div id="nvim-ex-bar" class="hidden"><span>:</span><input id="nvim-ex-input" type="text" aria-label="Neovim command" data-vi-aria-label="Lệnh Neovim" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="w runs the script" data-vi-placeholder="w để chạy chương trình" /></div>
     </section>
 
     <section id="console-win" class="win" aria-label="Console">
-      <div class="bar"><div class="lights"></div><h2>Console</h2><div class="end"><button id="btn-clear-console" class="btn" type="button">Clear</button></div></div>
+      <div class="bar"><div class="lights"></div><h2>Console</h2><div class="end"><button id="btn-clear-console" class="btn" type="button" data-vi="Xóa">Clear</button></div></div>
       <div id="console-scroll" class="scroll">
-        <div id="console-output"></div>
+        <div id="console-output"><div class="line note soft" data-vi="Nhấn Chạy, hoặc Ctrl+Enter trong trình soạn thảo, và kết quả sẽ hiện ở đây. Dấu nhắc &gt;&gt;&gt; chạy từng dòng một và nhớ các biến từ lần chạy gần nhất.">Press Run, or Ctrl+Enter in the editor, and the output appears here. The &gt;&gt;&gt; prompt runs one line at a time and remembers the variables from your last run.</div></div>
         <form id="repl-form">
-          <label for="repl-input" aria-label="Python prompt">&gt;&gt;&gt;</label>
-          <input id="repl-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type one line, for example 1200 * 1.1" />
-          <button type="submit" class="btn main">Run</button>
+          <label for="repl-input" aria-label="Python prompt" data-vi-aria-label="Dấu nhắc Python">&gt;&gt;&gt;</label>
+          <input id="repl-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type one line, for example 1200 * 1.1" data-vi-placeholder="gõ một dòng, ví dụ 1200 * 1.1" />
+          <button type="submit" class="btn main" data-vi="Chạy">Run</button>
         </form>
       </div>
     </section>
 
-    <section id="vars-win" class="win" aria-label="Variables">
-      <div class="bar"><div class="lights"></div><h2>Variables</h2><div class="end soft" id="var-count-badge">0 variables</div></div>
+    <section id="vars-win" class="win" aria-label="Variables" data-vi-aria-label="Biến">
+      <div class="bar"><div class="lights"></div><h2 data-vi="Biến">Variables</h2><div class="end soft" id="var-count-badge">0 variables</div></div>
       <div class="scroll">
         <div id="table-preview-box" class="hidden">
-          <p><strong><code id="table-var-name"></code></strong> <span class="soft">as a table, the way Pandas will show it</span></p>
+          <p><strong><code id="table-var-name"></code></strong> <span class="soft" data-vi="ở dạng bảng, giống như Pandas sẽ hiển thị">as a table, the way Pandas will show it</span></p>
           <div id="table-preview-content"></div>
         </div>
-        <div id="memory-inspector"><p class="soft">Run your script and every variable it made shows up here.</p></div>
+        <div id="memory-inspector"><p class="soft" data-vi="Hãy chạy chương trình. Mọi biến mà nó tạo ra sẽ hiện ở đây.">Run your script and every variable it made shows up here.</p></div>
       </div>
-      <pre id="dataset-preview" class="hidden" tabindex="0" aria-label="File contents"></pre>
-      <div class="tray"><span class="soft">Files</span><div id="dataset-files-list" class="chips"></div></div>
+      <pre id="dataset-preview" class="hidden" tabindex="0" aria-label="File contents" data-vi-aria-label="Nội dung tệp"></pre>
+      <div class="tray"><span class="soft" data-vi="Tệp">Files</span><div id="dataset-files-list" class="chips"></div></div>
     </section>
 
-    <section id="cheatsheet-panel" class="win away" aria-label="Cheat sheet">
-      <div class="bar"><div class="lights"></div><h2>Cheat sheet</h2><div class="end"><button id="btn-close-cheatsheet" class="btn" type="button">Close</button></div></div>
+    <section id="cheatsheet-panel" class="win away" aria-label="Cheat sheet" data-vi-aria-label="Bảng tra nhanh">
+      <div class="bar"><div class="lights"></div><h2 data-vi="Bảng tra nhanh">Cheat sheet</h2><div class="end"><button id="btn-close-cheatsheet" class="btn" type="button" data-vi="Đóng">Close</button></div></div>
       <div class="scroll">
-        <p>Each Python idea here comes back later when you work with tables in Pandas.</p>
+        <p data-vi="Mỗi ý trong Python ở đây sẽ gặp lại khi bạn làm việc với bảng trong Pandas.">Each Python idea here comes back later when you work with tables in Pandas.</p>
         <div class="table"><table>
-          <thead><tr><th>Topic</th><th>Python</th><th>Where you meet it in Pandas</th></tr></thead>
+          <thead><tr><th data-vi="Chủ đề">Topic</th><th>Python</th><th data-vi="Bạn gặp lại ở đâu trong Pandas">Where you meet it in Pandas</th></tr></thead>
           <tbody>
-            <tr><td>Variables &amp; f-Strings</td><td class="mono">f"Total: {rev * 1.1:.2f}"</td><td>Clean metric reporting &amp; column names</td></tr>
-            <tr><td>String Cleaning</td><td class="mono">s.strip().title().replace("$", "")</td><td>Maps directly to <code>df["col"].str.strip().str.title()</code></td></tr>
-            <tr><td>Lists &amp; Slicing</td><td class="mono">nums[0], nums[-1], nums[1:4]</td><td>Same slicing syntax as <code>df.iloc[1:4]</code> &amp; Series</td></tr>
-            <tr><td>Dictionaries</td><td class="mono">row["city"], row.get("tax", 0)</td><td><code>pd.DataFrame(list_of_dicts)</code> builds tables from dicts!</td></tr>
-            <tr><td>Loops &amp; Filtering</td><td class="mono">[r for r in rows if r["rev"] &gt; 300]</td><td>Mental model for boolean masks: <code>df[df["rev"] &gt; 300]</code></td></tr>
-            <tr><td>Functions &amp; Lambda</td><td class="mono">def clean(x): ... / lambda r: r["rev"]</td><td>Used inside <code>df["col"].apply(clean)</code></td></tr>
-            <tr><td>CSV &amp; Dict Aggregations</td><td class="mono">with open("sales.csv") as f: csv.DictReader(f)</td><td>Under the hood of <code>pd.read_csv()</code> &amp; <code>df.groupby()</code>!</td></tr>
+            <tr><td data-vi="Biến và f-string">Variables &amp; f-Strings</td><td class="mono">f"Total: {rev * 1.1:.2f}"</td><td data-vi="Tạo báo cáo số liệu và tên cột gọn gàng">Clean metric reporting &amp; column names</td></tr>
+            <tr><td data-vi="Làm sạch chuỗi">String Cleaning</td><td class="mono">s.strip().title().replace("$", "")</td><td data-vi="Tương ứng với <code>df[&quot;col&quot;].str.strip().str.title()</code>">Maps directly to <code>df["col"].str.strip().str.title()</code></td></tr>
+            <tr><td data-vi="List và cắt lát (slicing)">Lists &amp; Slicing</td><td class="mono">nums[0], nums[-1], nums[1:4]</td><td data-vi="Cùng cách cắt với <code>df.iloc[1:4]</code> và Series">Same slicing syntax as <code>df.iloc[1:4]</code> &amp; Series</td></tr>
+            <tr><td data-vi="Dictionary">Dictionaries</td><td class="mono">row["city"], row.get("tax", 0)</td><td data-vi="<code>pd.DataFrame(list_of_dicts)</code> tạo bảng từ các dictionary!"><code>pd.DataFrame(list_of_dicts)</code> builds tables from dicts!</td></tr>
+            <tr><td data-vi="Vòng lặp và lọc">Loops &amp; Filtering</td><td class="mono">[r for r in rows if r["rev"] &gt; 300]</td><td data-vi="Cách nghĩ của boolean mask: <code>df[df[&quot;rev&quot;] &gt; 300]</code>">Mental model for boolean masks: <code>df[df["rev"] &gt; 300]</code></td></tr>
+            <tr><td data-vi="Hàm và lambda">Functions &amp; Lambda</td><td class="mono">def clean(x): ... / lambda r: r["rev"]</td><td data-vi="Dùng trong <code>df[&quot;col&quot;].apply(clean)</code>">Used inside <code>df["col"].apply(clean)</code></td></tr>
+            <tr><td data-vi="CSV và gộp bằng dictionary">CSV &amp; Dict Aggregations</td><td class="mono">with open("sales.csv") as f: csv.DictReader(f)</td><td data-vi="Cách <code>pd.read_csv()</code> và <code>df.groupby()</code> hoạt động bên trong!">Under the hood of <code>pd.read_csv()</code> &amp; <code>df.groupby()</code>!</td></tr>
           </tbody>
         </table></div>
-        <div id="keys"><h3>Keyboard</h3>
-          <div><code>Ctrl+Enter</code> run the script</div>
-          <div><code>Alt+1</code> to <code>Alt+8</code> open a lesson, <code>Alt+[</code> and <code>Alt+]</code> previous and next</div>
-          <div><code>Alt+E</code> go to the editor, <code>Alt+R</code> go to the <code>&gt;&gt;&gt;</code> prompt</div>
-          <div><code>Alt+V</code> turn Neovim keys on or off</div>
-          <div>With Neovim keys on: <code>h j k l</code> move, <code>i a o</code> insert, <code>Esc</code> normal, <code>dd</code> delete line, <code>yy p</code> copy and paste, <code>:w</code> run</div></div>
+        <div id="keys"><h3 data-vi="Bàn phím">Keyboard</h3>
+          <div data-vi="<code>Ctrl+Enter</code> chạy chương trình"><code>Ctrl+Enter</code> run the script</div>
+          <div data-vi="<code>Alt+1</code> đến <code>Alt+8</code> mở một bài, <code>Alt+[</code> và <code>Alt+]</code> bài trước và bài sau"><code>Alt+1</code> to <code>Alt+8</code> open a lesson, <code>Alt+[</code> and <code>Alt+]</code> previous and next</div>
+          <div data-vi="<code>Alt+E</code> đến trình soạn thảo, <code>Alt+R</code> đến dấu nhắc <code>&gt;&gt;&gt;</code>"><code>Alt+E</code> go to the editor, <code>Alt+R</code> go to the <code>&gt;&gt;&gt;</code> prompt</div>
+          <div data-vi="<code>Alt+V</code> bật hoặc tắt phím Neovim"><code>Alt+V</code> turn Neovim keys on or off</div>
+          <div data-vi="Khi bật phím Neovim: <code>h j k l</code> di chuyển, <code>i a o</code> chèn chữ, <code>Esc</code> về chế độ normal, <code>dd</code> xóa dòng, <code>yy p</code> sao chép và dán, <code>:w</code> chạy">With Neovim keys on: <code>h j k l</code> move, <code>i a o</code> insert, <code>Esc</code> normal, <code>dd</code> delete line, <code>yy p</code> copy and paste, <code>:w</code> run</div></div>
       </div>
     </section>
   </main>
 
   <nav id="dock" aria-label="Dock">
-    <button type="button" data-win="editor-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#2c5c96"/><path fill="none" stroke="#ffd65c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" d="m18 15-8 9 8 9M30 15l8 9-8 9"/></svg><span>Editor</span></button>
+    <button type="button" data-win="editor-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#2c5c96"/><path fill="none" stroke="#ffd65c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" d="m18 15-8 9 8 9M30 15l8 9-8 9"/></svg><span data-vi="Trình soạn thảo">Editor</span></button>
     <button type="button" data-win="console-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17171a"/><rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#6a6a72"/><path fill="none" stroke="#62d783" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m9 17 7 7-7 7M20 17l7 7-7 7M31 17l7 7-7 7"/></svg><span>Console</span></button>
-    <button type="button" data-win="vars-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#e8f5ec"/><path fill="#fff" stroke="#2f8f4e" stroke-width="2.500" stroke-linejoin="round" d="M11 12h26v24H11zM11 20h26M11 28h26M21 12v24"/></svg><span>Variables</span></button>
-    <button type="button" data-win="lessons-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff"/><path stroke="#c9c9cf" stroke-width="2.500" stroke-linecap="round" d="M22 15h15M22 24h15M22 33h15"/><circle cx="13" cy="15" r="3.500" fill="#2f8f4e"/><circle cx="13" cy="24" r="3.500" fill="#e08a1e"/><circle cx="13" cy="33" r="3.500" fill="#3b7de0"/></svg><span>Lessons</span></button>
-    <button type="button" data-win="cheatsheet-panel"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#f2b632"/><path fill="none" stroke="#3a2a00" stroke-width="3.500" stroke-linecap="round" d="M18 19a6 6 0 1 1 9 5.200c-2 1.200-3 2.300-3 4.800"/><circle cx="24" cy="35.500" r="2.300" fill="#3a2a00"/></svg><span>Cheat sheet</span></button>
+    <button type="button" data-win="vars-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#e8f5ec"/><path fill="#fff" stroke="#2f8f4e" stroke-width="2.500" stroke-linejoin="round" d="M11 12h26v24H11zM11 20h26M11 28h26M21 12v24"/></svg><span data-vi="Biến">Variables</span></button>
+    <button type="button" data-win="lessons-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff"/><path stroke="#c9c9cf" stroke-width="2.500" stroke-linecap="round" d="M22 15h15M22 24h15M22 33h15"/><circle cx="13" cy="15" r="3.500" fill="#2f8f4e"/><circle cx="13" cy="24" r="3.500" fill="#e08a1e"/><circle cx="13" cy="33" r="3.500" fill="#3b7de0"/></svg><span data-vi="Bài học">Lessons</span></button>
+    <button type="button" data-win="cheatsheet-panel"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#f2b632"/><path fill="none" stroke="#3a2a00" stroke-width="3.500" stroke-linecap="round" d="M18 19a6 6 0 1 1 9 5.200c-2 1.200-3 2.300-3 4.800"/><circle cx="24" cy="35.500" r="2.300" fill="#3a2a00"/></svg><span data-vi="Bảng tra nhanh">Cheat sheet</span></button>
     <hr>
-    <a href="./terminal.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17171a"/><rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#6a6a72"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m12 15 8 8-8 8M24 32h11"/></svg><span>Terminal lab</span></a>
-    <a href="./cs50p-textbook.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#23263a"/><circle cx="24" cy="24" r="13" fill="#e4e2dc"/><circle cx="19" cy="20" r="3" fill="#b9b6ad"/><circle cx="28" cy="28" r="4" fill="#b9b6ad"/><circle cx="29" cy="17" r="1.800" fill="#b9b6ad"/></svg><span>Eleven Missions</span></a>
-    <a href="./index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fdfcf9"/><path fill="none" stroke="#1d5fc4" stroke-width="3" stroke-linejoin="round" d="M12 23 24 12l12 11v13H12zM21 36v-8h6v8"/></svg><span>Home</span></a>
+    <a href="./terminal.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17171a"/><rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#6a6a72"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m12 15 8 8-8 8M24 32h11"/></svg><span data-vi="Phòng lab Terminal">Terminal lab</span></a>
+    <a href="./cs50p-textbook.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#23263a"/><circle cx="24" cy="24" r="13" fill="#e4e2dc"/><circle cx="19" cy="20" r="3" fill="#b9b6ad"/><circle cx="28" cy="28" r="4" fill="#b9b6ad"/><circle cx="29" cy="17" r="1.800" fill="#b9b6ad"/></svg><span data-vi="Eleven Missions (tiếng Anh)">Eleven Missions</span></a>
+    <a href="./index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fdfcf9"/><path fill="none" stroke="#1d5fc4" stroke-width="3" stroke-linejoin="round" d="M12 23 24 12l12 11v13H12zM21 36v-8h6v8"/></svg><span data-vi="Trang chủ">Home</span></a>
   </nav>
 
   <script>
     const themeBtn = document.getElementById('btn-theme-toggle');
-    function setTheme(dark) {
-      document.documentElement.classList.toggle('dark', dark);
-      themeBtn.textContent = dark ? 'Switch to light' : 'Switch to dark';
-    }
-    setTheme(localStorage.getItem('lab-theme') !== 'light');
+    const labelTheme = () => { themeBtn.textContent = T(document.documentElement.classList.contains('dark') ? 'Switch to light' : 'Switch to dark'); };
+    document.documentElement.classList.toggle('dark', localStorage.getItem('lab-theme') !== 'light');
     themeBtn.addEventListener('click', () => {
-      const dark = !document.documentElement.classList.contains('dark');
+      const dark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('lab-theme', dark ? 'dark' : 'light');
-      setTheme(dark);
+      labelTheme();
     });
+
+    // =========================================================================
+    // 0. LANGUAGE (English / Vietnamese)
+    // =========================================================================
+    // Text in the HTML has its Vietnamese beside it in data-vi (or data-vi-title and so on).
+    // Text made by the script goes through T(), which looks it up here.
+    // Command output and Python's own error messages stay in English, as on a real computer.
+    let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lab-lang');
+    if (lang !== 'vi') lang = 'en';
+    localStorage.setItem('lab-lang', lang);
+
+    const VI = {
+      "Switch to light": "Chuyển sang nền sáng",
+      "Switch to dark": "Chuyển sang nền tối",
+      "Close": "Đóng",
+      "Minimise": "Thu nhỏ",
+      "Zoom": "Phóng to",
+      "Not done yet": "Chưa xong",
+      "Goal:": "Mục tiêu:",
+      "✓ Done": "✓ Đã xong",
+      "{0} variable": "{0} biến",
+      "{0} variables": "{0} biến",
+      "{0} ({1} rows)": "{0} ({1} dòng)",
+      "Your script made no variables.": "Chương trình của bạn không tạo biến nào.",
+      "(script finished with no printed output)": "(chương trình chạy xong mà không in ra gì)",
+      "✓ Lesson done: {0}": "✓ Xong bài: {0}",
+      " (the last one). You are ready for Pandas.": " (bài cuối cùng). Bạn đã sẵn sàng cho Pandas.",
+      "Tip: {0}": "Mẹo: {0}",
+      "Lesson {0}: {1}": "Bài {0}: {1}",
+      ", done": ", đã xong",
+      "Press <kbd>Ctrl+Enter</kbd> to run <code>{0}</code>, then try its variables at the <code>&gt;&gt;&gt;</code> prompt.": "Nhấn <kbd>Ctrl+Enter</kbd> để chạy <code>{0}</code>, rồi thử các biến của nó ở dấu nhắc <code>&gt;&gt;&gt;</code>."
+    };
+    const T = (text, ...values) => ((lang === 'vi' && VI[text]) || text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+
+    // Tips come from the interpreter (sections 1-3), which knows nothing about languages.
+    const VI_TIPS = [
+      [/^Check that every opening quote .*$/, "Hãy kiểm tra xem mỗi dấu nháy mở (\" hoặc ') đã có dấu nháy đóng cùng loại chưa."],
+      [/^Check that every \(, .*$/, "Hãy kiểm tra xem mỗi dấu (, [ và { đã có dấu đóng ), ], hoặc } chưa."],
+      [/^Make sure every indented block .*$/, "Hãy thụt lề mọi khối lệnh đều nhau, mỗi cấp 4 dấu cách."],
+      [/^In Python, if\/for\/while.*$/, "Trong Python, dòng bắt đầu bằng if/for/while/def/with phải kết thúc bằng dấu hai chấm (:)."],
+      [/^Expected an indented block .*$/, "Sau dấu hai chấm (:) cần có một khối lệnh thụt lề 4 dấu cách."],
+      [/^Check spelling or make sure '(.+)' was assigned before line (\d+)\.$/, "Hãy kiểm tra chính tả, hoặc xem '$1' đã được gán giá trị trước dòng $2 chưa."],
+      [/^Strip symbols like .*$/, "Hãy bỏ các ký hiệu như \"$$\" hoặc \",\" bằng .replace() trước khi gọi int()!"],
+      [/^Available files: (.*)$/, "Các tệp có sẵn: $1"],
+      [/^Check your while loop .*$/, "Hãy kiểm tra điều kiện của vòng lặp while để có lúc nó trở thành False!"],
+      [/^Available modules in Stage 2: .*$/, "Các module có sẵn ở đây: csv, math, statistics, json. (Pandas sẽ có ở giai đoạn 3!)"],
+      [/^In Python, you cannot add str \+ int .*$/, "Trong Python, không thể cộng thẳng str + int! Hãy dùng f\"{text}{num}\" hoặc str(num)."],
+      [/^Use (dict\.get\(.*\)) if a key might be missing!$/, "Hãy dùng $1 nếu khóa có thể không tồn tại!"]
+    ];
+    function tipText(tip) {
+      const match = lang === 'vi' && VI_TIPS.find(([pattern]) => pattern.test(tip));
+      return match ? tip.replace(...match) : tip;
+    }
+
+    const lessonText = mod => lang === 'vi' ? mod.vi : mod;
+    // The code is the same in both languages; only the comment lines change.
+    function starterCode(mod) {
+      let i = 0;
+      return lang === 'vi' ? mod.starter.replace(/^( *# ).*$/gm, (_, hash) => hash + mod.vi.comments[i++]) : mod.starter;
+    }
+
+    function translatePage() {
+      const vi = lang === 'vi';
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-vi]').forEach(el => {
+        el.dataset.en ??= el.innerHTML;
+        el.innerHTML = vi ? el.dataset.vi : el.dataset.en;
+      });
+      for (const attr of ['title', 'placeholder', 'aria-label']) {
+        document.querySelectorAll(`[data-vi-${attr}]`).forEach(el => {
+          if (!el.hasAttribute(`data-en-${attr}`)) el.setAttribute(`data-en-${attr}`, el.getAttribute(attr));
+          el.setAttribute(attr, el.getAttribute(`data-${lang}-${attr}`));
+        });
+      }
+      langBtn.textContent = vi ? 'English' : 'Tiếng Việt';
+      langBtn.lang = vi ? 'en' : 'vi';
+      labelTheme();
+      labelLights();
+      tick();
+    }
+
+    const langBtn = document.getElementById('btn-lang');
+    langBtn.addEventListener('click', () => {
+      // Untouched starter code follows the language; the learner's own code stays.
+      state.drafts[state.activeModule] = editorEl.value;
+      const untouched = MODULES.map((m, i) => state.drafts[i] === starterCode(m));
+      lang = lang === 'vi' ? 'en' : 'vi';
+      localStorage.setItem('lab-lang', lang);
+      history.replaceState(null, '', `?lang=${lang}`);
+      MODULES.forEach((m, i) => { if (untouched[i]) state.drafts[i] = starterCode(m); });
+      if (untouched[state.activeModule]) editorEl.value = state.drafts[state.activeModule];
+      translatePage();
+      renderModules();
+      renderMemoryInspector();
+    });
+
     // =========================================================================
     // 1. VIRTUAL WORKSPACE DATA FILES (Shared with Python open() & csv module!)
     // =========================================================================
@@ -2157,6 +2255,15 @@ C04,Hoa,Hanoi,Silver`,
         title: '1. Variables, Data Types & f-Strings',
         why: 'In Python, values carry types automatically (str, int, float, bool). f-Strings (f"...") let you embed calculations directly inside text reports.',
         goal: 'Update net_revenue so it equals revenue * (1 + tax_rate) (which should be 1320.0), then press Ctrl+Enter!',
+        vi: {
+          title: "1. Biến, kiểu dữ liệu và f-string",
+          why: "Trong Python, mỗi giá trị tự mang kiểu của nó (str, int, float, bool). f-string (f\"...\") cho phép bạn đặt phép tính ngay trong đoạn văn bản.",
+          goal: "Sửa net_revenue thành revenue * (1 + tax_rate) (kết quả phải là 1320.0), rồi nhấn Ctrl+Enter!",
+          comments: [
+            "Bài 1: Biến, kiểu dữ liệu và f-string",
+            "TODO: Thay số 0 bên dưới bằng: revenue * (1 + tax_rate)"
+          ]
+        },
         starter: `# Module 1: Variables, Types & f-Strings
 city = "Hanoi"
 orders = 4
@@ -2184,6 +2291,16 @@ print(f"City: {city} | Orders: {orders} | Net Revenue: \${net_revenue:.2f}")`,
         title: '2. Cleaning Messy Text & Numbers',
         why: 'Real data exports have extra spaces, weird casing ("  hAnOi "), and currency symbols ("$1,200"). Mastering .strip(), .title(), .replace(), and int() prepares you directly for Pandas .str methods!',
         goal: 'Clean raw_price (" $1,200  ") into the integer 1200 inside clean_price.',
+        vi: {
+          title: "2. Làm sạch chữ và số lộn xộn",
+          why: "Dữ liệu thật thường có khoảng trắng thừa, chữ hoa chữ thường lẫn lộn (\"  hAnOi \") và ký hiệu tiền tệ (\"$1,200\"). Nắm vững .strip(), .title(), .replace() và int() là bạn đã sẵn sàng cho các hàm .str của Pandas!",
+          goal: "Làm sạch raw_price (\" $1,200  \") thành số nguyên 1200 và lưu vào clean_price.",
+          comments: [
+            "Bài 2: Làm sạch chuỗi dữ liệu lộn xộn",
+            "1. Làm sạch raw_city -> \"Hanoi\"",
+            "2. TODO: Bỏ khoảng trắng, .replace(\"$\", \"\"), .replace(\",\", \"\"), rồi bọc trong int(...)"
+          ]
+        },
         starter: `# Module 2: Cleaning Messy Data Strings
 raw_line = "  hAnOi | $1,200  "
 parts = raw_line.strip().split("|")
@@ -2212,6 +2329,17 @@ print(f"Cleaned -> {clean_city}: {clean_price} (type: {type(clean_price)})")`,
         title: '3. Lists, Indexing, Slicing & Aggregations',
         why: 'A Pandas Series (table column) builds on Python lists! Indexing (0, -1), slicing ([:3]), .append(), and sum()/len() are daily analytics tools.',
         goal: 'Append 600 to revenues, slice the first 3 items into first_three, and compute avg_revenue = sum(revenues) / len(revenues).',
+        vi: {
+          title: "3. List, chỉ số, cắt lát và tính tổng hợp",
+          why: "Một Series trong Pandas (một cột của bảng) hoạt động rất giống list trong Python! Chỉ số (0, -1), cắt lát ([:3]), .append() và sum()/len() là những công cụ dùng hằng ngày khi phân tích dữ liệu.",
+          goal: "Thêm 600 vào revenues, cắt 3 phần tử đầu vào first_three, và tính avg_revenue = sum(revenues) / len(revenues).",
+          comments: [
+            "Bài 3: List và cắt lát",
+            "1. TODO: Thêm 600 vào revenues bằng revenues.append(600)",
+            "2. TODO: Cắt 3 phần tử đầu của revenues (revenues[:3])",
+            "3. Tính doanh thu trung bình"
+          ]
+        },
         starter: `# Module 3: Lists & Slicing
 revenues = [1200, 350, 85, 45, 1450]
 
@@ -2246,6 +2374,17 @@ print("First 3:", first_three, "| Avg:", round(avg_revenue, 2))`,
         title: '4. Dictionaries (Key-Value Records)',
         why: 'In Pandas, pd.DataFrame(orders) turns a list of dictionaries directly into a spreadsheet table! Watch the table appear in the Variables window when you run this.',
         goal: 'Append a 3rd dictionary record (e.g. DaNang with revenue 520) to orders so len(orders) is at least 3.',
+        vi: {
+          title: "4. Dictionary (bản ghi khóa - giá trị)",
+          why: "Trong Pandas, pd.DataFrame(orders) biến một list các dictionary thành một bảng tính! Hãy xem bảng hiện ra trong cửa sổ Biến khi bạn chạy bài này.",
+          goal: "Thêm dictionary thứ 3 (ví dụ DaNang với revenue 520) vào orders để len(orders) ít nhất là 3.",
+          comments: [
+            "Bài 4: Dictionary và bản ghi có cấu trúc",
+            "TODO: Tạo dictionary thứ 3 (ví dụ DaNang) và thêm nó vào orders!",
+            "Ví dụ: orders.append({\"order_id\": 1003, \"city\": \"DaNang\", \"revenue\": 520})",
+            "👀 Hãy nhìn bảng trong cửa sổ Biến!"
+          ]
+        },
         starter: `# Module 4: Dictionaries & Structured Records
 orders = [
     {"order_id": 1001, "city": "Hanoi", "revenue": 1200},
@@ -2257,7 +2396,7 @@ orders = [
 
 
 print(f"Loaded {len(orders)} orders! First city: {orders[0]['city']}")
-# 👀 Look at the Live Tabular Preview on the left!
+# 👀 Look at the table in the Variables window!
 `,
         solution: `orders = [
     {"order_id": 1001, "city": "Hanoi", "revenue": 1200},
@@ -2276,6 +2415,15 @@ print(f"Loaded {len(orders)} orders! Cities: {[o['city'] for o in orders]}")`,
         title: '5. Control Flow (if / elif / else & for Loops)',
         why: 'Python uses 4-space indentation to define blocks. Filtering items in a loop teaches you the exact logic behind Pandas boolean masks (df[df["rev"] >= 300]).',
         goal: 'Inside the loop, append rev to high_value_orders whenever rev >= 300.',
+        vi: {
+          title: "5. Điều khiển luồng (if / elif / else và vòng lặp for)",
+          why: "Python dùng thụt lề 4 dấu cách để tạo khối lệnh. Lọc các phần tử trong vòng lặp chính là cách nghĩ đằng sau boolean mask của Pandas (df[df[\"rev\"] >= 300]).",
+          goal: "Trong vòng lặp, thêm rev vào high_value_orders mỗi khi rev >= 300.",
+          comments: [
+            "Bài 5: Điều kiện và vòng lặp",
+            "TODO: Thêm rev vào high_value_orders ở đây!"
+          ]
+        },
         starter: `# Module 5: Conditionals & Loops
 revenues = [1200, 350, 85, 45, 1450, 600]
 high_value_orders = []
@@ -2305,6 +2453,16 @@ print("High value (>= 300):", high_value_orders)`,
         title: '6. List & Dict Comprehensions (Pythonic Power)',
         why: 'Comprehensions turn a 4-line loop+filter+transform into one clean expression: [transform(x) for x in items if condition(x)].',
         goal: 'Write a list comprehension in taxed_big_orders that keeps revenues >= 100 and multiplies each by 1.1 (rounded to 2 decimals).',
+        vi: {
+          title: "6. List và dict comprehension (viết gọn kiểu Python)",
+          why: "Comprehension gói 4 dòng lặp + lọc + biến đổi thành một biểu thức gọn: [transform(x) for x in items if condition(x)].",
+          goal: "Viết một list comprehension cho taxed_big_orders: giữ các khoản doanh thu >= 100 và nhân mỗi khoản với 1.1 (làm tròn 2 chữ số thập phân).",
+          comments: [
+            "Bài 6: List và dict comprehension",
+            "Ví dụ comprehension không có bộ lọc:",
+            "TODO: Viết comprehension có 'if r >= 100' để chỉ giữ các đơn >= 100!"
+          ]
+        },
         starter: `# Module 6: List & Dict Comprehensions
 revenues = [1200, 350, 85, 45, 1450]
 
@@ -2331,6 +2489,15 @@ print("Taxed big orders (>= 100):", taxed_big_orders)`,
         title: '7. Functions (def) & Lambda Sorting',
         why: 'In Pandas, you pass custom functions and lambdas into df.apply(fn) to clean columns or compute custom business metrics.',
         goal: 'Complete summarize_sales(values) so it returns {"count": ..., "total": ..., "mean": ...} and store summarize_sales(sample) in report.',
+        vi: {
+          title: "7. Hàm (def) và sắp xếp bằng lambda",
+          why: "Trong Pandas, bạn truyền hàm tự viết và lambda vào df.apply(fn) để làm sạch cột hoặc tính các chỉ số riêng.",
+          goal: "Hoàn thành summarize_sales(values) để nó trả về {\"count\": ..., \"total\": ..., \"mean\": ...}, và lưu summarize_sales(sample) vào report.",
+          comments: [
+            "Bài 7: Hàm dùng lại được và lambda",
+            "TODO: Tính mean = round(total / count, 2) và trả về dictionary có \"count\", \"total\", \"mean\""
+          ]
+        },
         starter: `# Module 7: Reusable Functions & Lambdas
 def summarize_sales(values):
     count = len(values)
@@ -2362,6 +2529,15 @@ print("KPI Summary:", report)`,
         title: '8. Capstone Bridge to Pandas: CSV Read & City GroupBy!',
         why: 'Read datasets/sales_2026.csv with csv.DictReader and sum revenue per city! Once you build this in 10 lines of pure Python, Stage 3 Pandas (df.groupby("city")["revenue"].sum()) will make 100% intuitive sense!',
         goal: 'Add int(row["revenue"]) into city_totals[city] inside the loop so Hanoi=1245, HoChiMinh=1800, DaNang=85.',
+        vi: {
+          title: "8. Bài tổng kết, cầu nối đến Pandas: đọc CSV và gộp theo thành phố!",
+          why: "Đọc datasets/sales_2026.csv bằng csv.DictReader và cộng doanh thu của từng thành phố! Khi đã tự viết được bằng 10 dòng Python, bạn sẽ thấy df.groupby(\"city\")[\"revenue\"].sum() trong Pandas rất dễ hiểu!",
+          goal: "Trong vòng lặp, cộng int(row[\"revenue\"]) vào city_totals[city] để có Hanoi=1245, HoChiMinh=1800, DaNang=85.",
+          comments: [
+            "Bài 8, tổng kết: gộp nhóm từ CSV bằng Python thuần -> sẵn sàng cho Pandas!",
+            "TODO: Cộng dồn rev vào city_totals[city] bằng city_totals.get(city, 0) + rev"
+          ]
+        },
         starter: `# Module 8 Capstone: Pure Python CSV GroupBy -> Ready for Pandas!
 import csv
 
@@ -2404,7 +2580,7 @@ print("Revenue by City:", city_totals)`,
     const state = {
       activeModule: 0,
       completedModules: new Set(),
-      drafts: MODULES.map(m => m.starter),
+      drafts: MODULES.map(starterCode),
       env: null,
       replHistory: [],
       replIdx: 0,
@@ -2479,7 +2655,7 @@ print("Revenue by City:", city_totals)`,
       const tableContentEl = document.getElementById('table-preview-content');
 
       if (!state.env) {
-        badge.textContent = '0 variables';
+        badge.textContent = T('{0} variables', 0);
         tableBox.classList.add('hidden');
         return;
       }
@@ -2496,7 +2672,7 @@ print("Revenue by City:", city_totals)`,
         }
       }
 
-      badge.textContent = `${userEntries.length} variable${userEntries.length === 1 ? '' : 's'}`;
+      badge.textContent = T(userEntries.length === 1 ? '{0} variable' : '{0} variables', userEntries.length);
 
       if (candidateTable) {
         const cols = candidateTable.rows[0].keys();
@@ -2505,7 +2681,7 @@ print("Revenue by City:", city_totals)`,
           const tds = cols.map(c => `<td>${escapeHtml(pyStr(r.get(c, '')))}</td>`).join('');
           return `<tr><td class="soft">${idx}</td>${tds}</tr>`;
         }).join('');
-        tableNameEl.textContent = `${candidateTable.name} (${candidateTable.rows.length} rows)`;
+        tableNameEl.textContent = T('{0} ({1} rows)', candidateTable.name, candidateTable.rows.length);
         tableContentEl.innerHTML = `
           <table>
             <thead><tr><th></th>${ths}</tr></thead>
@@ -2518,7 +2694,7 @@ print("Revenue by City:", city_totals)`,
       }
 
       if (userEntries.length === 0) {
-        container.innerHTML = `<p class="soft">Your script made no variables.</p>`;
+        container.innerHTML = `<p class="soft">${T('Your script made no variables.')}</p>`;
         return;
       }
 
@@ -2559,7 +2735,7 @@ print("Revenue by City:", city_totals)`,
         if (lineBuf.length > 0) {
           appendConsole(escapeHtml(lineBuf));
         } else {
-          appendConsole(`<span class="soft">(script finished with no printed output)</span>`);
+          appendConsole(`<span class="soft">${T('(script finished with no printed output)')}</span>`);
         }
 
         state.env = env;
@@ -2573,7 +2749,7 @@ print("Revenue by City:", city_totals)`,
           document.getElementById('progress-badge').textContent = `${state.completedModules.size} / ${MODULES.length}`;
           if (firstTime) {
             appendConsole(
-              `<span class="good">✓ Lesson done: ${escapeHtml(mod.title)}${state.completedModules.size === MODULES.length ? ' (the last one). You are ready for Pandas.' : ''}</span>`, true
+              `<span class="good">${T('✓ Lesson done: {0}', escapeHtml(lessonText(mod).title))}${state.completedModules.size === MODULES.length ? T(' (the last one). You are ready for Pandas.') : ''}</span>`, true
             );
           }
           renderModules();
@@ -2583,7 +2759,7 @@ print("Revenue by City:", city_totals)`,
           const loc = err.line ? ` (line ${err.line})` : '';
           appendConsole(`<span class="err">${escapeHtml(err.pyType)}${loc}: ${escapeHtml(err.message)}</span>`);
           if (err.tip) {
-            appendConsole(`<span class="tip">Tip: ${escapeHtml(err.tip)}</span>`, true);
+            appendConsole(`<span class="tip">${T('Tip: {0}', escapeHtml(tipText(err.tip)))}</span>`, true);
           }
         } else {
           appendConsole(`<span class="err">RuntimeError: ${escapeHtml(err.message)}</span>`);
@@ -2639,13 +2815,13 @@ print("Revenue by City:", city_totals)`,
         if (!state.completedModules.has(mod.id) && mod.verify(state.env, printed)) {
           state.completedModules.add(mod.id);
           document.getElementById('progress-badge').textContent = `${state.completedModules.size} / ${MODULES.length}`;
-          appendConsole(`<span class="good">✓ Lesson done: ${escapeHtml(mod.title)}</span>`, true);
+          appendConsole(`<span class="good">${T('✓ Lesson done: {0}', escapeHtml(lessonText(mod).title))}</span>`, true);
           renderModules();
         }
       } catch (err) {
         if (err instanceof PyError) {
           appendConsole(`<span class="err">${escapeHtml(err.pyType)}: ${escapeHtml(err.message)}</span>`);
-          if (err.tip) appendConsole(`<span class="tip">Tip: ${escapeHtml(err.tip)}</span>`, true);
+          if (err.tip) appendConsole(`<span class="tip">${T('Tip: {0}', escapeHtml(tipText(err.tip)))}</span>`, true);
         } else {
           appendConsole(`<span class="err">${escapeHtml(err.message)}</span>`);
         }
@@ -2677,8 +2853,8 @@ print("Revenue by City:", city_totals)`,
         b.className = active ? 'now' : done ? 'done' : '';
         if (active) b.setAttribute('aria-current', 'step');
         b.textContent = done && !active ? '✓' : m.id + 1;
-        b.setAttribute('aria-label', `Lesson ${m.id + 1}: ${m.title}${done ? ', done' : ''}`);
-        b.title = `Alt+${m.id + 1}: ${m.title}`;
+        b.setAttribute('aria-label', T('Lesson {0}: {1}', m.id + 1, lessonText(m).title.slice(3)) + (done ? T(', done') : ''));
+        b.title = `Alt+${m.id + 1}: ${lessonText(m).title.slice(3)}`;
         b.addEventListener('click', () => selectModule(m.id));
         pillsEl.appendChild(b);
       });
@@ -2686,7 +2862,7 @@ print("Revenue by City:", city_totals)`,
         const b = document.createElement('button');
         b.type = 'button';
         if (m.id === state.activeModule) b.setAttribute('aria-current', 'true');
-        b.innerHTML = `<span>${state.completedModules.has(m.id) ? '✓ ' : ''}${escapeHtml(m.title)}</span><kbd>Alt+${m.id + 1}</kbd>`;
+        b.innerHTML = `<span>${state.completedModules.has(m.id) ? '✓ ' : ''}${escapeHtml(lessonText(m).title)}</span><kbd>Alt+${m.id + 1}</kbd>`;
         b.addEventListener('click', () => selectModule(m.id));
         return b;
       }));
@@ -2695,14 +2871,15 @@ print("Revenue by City:", city_totals)`,
       document.getElementById('next-module').disabled = state.activeModule === MODULES.length - 1;
 
       const mod = MODULES[state.activeModule];
+      const text = lessonText(mod);
       const done = state.completedModules.has(mod.id);
       document.getElementById('module-body').innerHTML = `
-        <h3>${escapeHtml(mod.title)}</h3>
-        <p class="state ${done ? 'done' : ''}">${done ? '✓ Done' : 'Not done yet'}</p>
-        <p>${escapeHtml(mod.why)}</p>
+        <h3>${escapeHtml(text.title)}</h3>
+        <p class="state ${done ? 'done' : ''}">${T(done ? '✓ Done' : 'Not done yet')}</p>
+        <p>${escapeHtml(text.why)}</p>
         <div class="goal">
-          <p><strong>Goal:</strong> ${escapeHtml(mod.goal)}</p>
-          <p class="soft">Press <kbd>Ctrl+Enter</kbd> to run <code>${escapeHtml(mod.filename)}</code>, then try its variables at the <code>&gt;&gt;&gt;</code> prompt.</p>
+          <p><strong>${T('Goal:')}</strong> ${escapeHtml(text.goal)}</p>
+          <p class="soft">${T('Press <kbd>Ctrl+Enter</kbd> to run <code>{0}</code>, then try its variables at the <code>&gt;&gt;&gt;</code> prompt.', mod.filename)}</p>
         </div>
       `;
     }
@@ -2893,7 +3070,7 @@ print("Revenue by City:", city_totals)`,
       editorEl.focus();
     });
     document.getElementById('btn-reset-lesson').addEventListener('click', () => {
-      editorEl.value = MODULES[state.activeModule].starter;
+      editorEl.value = starterCode(MODULES[state.activeModule]);
       state.drafts[state.activeModule] = editorEl.value;
       updateGutter();
       editorEl.setSelectionRange(0, 0);
@@ -2967,10 +3144,9 @@ print("Revenue by City:", city_totals)`,
     }
 
     wins.forEach(win => {
-      const name = win.getAttribute('aria-label');
-      const light = (label, fill, path) => `<button type="button" aria-label="${label} ${name}" title="${label}"><svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="${fill}" stroke="rgba(0,0,0,0.2)"/><path fill="none" stroke="#3b1d00" stroke-width="1.3" d="${path}"/></svg></button>`;
+      const light = (fill, path) => `<button type="button"><svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="${fill}" stroke="rgba(0,0,0,0.2)"/><path fill="none" stroke="#3b1d00" stroke-width="1.3" d="${path}"/></svg></button>`;
       const lights = win.querySelector('.lights');
-      lights.innerHTML = light('Close', '#ff5f57', 'm4 4 5 5M9 4 4 9') + light('Minimise', '#febc2e', 'M3.500 6.500h6') + light('Zoom', '#28c840', 'M6.500 3.500v6M3.500 6.500h6');
+      lights.innerHTML = light('#ff5f57', 'm4 4 5 5M9 4 4 9') + light('#febc2e', 'M3.500 6.500h6') + light('#28c840', 'M6.500 3.500v6M3.500 6.500h6');
       const [close, minimise, zoom] = lights.children;
       close.addEventListener('click', () => hideWindow(win.id));
       minimise.addEventListener('click', () => hideWindow(win.id));
@@ -3001,6 +3177,13 @@ print("Revenue by City:", city_totals)`,
         bar.addEventListener('pointercancel', stop);
       });
     });
+
+    function labelLights() {
+      wins.forEach(win => [...win.querySelectorAll('.lights button')].forEach((b, i) => {
+        b.title = T(['Close', 'Minimise', 'Zoom'][i]);
+        b.setAttribute('aria-label', `${b.title} ${win.getAttribute('aria-label')}`);
+      }));
+    }
 
     dockBtns.forEach(b => b.addEventListener('click', () => {
       openWindow(b.dataset.win);
@@ -3034,12 +3217,11 @@ print("Revenue by City:", city_totals)`,
     menus.forEach(m => m.addEventListener('pointerenter', () => { if (menus.some(o => o.open)) { closeMenus(); m.open = true; } }));
 
     function tick() {
-      document.getElementById('clock').textContent = new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(/,/g, '');
+      document.getElementById('clock').textContent = new Date().toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(/,/g, '');
     }
-    tick();
+    translatePage();
     setInterval(tick, 10000);
 
-    appendConsole(`<span class="soft">Press Run, or Ctrl+Enter in the editor, and the output appears here. The &gt;&gt;&gt; prompt runs one line at a time and remembers the variables from your last run.</span>`, true);
     renderDatasetFiles();
     editorEl.value = state.drafts[0]; // selectModule saves the editor into the draft first
     selectModule(0);
