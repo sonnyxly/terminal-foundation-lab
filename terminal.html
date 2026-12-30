@@ -4,363 +4,376 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>4-Computer Foundation Terminal & Neovim Lab</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --background: #f8fafc;
-      --content: #f1f5f9;
-      --card: #ffffff;
-      --sidebar: #f1f5f9;
-      --border: #cbd5e1;
-      --card-border: #e2e8f0;
-      --foreground: #0f172a;
-      --muted-foreground: #475569;
-      --placeholder: #94a3b8;
-      --code-foreground: #0369a1;
-      --primary: #2563eb;
-      --primary-foreground: #ffffff;
-      --success: #16a34a;
-      --warning: #d97706;
-      --error: #dc2626;
+      color-scheme: light;
+      --background: #ffffff; --content: #f3f3f5; --card: #ffffff; --sidebar: #ececef;
+      --border: #cfcfd4; --card-border: #dfdfe3;
+      --foreground: #1d1d1f; --muted-foreground: #5f5f66; --placeholder: #73737a;
+      --code-foreground: #0a58b8; --primary: #0a62cc; --primary-foreground: #ffffff;
+      --success: #19752f; --warning: #8f5200; --error: #c0232c;
+      --bar: rgba(255, 255, 255, 0.72); --shadow: 0 18px 50px rgba(20, 24, 60, 0.32), 0 2px 8px rgba(20, 24, 60, 0.16);
+      --sky-1: #f6c79c; --sky-2: #d98fb0; --sky-3: #6d86d6; --hill-1: #5b6fc4; --hill-2: #45519f; --hill-3: #2f3778;
     }
     html.dark {
-      --background: #0b1120;
-      --content: #111827;
-      --card: #151e32;
-      --sidebar: #0f172a;
-      --border: #283548;
-      --card-border: #1e293b;
-      --foreground: #e2e8f0;
-      --muted-foreground: #94a3b8;
-      --placeholder: #64748b;
-      --code-foreground: #38bdf8;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      color-scheme: dark;
+      --background: #1c1c1f; --content: #2a2a2e; --card: #242427; --sidebar: #313136;
+      --border: #48484e; --card-border: #3b3b41;
+      --foreground: #f2f2f4; --muted-foreground: #b0b0b8; --placeholder: #92929b;
+      --code-foreground: #8cc4ff; --primary: #66b0ff; --primary-foreground: #071a2e;
+      --success: #62d783; --warning: #ffbd4a; --error: #ff8a80;
+      --bar: rgba(30, 30, 36, 0.72); --shadow: 0 22px 60px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+      --sky-1: #5c3a5e; --sky-2: #33305f; --sky-3: #141a3a; --hill-1: #28306a; --hill-2: #1b2150; --hill-3: #0f1433;
     }
+    * { box-sizing: border-box; }
+    ::selection { background: var(--primary); color: var(--primary-foreground); }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     body {
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0; min-height: 100vh; color: var(--foreground);
+      font: 13px/1.5 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+      background: linear-gradient(to top, var(--sky-1), var(--sky-2) 45%, var(--sky-3)) fixed;
     }
+    h1, h2, h3, p { margin: 0; }
+    code, kbd, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    a { color: var(--primary); }
+    #hills { position: fixed; inset: auto 0 0; width: 100%; height: 58vh; pointer-events: none; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    /* ---- Menu bar ---- */
+    #menubar { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; gap: 2px; min-height: 30px; padding: 0 10px; background: var(--bar); backdrop-filter: blur(24px) saturate(1.6); }
+    #menubar .app { font-weight: 700; padding: 0 10px; }
+    .menu { position: relative; }
+    .menu summary { list-style: none; padding: 4px 10px; border-radius: 5px; cursor: default; user-select: none; }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu summary:hover, .menu[open] summary { background: color-mix(in srgb, var(--foreground) 14%, transparent); }
+    .menu > div { position: absolute; top: calc(100% + 3px); left: 0; min-width: 250px; padding: 5px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+    .menu > div > * { display: flex; justify-content: space-between; gap: 24px; width: 100%; padding: 5px 10px; border: 0; border-radius: 5px; background: none; color: var(--foreground); text-align: left; text-decoration: none; }
+    .menu > div > hr { height: 1px; padding: 0; margin: 5px 10px; width: auto; background: var(--card-border); }
+    .menu > div > :is(a, button):is(:hover, :focus-visible) { background: var(--primary); color: var(--primary-foreground); outline: none; }
+    .menu kbd { opacity: 0.75; }
+    .menu [aria-current] { font-weight: 700; }
+    #menubar .right { margin-left: auto; display: flex; align-items: center; gap: 14px; padding-right: 6px; font-variant-numeric: tabular-nums; }
+
+    /* ---- Windows ---- */
+    .win { display: flex; flex-direction: column; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 11px; box-shadow: var(--shadow); overflow: hidden; }
+    .bar { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; background: var(--content); border-bottom: 1px solid var(--card-border); user-select: none; flex: none; }
+    .bar h1, .bar h2 { font-size: 13px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar .end { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+    .lights { display: flex; gap: 0; margin-left: -4px; }
+    .lights button { width: 20px; height: 24px; padding: 0; border: 0; background: none; display: grid; place-items: center; border-radius: 50%; }
+    .lights svg { width: 13px; height: 13px; display: block; }
+    .lights path { opacity: 0; }
+    .lights:hover path, .lights button:focus-visible path { opacity: 1; }
+    .btn { padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+    .btn:not(:disabled):hover { border-color: var(--primary); }
+    .btn.main { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+    .scroll { overflow-y: auto; min-height: 0; flex: 1; scrollbar-width: thin; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); font: 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: left; }
+    .chip:hover { border-color: var(--primary); }
+
+    /* Missions */
+    #mission-pills { display: flex; gap: 5px; padding: 12px 16px 0; }
+    #mission-pills button { flex: 1; height: 26px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--muted-foreground); font-weight: 600; }
+    #mission-pills button.done { color: var(--success); }
+    #mission-pills button.now { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+    #mission-body { padding: 14px 16px 16px; display: grid; gap: 10px; align-content: start; }
+    #mission-body h3 { font-size: 16px; line-height: 1.3; }
+    #mission-body .state { font-weight: 600; color: var(--warning); }
+    #mission-body .state.done { color: var(--success); }
+    #mission-body .goal { padding: 12px; border-radius: 8px; background: var(--content); display: grid; gap: 8px; }
+    .soft { color: var(--muted-foreground); }
+
+    /* Files */
+    #files-body { display: grid; grid-template-columns: 154px minmax(0, 1fr); flex: 1; min-height: 0; }
+    #places { padding: 10px 8px; background: var(--content); border-right: 1px solid var(--card-border); overflow-y: auto; }
+    #places h3 { font-size: 11px; color: var(--muted-foreground); padding: 0 8px 4px; }
+    #places button, #fs-tree button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 8px; border: 0; border-radius: 6px; background: none; text-align: left; white-space: nowrap; }
+    #places button:hover, #fs-tree button:hover { background: var(--sidebar); }
+    #places button.now { background: var(--sidebar); font-weight: 600; }
+    #fs-tree { padding: 8px; overflow: auto; scrollbar-width: thin; }
+    #fs-tree button.here { background: var(--primary); color: var(--primary-foreground); }
+    #fs-tree .here svg { filter: brightness(0) invert(1); }
+    html.dark #fs-tree .here svg { filter: brightness(0); }
+    #fs-tree button.dot { color: var(--muted-foreground); }
+    #fs-tree svg, #places svg { width: 16px; height: 16px; flex: none; }
+    .foot { flex: none; padding: 6px 14px; border-top: 1px solid var(--card-border); background: var(--content); color: var(--muted-foreground); font-size: 12px; }
+
+    /* Terminal */
+    #shell-tabs { display: flex; flex: none; background: var(--sidebar); border-bottom: 1px solid var(--card-border); overflow-x: auto; scrollbar-width: none; }
+    #shell-tabs button { flex: 1; min-width: max-content; padding: 6px 12px; border: 0; border-right: 1px solid var(--card-border); background: none; color: var(--muted-foreground); }
+    #shell-tabs button:last-child { border-right: 0; }
+    #shell-tabs button:hover { color: var(--foreground); }
+    #shell-tabs button.now { background: var(--background); color: var(--foreground); font-weight: 600; }
+    #shell-tabs button:focus-visible { outline-offset: -3px; }
+    #shell-tabs .nv { color: var(--success); font-weight: 700; }
+    #shell-pane, #nvim-pane { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    #nvim-pane:focus { outline: none; }
+    #terminal-scroll { background: var(--background); padding: 12px 14px; cursor: text; font: 14px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    #terminal-form { display: flex; align-items: center; gap: 9px; }
+    #prompt-label { flex: none; font-weight: 600; color: var(--primary); }
+    #terminal-input { flex: 1; min-width: 0; padding: 2px 0; border: 0; background: none; color: var(--foreground); font: inherit; caret-color: var(--foreground); }
+    #terminal-input:focus, #nvim-cmdline-input:focus { outline: none; }
+    #terminal-input::placeholder { color: var(--placeholder); }
+    #run-btn { display: none; }
+    .tray { flex: none; display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; background: var(--content); border-top: 1px solid var(--card-border); }
+
+    /* Neovim */
+    .nv-line { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 5px 14px; background: var(--content); font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .nv-line > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    #nvim-editor-area { background: var(--background); padding: 8px 0; cursor: text; user-select: none; font: 14px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .nvim-row { display: flex; padding: 0 10px; }
+    .nvim-row.now { background: var(--content); }
+    .nvim-row .num { flex: none; width: 38px; padding-right: 12px; text-align: right; color: var(--muted-foreground); }
+    .nvim-row.now .num { color: var(--primary); font-weight: 700; }
+    .nvim-row .txt { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .nvim-tilde { padding: 0 10px; color: var(--muted-foreground); }
+    .cur { background: var(--primary); color: var(--primary-foreground); }
+    .cur.ins { background: none; color: inherit; box-shadow: -2px 0 0 var(--success); }
+    #nvim-mode-pill { padding: 0 8px; border-radius: 4px; font-weight: 700; color: var(--primary-foreground); background: var(--primary); }
+    #nvim-mode-pill.INSERT { background: var(--success); }
+    #nvim-mode-pill:is(.COMMAND, .SEARCH) { background: var(--warning); }
+    #nvim-cmdline { flex: none; display: flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 14px; background: var(--background); font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    #nvim-cmdline-input { width: 100%; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; }
+    #nvim-status-msg.err { color: var(--error); font-weight: 600; }
+    #nvim-status-msg.ins { color: var(--success); font-weight: 700; }
+
+    /* Cheat sheet */
+    #cheatsheet-panel .scroll { padding: 16px; display: grid; gap: 18px; align-content: start; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .cols h3, #cheatsheet-panel table h3 { font-size: 13px; margin-bottom: 4px; }
+    #cheatsheet-panel table { width: 100%; border-collapse: collapse; text-align: left; }
+    #cheatsheet-panel :is(th, td) { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--card-border); vertical-align: top; }
+    #cheatsheet-panel td:nth-child(2) { color: var(--code-foreground); }
+    .table { overflow-x: auto; }
+
+    /* ---- Dock ---- */
+    #dock { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 900; display: flex; align-items: flex-end; gap: 8px; padding: 7px 10px 9px; background: var(--bar); backdrop-filter: blur(24px) saturate(1.6); border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); border-radius: 18px; }
+    #dock hr { align-self: stretch; width: 1px; margin: 4px 2px; border: 0; background: color-mix(in srgb, var(--foreground) 25%, transparent); }
+    #dock :is(a, button) { position: relative; display: block; width: 48px; height: 48px; padding: 0; border: 0; background: none; border-radius: 11px; transform-origin: bottom; transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    #dock :is(a, button):hover { transform: scale(1.18); }
+    #dock svg { display: block; width: 100%; height: 100%; }
+    #dock span { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); padding: 3px 9px; border-radius: 6px; background: var(--card); color: var(--foreground); border: 1px solid var(--border); font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; }
+    #dock :is(a, button):is(:hover, :focus-visible) span { opacity: 1; }
+    #dock button.open::after { content: ""; position: absolute; bottom: -6px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--foreground); }
+
+    /* ---- Terminal output, used by the simulator's own HTML ---- */
+    .line { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .hidden { display: none !important; }
+    .bg-\[var\(--sidebar\)\] { background: var(--sidebar); }
+    .border { border: 1px solid var(--border); }
+    .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .text-\[var\(--error\)\] { color: var(--error); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--success\)\] { color: var(--success); }
+    .font-bold, .font-semibold { font-weight: 600; }
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; }
+    .font-mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .inline-block { display: inline-block; }
+    .rounded { border-radius: 5px; }
+    .px-1\.5, .px-2 { padding-inline: 8px; }
+    .py-0\.5, .py-1 { padding-block: 3px; }
+    .text-xs { font-size: 13px; }
+    .underline { text-decoration: underline; }
+
+    /* ---- Desktop layout: free windows. Small screens: a simple stack ---- */
+    @media (min-width: 1024px) and (min-height: 620px) {
+      body { height: 100vh; overflow: hidden; }
+      #desktop { position: absolute; inset: 30px 0 0; }
+      .win { position: absolute; transition: opacity 0.2s, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      .win.away { opacity: 0; visibility: hidden; transform: translateY(45vh) scale(0.25); transition: opacity 0.2s, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.28s; }
+      .bar { cursor: default; touch-action: none; }
+      #missions-win { left: 16px; top: 14px; width: clamp(340px, 31vw, 460px); height: calc(57% - 62px); }
+      #files-win { left: 16px; top: calc(57% - 36px); width: clamp(340px, 31vw, 460px); height: calc(43% - 50px); }
+      #terminal-win { left: calc(clamp(340px, 31vw, 460px) + 30px); right: 16px; top: 14px; bottom: 86px; }
+      #cheatsheet-panel { left: 50%; top: 40px; width: min(960px, 90vw); margin-left: calc(min(960px, 90vw) / -2); height: calc(100% - 150px); }
+      .win.zoomed { inset: 6px 8px 84px !important; width: auto !important; height: auto !important; margin: 0 !important; }
+      .win.front .bar { background: var(--sidebar); }
+    }
+    @media (max-width: 1023px), (max-height: 619px) {
+      #desktop { position: relative; display: grid; gap: 14px; padding: 14px 12px 28px; }
+      .lights, #dock, #menubar .wide { display: none; }
+      #cheatsheet-panel.away { display: none; }
+      #terminal-win { height: min(560px, 78vh); }
+      #files-win { height: 340px; }
+      #run-btn { display: block; }
+      #terminal-input { flex: 1 1 180px; font-size: 16px; }
+      #terminal-form { flex-wrap: wrap; }
+      #menubar { padding: 0 4px; }
+      #menubar .app { display: none; }
+      .menu summary { padding: 9px 9px; }
+      .menu > div { position: fixed; top: 44px; left: 8px; right: 8px; }
+      .menu > div > * { padding: 10px; }
+      .chip, .btn { padding: 7px 10px; }
+      #places button, #fs-tree button { padding: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5 min-h-screen">
-  <div class="max-w-7xl mx-auto space-y-4">
+<body>
+  <svg id="hills" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--hill-1)" d="M0 210C180 120 330 90 520 170s330 150 520 60 290-120 400-90v370H0z"/>
+    <path fill="var(--hill-2)" d="M0 330c200-90 380-60 560 10s370 60 520-30 260-90 360-60v270H0z"/>
+    <path fill="var(--hill-3)" d="M0 430c260-70 470-20 700 10s480 0 740-90v170H0z"/>
+  </svg>
 
-    <!-- Multi-Stage Academy Navigation Bar -->
-    <nav class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex flex-wrap items-center gap-2">
-        <a href="./index.html" class="font-semibold text-[var(--primary)] hover:underline mr-1">Home</a>
-        <span class="font-bold text-[var(--muted-foreground)] uppercase tracking-wider mr-1">Learning Path:</span>
-        <a href="./terminal.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
-          1. Terminal &amp; Neovim Lab
-        </a>
-        <span class="text-[var(--muted-foreground)]">→</span>
-        <a href="./python.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--sidebar)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition">
-          2. Python Foundations Lab
-        </a>
-        <span class="text-[var(--muted-foreground)]">→</span>
-        <span class="px-3 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] opacity-75">
-          3. Pandas Data Lab (Next)
-        </span>
+  <!-- Icons shared by the windows and the Dock -->
+  <svg class="sr" aria-hidden="true">
+    <symbol id="i-dir" viewBox="0 0 16 16"><path fill="#4ea3ea" d="M1 4a1.5 1.5 0 0 1 1.5-1.5h3L7 4h6.500A1.500 1.500 0 0 1 15 5.500v6A1.500 1.500 0 0 1 13.500 13h-11A1.500 1.500 0 0 1 1 11.500z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 16 16"><path fill="#fff" stroke="#8a8a92" d="M3.500 1.500h6l3 3v10h-9z"/><path fill="none" stroke="#8a8a92" d="M9.500 1.500v3h3"/></symbol>
+    <symbol id="i-csv" viewBox="0 0 16 16"><path fill="#fff" stroke="#2f8f4e" d="M2.500 2.500h11v11h-11zM2.500 6h11M2.500 9.700h11M6.500 2.500v11"/></symbol>
+    <symbol id="i-py" viewBox="0 0 16 16"><path fill="#fff" stroke="#8a6a10" d="M3.500 1.500h9v13h-9z"/><path fill="none" stroke="#2c68b0" stroke-width="1.400" d="M7 6 5.200 8 7 10M9 6l1.800 2L9 10"/></symbol>
+    <symbol id="i-pc" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.300" d="M2 3h12v8H2zM6 13.500h4M8 11v2.500"/></symbol>
+  </svg>
+
+  <header id="menubar">
+    <span class="app">Terminal</span>
+    <details class="menu" name="menubar"><summary>Computer</summary><div>
+      <div id="menu-computers" style="display:contents"></div>
+      <hr>
+      <button id="btn-clear-term" type="button">Clear the screen <kbd>Ctrl+L</kbd></button>
+      <button id="btn-reset-pc" type="button">Reset this computer’s disk</button>
+    </div></details>
+    <details class="menu" name="menubar"><summary>Go</summary><div>
+      <a href="./index.html">Home</a>
+      <a href="./terminal.html" aria-current="page">Terminal lab</a>
+      <a href="./python.html">Python lab</a>
+      <a href="./cs50p-textbook.html">Eleven Missions textbook</a>
+    </div></details>
+    <details class="menu" name="menubar"><summary>View</summary><div>
+      <button id="btn-theme-toggle" type="button">Switch to light</button>
+      <button id="btn-tidy" type="button">Put windows back</button>
+    </div></details>
+    <details class="menu" name="menubar"><summary>Help</summary><div>
+      <button id="btn-toggle-cheatsheet" type="button">Cheat sheet</button>
+    </div></details>
+    <div class="right">
+      <span><span id="progress-badge">0 / 8</span> missions</span>
+      <span id="clock" class="wide"></span>
+    </div>
+  </header>
+
+  <main id="desktop">
+    <section id="missions-win" class="win" aria-label="Missions">
+      <div class="bar"><div class="lights"></div><h2>Missions</h2>
+        <div class="end"><button id="prev-mission" class="btn" type="button">Back</button><button id="next-mission" class="btn" type="button">Next</button></div>
       </div>
-      <a href="./python.html" class="font-semibold text-[var(--primary)] hover:underline">
-        Go to Stage 2: Python Foundations →
-      </a>
-    </nav>
+      <div class="scroll"><div id="mission-pills"></div><div id="mission-body"></div></div>
+    </section>
 
-    <!-- Header & Roadmap Banner -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div class="space-y-1 min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
-            Stage 1 of 3: 4-Computer Terminal + Neovim Lab
-          </span>
-          <span class="text-xs text-[var(--muted-foreground)]">
-            Next: Stage 2 Python Foundations → Stage 3 Pandas Data Analysis
-          </span>
-        </div>
-        <h1 class="text-base sm:text-lg font-bold tracking-tight">
-          4 Separate Virtual Computers — Terminal &amp; Neovim Simulator
-        </h1>
-        <p class="text-xs text-[var(--muted-foreground)]">
-          Each tab is an <strong>isolated computer</strong> with its own disk, screen, history &amp; <code class="font-mono">nvim</code> session! Switch computers with <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+1..4</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+[</kbd> <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+]</kbd>.
-        </p>
-      </div>
+    <section id="terminal-win" class="win front" aria-label="Terminal">
+      <div class="bar"><div class="lights"></div><h1 id="term-title"></h1></div>
+      <div id="shell-tabs"></div>
 
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <div class="px-3 py-1.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] text-xs font-medium">
-          Progress: <span id="progress-badge" class="font-bold text-[var(--primary)]">0 / 8</span> missions
+      <div id="shell-pane">
+        <div id="terminal-scroll" class="scroll">
+          <div id="terminal-viewport"></div>
+          <form id="terminal-form">
+            <label id="prompt-label" for="terminal-input"></label>
+            <input id="terminal-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type a command" />
+            <button id="run-btn" type="submit" class="btn main">Run</button>
+          </form>
         </div>
-        <button id="btn-toggle-cheatsheet" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs font-medium transition">
-          Rosetta &amp; Neovim Sheet
-        </button>
-        <button id="btn-reset-pc" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs text-[var(--muted-foreground)] transition" title="Reset only the currently selected computer's disk">
-          Reset This PC
-        </button>
-        <button id="btn-theme-toggle" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs font-medium transition" title="Toggle Dark / Light mode">
-          ☀️ Light
-        </button>
-      </div>
-    </header>
-
-    <!-- Collapsible Rosetta Stone + Neovim + Multi-Computer Cheat Sheet -->
-    <section id="cheatsheet-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold">4-Computer Lab Guide: Rosetta Stone, Shortcuts &amp; Neovim</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            Every terminal tab is a separate machine on virtual LAN <code class="font-mono">10.0.0.x</code>. Files created on one computer do <strong>not</strong> appear on the others unless you copy them across the network with <code class="font-mono">scp</code>!
-          </p>
-        </div>
-        <button id="btn-close-cheatsheet" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs">Close</button>
+        <div class="tray"><span class="soft">Try</span><div id="quick-chips" class="chips"></div></div>
       </div>
 
-      <!-- Keyboard Shortcuts, Network & Neovim Quick Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] space-y-1.5">
-          <div class="font-bold text-[var(--primary)]">⌨️ Switch Computers</div>
-          <div><code class="font-mono">Alt + 1</code> — PC 1: <strong>win-laptop</strong> (Git Bash)</div>
-          <div><code class="font-mono">Alt + 2</code> — PC 2: <strong>ubuntu-vm</strong> (Linux bash)</div>
-          <div><code class="font-mono">Alt + 3</code> — PC 3: <strong>macbook-pro</strong> (iTerm2 zsh)</div>
-          <div><code class="font-mono">Alt + 4</code> — PC 4: <strong>win-workstation</strong> (PowerShell)</div>
-          <div><code class="font-mono">Alt + [ / ]</code> (or <code class="font-mono">Alt + ← / →</code>) — Cycle PCs</div>
+      <div id="nvim-pane" class="hidden" tabindex="0">
+        <div class="nv-line">
+          <div><strong>NVIM</strong><span id="nvim-host-pill" class="soft"></span><span id="nvim-tab-filename"></span></div>
+          <div>
+            <button type="button" data-nvim-action="insert" class="btn">i Insert</button>
+            <button type="button" data-nvim-action="normal" class="btn">Esc Normal</button>
+            <button type="button" data-nvim-action="wq" class="btn main">:wq Save and quit</button>
+            <button type="button" data-nvim-action="q!" class="btn">:q! Quit</button>
+          </div>
         </div>
-        <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] space-y-1.5">
-          <div class="font-bold text-[var(--success)]">🟢 Neovim (<code class="font-mono">nvim &lt;file&gt;</code>)</div>
-          <div><code class="font-mono">h j k l</code> / Arrows — Move in <strong>NORMAL</strong> mode</div>
-          <div><code class="font-mono">i / a / o</code> — Enter <strong>INSERT</strong> mode</div>
-          <div><code class="font-mono">Esc</code> — Back to <strong>NORMAL</strong> mode</div>
-          <div><code class="font-mono">dd</code> del line · <code class="font-mono">yy / p</code> copy/paste · <code class="font-mono">u</code> undo</div>
-          <div><code class="font-mono">:w</code> save · <code class="font-mono">:wq</code> save&amp;quit · <code class="font-mono">:q!</code> force quit</div>
+        <div id="nvim-editor-area" class="scroll"></div>
+        <div class="nv-line">
+          <div><span id="nvim-mode-pill">NORMAL</span><span id="nvim-status-file"></span><span id="nvim-status-dirty"></span></div>
+          <div class="soft"><span id="nvim-pending-keys"></span><span id="nvim-filetype">python</span><span id="nvim-cursor-pos">1:1</span></div>
         </div>
-        <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] space-y-1.5">
-          <div class="font-bold text-[var(--warning)]">🌐 Bonus Multi-PC Commands</div>
-          <div><code class="font-mono">hostname</code> — Print this computer's name</div>
-          <div><code class="font-mono">ip a</code> / <code class="font-mono">ifconfig</code> / <code class="font-mono">ipconfig</code> — Check LAN IP</div>
-          <div><code class="font-mono">ping ubuntu-vm</code> (or <code class="font-mono">ping 10.0.0.12</code>)</div>
-          <div><code class="font-mono">scp file.py ubuntu-vm:~/</code> — Copy a file from this computer to another computer!</div>
+        <div id="nvim-cmdline">
+          <span id="nvim-cmdline-prefix" class="hidden">:</span>
+          <input id="nvim-cmdline-input" class="hidden" type="text" aria-label="Neovim command" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <span id="nvim-status-msg"></span>
         </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-              <th class="py-2 pr-3 font-semibold">Action</th>
-              <th class="py-2 px-3 font-semibold">Git Bash / Linux / macOS iTerm</th>
-              <th class="py-2 px-3 font-semibold">Windows PowerShell (Native)</th>
-              <th class="py-2 pl-3 font-semibold">PowerShell Alias &amp; Trap Alert</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-[var(--card-border)] font-mono">
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Print current folder</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">pwd</td>
-              <td class="py-2 px-3">Get-Location</td>
-              <td class="py-2 pl-3 font-sans"><code class="font-mono">pwd</code> works as alias</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">List files (normal / hidden)</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">ls &nbsp;/&nbsp; ls -la</td>
-              <td class="py-2 px-3">Get-ChildItem &nbsp;/&nbsp; Get-ChildItem -Force</td>
-              <td class="py-2 pl-3 font-sans"><code class="font-mono">ls</code> works, <span class="text-[var(--warning)] font-semibold">ls -la fails!</span> Use <code class="font-mono">ls -Force</code></td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Move into folder / up / home</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">cd dir &nbsp;/&nbsp; cd .. &nbsp;/&nbsp; cd ~</td>
-              <td class="py-2 px-3">Set-Location dir</td>
-              <td class="py-2 pl-3 font-sans"><code class="font-mono">cd dir</code>, <code class="font-mono">cd ..</code>, <code class="font-mono">cd ~</code> all work</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Create an empty file</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">touch script.py</td>
-              <td class="py-2 px-3">New-Item script.py</td>
-              <td class="py-2 pl-3 font-sans"><span class="text-[var(--error)] font-semibold">Trap: touch does NOT exist!</span> Use <code class="font-mono">ni</code> / <code class="font-mono">New-Item</code></td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Edit file in Neovim</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">nvim script.py</td>
-              <td class="py-2 px-3">nvim script.py</td>
-              <td class="py-2 pl-3 font-sans">Each computer runs its own independent <code class="font-mono">nvim</code> process!</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Preview first / last N rows</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">head -n 3 file &nbsp;/&nbsp; tail -n 3 file</td>
-              <td class="py-2 px-3">Get-Content file -TotalCount 3 &nbsp;/&nbsp; -Tail 3</td>
-              <td class="py-2 pl-3 font-sans"><span class="text-[var(--warning)] font-semibold">head / tail not built-in</span> on PowerShell</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Search text inside a file</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">grep "Hanoi" sales.csv</td>
-              <td class="py-2 px-3">Select-String "Hanoi" sales.csv</td>
-              <td class="py-2 pl-3 font-sans">Use <code class="font-mono">sls "Hanoi" sales.csv</code> in PowerShell</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Delete file / folder tree</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">rm file &nbsp;/&nbsp; rm -rf folder</td>
-              <td class="py-2 px-3">Remove-Item file &nbsp;/&nbsp; Remove-Item -Recurse -Force folder</td>
-              <td class="py-2 pl-3 font-sans"><span class="text-[var(--error)] font-semibold">Trap: rm -rf fails!</span> Use <code class="font-mono">rm -Recurse -Force</code></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="tray soft"><span><code>h j k l</code> move, <code>i a o</code> insert, <code>Esc</code> normal, <code>dd</code> delete line, <code>yy p</code> copy and paste, <code>u</code> undo, <code>/word</code> search, <code>:w</code> save, <code>:wq</code> save and quit</span></div>
       </div>
     </section>
 
-    <!-- Main Grid: Left Guided Lessons + Active Computer's Disk | Right Multi-Computer Terminal -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-      <!-- Left Column (5 cols on lg): Guided Missions & Active Computer's Disk Tree -->
-      <div class="lg:col-span-5 space-y-4">
-
-        <!-- Guided Mission Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Guided Foundation Curriculum</span>
-            <div class="flex items-center gap-1">
-              <button id="prev-mission" type="button" class="px-2 py-1 rounded border border-[var(--border)] text-xs disabled:opacity-40">← Prev</button>
-              <button id="next-mission" type="button" class="px-2 py-1 rounded border border-[var(--border)] text-xs disabled:opacity-40">Next →</button>
-            </div>
-          </div>
-
-          <div id="mission-pills" class="flex flex-wrap gap-1.5"></div>
-          <div id="mission-body" class="space-y-2.5 pt-1 border-t border-[var(--card-border)]"></div>
-        </div>
-
-        <!-- Active Computer's Local Hard Drive Explorer -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
-                Local Disk: <span id="disk-hostname" class="text-[var(--primary)] font-mono lowercase"></span>
-              </h2>
-              <p class="text-xs text-[var(--muted-foreground)] truncate">Isolated hard drive for this computer only.</p>
-            </div>
-            <span id="disk-ip-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] shrink-0"></span>
-          </div>
-          <div id="fs-tree" class="font-mono text-xs space-y-1 max-h-64 overflow-y-auto pr-1"></div>
-        </div>
-
+    <section id="files-win" class="win" aria-label="Files">
+      <div class="bar"><div class="lights"></div><h2 id="disk-hostname"></h2><div class="end soft mono" id="disk-ip-badge"></div></div>
+      <div id="files-body">
+        <div id="places"><h3>Computers</h3><div id="places-list"></div></div>
+        <div id="fs-tree"></div>
       </div>
+      <div class="foot">Click an item to put its command in the terminal.</div>
+    </section>
 
-      <!-- Right Column (7 cols on lg): 4 Separate Computer Terminals -->
-      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
-
-        <!-- Computer Selector Tabs -->
-        <div class="bg-[var(--sidebar)] border-b border-[var(--border)] px-3 pt-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div id="shell-tabs" class="flex overflow-x-auto whitespace-nowrap gap-1.5 pb-2"></div>
-          <div class="flex items-center gap-1.5 mb-2">
-            <span class="hidden xl:inline text-xs text-[var(--muted-foreground)] font-mono" title="Cycle computers">Alt+[ / ]</span>
-            <button id="btn-clear-term" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-              Clear
-            </button>
-          </div>
+    <section id="cheatsheet-panel" class="win away" aria-label="Cheat sheet">
+      <div class="bar"><div class="lights"></div><h2>Cheat sheet</h2><div class="end"><button id="btn-close-cheatsheet" class="btn" type="button">Close</button></div></div>
+      <div class="scroll">
+        <p>Every tab is a separate computer on the network <code>10.0.0.x</code>. A file you create on one computer does <strong>not</strong> appear on the others unless you copy it there with <code>scp</code>.</p>
+        <div class="cols">
+          <div><h3>Switch computers</h3>
+            <div><code>Alt+1</code> win-laptop (Git Bash)</div><div><code>Alt+2</code> ubuntu-vm (Linux bash)</div><div><code>Alt+3</code> macbook-pro (macOS zsh)</div><div><code>Alt+4</code> win-workstation (PowerShell)</div><div><code>Alt+[</code> and <code>Alt+]</code> previous and next</div></div>
+          <div><h3>Neovim: <code>nvim &lt;file&gt;</code></h3>
+            <div><code>h j k l</code> or arrows: move</div><div><code>i / a / o</code> start inserting text</div><div><code>Esc</code> back to normal mode</div><div><code>dd</code> delete line, <code>yy / p</code> copy and paste, <code>u</code> undo</div><div><code>:w</code> save, <code>:wq</code> save and quit, <code>:q!</code> quit without saving</div></div>
+          <div><h3>Between computers</h3>
+            <div><code>hostname</code> print this computer’s name</div><div><code>ip a</code> / <code>ifconfig</code> / <code>ipconfig</code> show its address</div><div><code>ping ubuntu-vm</code> check the connection</div><div><code>scp file.py ubuntu-vm:~/</code> copy a file to another computer</div></div>
         </div>
-
-        <!-- Active Computer Hardware & OS Info Bar -->
-        <div id="machine-spec-bar" class="px-4 py-2 bg-[var(--content)] border-b border-[var(--card-border)] text-xs flex flex-wrap items-center justify-between gap-2"></div>
-
-        <!-- STANDARD SHELL PANE -->
-        <div id="shell-pane" class="flex flex-col">
-          <div id="terminal-viewport" class="p-4 font-mono text-xs space-y-2 h-[370px] overflow-y-auto cursor-text bg-[var(--background)]"></div>
-
-          <form id="terminal-form" class="px-4 py-3 bg-[var(--sidebar)] border-t border-[var(--border)] flex items-center gap-2 font-mono text-xs">
-            <span id="prompt-label" class="font-bold text-[var(--primary)] shrink-0 select-none"></span>
-            <input
-              id="terminal-input"
-              type="text"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="Type a command on this computer (e.g. pwd, ls, nvim scripts/hello.py)..."
-              class="w-full min-w-0 bg-transparent text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none text-xs"
-            />
-            <button type="submit" class="px-3 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-sans font-semibold text-xs shrink-0">
-              Run
-            </button>
-          </form>
-
-          <div class="px-4 py-2.5 bg-[var(--card)] border-t border-[var(--card-border)] flex flex-wrap items-center gap-1.5 text-xs">
-            <span class="text-[var(--muted-foreground)] mr-1">Quick insert:</span>
-            <div id="quick-chips" class="flex flex-wrap gap-1.5"></div>
-          </div>
+        <div class="table">
+<table>
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Git Bash / Linux / macOS</th>
+              <th>Windows PowerShell (Native)</th>
+              <th>PowerShell notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Print current folder</td><td class="mono">pwd</td><td class="mono">Get-Location</td><td><code>pwd</code> works as alias</td></tr>
+            <tr><td>List files (normal / hidden)</td><td class="mono">ls &nbsp;/&nbsp; ls -la</td><td class="mono">Get-ChildItem &nbsp;/&nbsp; Get-ChildItem -Force</td><td><code>ls</code> works, <strong>ls -la fails!</strong> Use <code>ls -Force</code></td></tr>
+            <tr><td>Move into folder / up / home</td><td class="mono">cd dir &nbsp;/&nbsp; cd .. &nbsp;/&nbsp; cd ~</td><td class="mono">Set-Location dir</td><td><code>cd dir</code>, <code>cd ..</code>, <code>cd ~</code> all work</td></tr>
+            <tr><td>Create an empty file</td><td class="mono">touch script.py</td><td class="mono">New-Item script.py</td><td><strong>Trap: touch does NOT exist!</strong> Use <code>ni</code> / <code>New-Item</code></td></tr>
+            <tr><td>Edit file in Neovim</td><td class="mono">nvim script.py</td><td class="mono">nvim script.py</td><td>Each computer runs its own independent <code>nvim</code> process!</td></tr>
+            <tr><td>Preview first / last N rows</td><td class="mono">head -n 3 file &nbsp;/&nbsp; tail -n 3 file</td><td class="mono">Get-Content file -TotalCount 3 &nbsp;/&nbsp; -Tail 3</td><td><strong>head / tail not built-in</strong> on PowerShell</td></tr>
+            <tr><td>Search text inside a file</td><td class="mono">grep "Hanoi" sales.csv</td><td class="mono">Select-String "Hanoi" sales.csv</td><td>Use <code>sls "Hanoi" sales.csv</code> in PowerShell</td></tr>
+            <tr><td>Delete file / folder tree</td><td class="mono">rm file &nbsp;/&nbsp; rm -rf folder</td><td class="mono">Remove-Item file &nbsp;/&nbsp; Remove-Item -Recurse -Force folder</td><td><strong>Trap: rm -rf fails!</strong> Use <code>rm -Recurse -Force</code></td></tr>
+          </tbody>
+        </table>
         </div>
-
-        <!-- NEOVIM MODAL EDITOR PANE (Independent per computer!) -->
-        <div id="nvim-pane" class="hidden flex-col focus:outline-none" tabindex="0">
-          <div class="px-3 py-1.5 bg-[var(--sidebar)] border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs font-mono">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="font-bold text-[var(--success)]">NVIM v0.10</span>
-              <span id="nvim-host-pill" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></span>
-              <span id="nvim-tab-filename" class="truncate text-[var(--foreground)]"></span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0 font-sans">
-              <button type="button" data-nvim-action="insert" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs hover:border-[var(--primary)]">i Insert</button>
-              <button type="button" data-nvim-action="normal" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs hover:border-[var(--primary)]">Esc Normal</button>
-              <button type="button" data-nvim-action="wq" class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">:wq Save &amp; Quit</button>
-              <button type="button" data-nvim-action="q!" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--error)]">:q! Quit</button>
-            </div>
-          </div>
-
-          <div id="nvim-editor-area" class="h-[340px] overflow-y-auto bg-[var(--background)] font-mono text-xs py-2 select-none cursor-text"></div>
-
-          <div class="px-3 py-1 bg-[var(--sidebar)] border-t border-[var(--border)] flex items-center justify-between gap-2 font-mono text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="nvim-mode-pill" class="px-2 py-0.5 rounded font-bold text-xs">NORMAL</span>
-              <span id="nvim-status-file" class="truncate font-semibold"></span>
-              <span id="nvim-status-dirty" class="text-[var(--warning)] font-bold"></span>
-            </div>
-            <div class="flex items-center gap-3 shrink-0 text-[var(--muted-foreground)]">
-              <span id="nvim-pending-keys" class="text-[var(--primary)] font-bold"></span>
-              <span id="nvim-filetype">python</span>
-              <span id="nvim-cursor-pos">1:1</span>
-            </div>
-          </div>
-
-          <div class="px-3 py-1.5 bg-[var(--background)] border-t border-[var(--card-border)] font-mono text-xs flex items-center gap-1 min-h-[32px]">
-            <span id="nvim-cmdline-prefix" class="font-bold text-[var(--primary)] hidden">:</span>
-            <input
-              id="nvim-cmdline-input"
-              type="text"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              class="hidden w-full bg-transparent text-[var(--foreground)] focus:outline-none font-mono text-xs"
-            />
-            <span id="nvim-status-msg" class="text-xs truncate"></span>
-          </div>
-
-          <div class="px-3 py-2 bg-[var(--card)] border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span><strong class="text-[var(--foreground)]">Keys:</strong> <code class="font-mono">h j k l</code> move</span>
-            <span><code class="font-mono">i / a / o</code> insert</span>
-            <span><code class="font-mono">Esc</code> normal</span>
-            <span><code class="font-mono">dd</code> del line</span>
-            <span><code class="font-mono">yy / p</code> copy/paste</span>
-            <span><code class="font-mono">u</code> undo</span>
-            <span><code class="font-mono">/word</code> search</span>
-            <span><code class="font-mono">:w</code> save · <code class="font-mono">:wq</code> save&amp;exit · <code class="font-mono">:q!</code> force exit</span>
-          </div>
-        </div>
-
       </div>
+    </section>
+  </main>
 
-    </div>
-  </div>
+  <nav id="dock" aria-label="Dock">
+    <button type="button" data-win="files-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#e9f3fd"/><path fill="#4ea3ea" d="M9 16a3 3 0 0 1 3-3h8l4 4h12a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"/><path fill="#8ac6f7" d="M9 22h30v11a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"/></svg><span>Files</span></button>
+    <button type="button" data-win="terminal-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17171a"/><rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#6a6a72"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m12 15 8 8-8 8M24 32h11"/></svg><span>Terminal</span></button>
+    <button type="button" data-win="missions-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff"/><path stroke="#c9c9cf" stroke-width="2.500" stroke-linecap="round" d="M22 15h15M22 24h15M22 33h15"/><circle cx="13" cy="15" r="3.500" fill="#2f8f4e"/><circle cx="13" cy="24" r="3.500" fill="#e08a1e"/><circle cx="13" cy="33" r="3.500" fill="#3b7de0"/></svg><span>Missions</span></button>
+    <button type="button" data-win="cheatsheet-panel"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#f2b632"/><path fill="none" stroke="#3a2a00" stroke-width="3.500" stroke-linecap="round" d="M18 19a6 6 0 1 1 9 5.200c-2 1.200-3 2.300-3 4.800"/><circle cx="24" cy="35.500" r="2.300" fill="#3a2a00"/></svg><span>Cheat sheet</span></button>
+    <hr>
+    <a href="./python.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#2c5c96"/><path fill="none" stroke="#ffd65c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" d="m18 15-8 9 8 9M30 15l8 9-8 9"/></svg><span>Python lab</span></a>
+    <a href="./cs50p-textbook.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#23263a"/><circle cx="24" cy="24" r="13" fill="#e4e2dc"/><circle cx="19" cy="20" r="3" fill="#b9b6ad"/><circle cx="28" cy="28" r="4" fill="#b9b6ad"/><circle cx="29" cy="17" r="1.800" fill="#b9b6ad"/></svg><span>Eleven Missions</span></a>
+    <a href="./index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fdfcf9"/><path fill="none" stroke="#1d5fc4" stroke-width="3" stroke-linejoin="round" d="M12 23 24 12l12 11v13H12zM21 36v-8h6v8"/></svg><span>Home</span></a>
+  </nav>
 
   <script>
     // Theme Switcher for Standalone Browser / GitHub Pages (persisted across stages)
     const themeBtn = document.getElementById('btn-theme-toggle');
     if (localStorage.getItem('lab-theme') === 'light') {
       document.documentElement.classList.remove('dark');
-      themeBtn.textContent = '🌙 Dark';
+      themeBtn.textContent = 'Switch to dark';
     }
     themeBtn.addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('lab-theme', isDark ? 'dark' : 'light');
-      themeBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      themeBtn.textContent = isDark ? 'Switch to light' : 'Switch to dark';
     });
 
     // =========================================================================
@@ -380,7 +393,6 @@
         homePrefix: '/c/Users/admin',
         sep: '/',
         isPosix: true,
-        specNote: '<strong>PC 1 · win-laptop (10.0.0.11):</strong> Separate Windows laptop running <strong>Git Bash</strong> (<code class="font-mono">/c/Users/admin</code>). POSIX commands + <code class="font-mono">nvim</code> + <code class="font-mono">scp</code>.',
         chips: ['pwd', 'ls -la', 'nvim scripts/hello.py', 'cd datasets', 'head -n 3 sales_2026.csv', 'scp notes.md ubuntu-vm:~/']
       },
       linux: {
@@ -394,7 +406,6 @@
         homePrefix: '/home/admin',
         sep: '/',
         isPosix: true,
-        specNote: '<strong>PC 2 · ubuntu-vm (10.0.0.12):</strong> Separate Linux cloud VM (<code class="font-mono">/home/admin</code>). Completely independent disk &amp; <code class="font-mono">nvim</code> process!',
         chips: ['pwd', 'ls -la', 'hostname', 'nvim scripts/hello.py', 'grep "Hanoi" datasets/sales_2026.csv', 'python scripts/hello.py']
       },
       mac: {
@@ -408,7 +419,6 @@
         homePrefix: '/Users/admin',
         sep: '/',
         isPosix: true,
-        specNote: '<strong>PC 3 · macbook-pro (10.0.0.13):</strong> Separate Apple Silicon MacBook running <strong>iTerm2 zsh</strong> (<code class="font-mono">/Users/admin</code>).',
         chips: ['pwd', 'ls -la', 'nvim notes.md', 'tail -n 3 datasets/sales_2026.csv', 'open .', 'ping 10.0.0.12']
       },
       powershell: {
@@ -422,7 +432,6 @@
         homePrefix: 'C:\\Users\\admin',
         sep: '\\',
         isPosix: false,
-        specNote: '<strong>PC 4 · win-workstation (10.0.0.14):</strong> Separate Windows desktop running <strong>PowerShell</strong> (<code class="font-mono">C:\\Users\\admin</code>). Verb-Noun cmdlets + <code class="font-mono">nvim</code>.',
         chips: ['Get-Location', 'Get-ChildItem -Force', 'nvim scripts\\hello.py', 'New-Item test.py', 'Get-Content datasets\\sales_2026.csv -TotalCount 3', 'ipconfig']
       }
     };
@@ -605,7 +614,7 @@
       {
         id: 2,
         title: '3. Build a Python Project Folder',
-        why: 'Notice how creating a folder on one computer updates only that computer\'s Local Disk tree on the left!',
+        why: 'Notice how creating a folder on one computer updates only that computer\'s list in the Files window!',
         goalText: 'Create a new folder (e.g., mkdir python_lab) on the active computer.',
         hints: {
           posix: ['mkdir python_lab'],
@@ -788,6 +797,7 @@
     // 4. TERMINAL SCREEN & COMPUTER SWITCHING
     // =========================================================================
     const viewportEl = document.getElementById('terminal-viewport');
+    const scrollEl = document.getElementById('terminal-scroll');
     const inputEl = document.getElementById('terminal-input');
     const shellPaneEl = document.getElementById('shell-pane');
     const nvimPaneEl = document.getElementById('nvim-pane');
@@ -823,20 +833,20 @@
       mach.logs.push(html);
       if (shellKey === state.shell) {
         const div = document.createElement('div');
-        div.className = 'whitespace-pre-wrap break-words leading-relaxed';
+        div.className = 'line';
         div.innerHTML = html;
         viewportEl.appendChild(div);
-        viewportEl.scrollTop = viewportEl.scrollHeight;
-        mach.scrollTop = viewportEl.scrollTop;
+        scrollEl.scrollTop = scrollEl.scrollHeight;
+        mach.scrollTop = scrollEl.scrollTop;
       }
     }
 
     function renderActiveViewport() {
       const mach = M();
       viewportEl.innerHTML = mach.logs
-        .map(html => `<div class="whitespace-pre-wrap break-words leading-relaxed">${html}</div>`)
+        .map(html => `<div class="line">${html}</div>`)
         .join('');
-      viewportEl.scrollTop = mach.scrollTop || viewportEl.scrollHeight;
+      scrollEl.scrollTop = mach.scrollTop || scrollEl.scrollHeight;
     }
 
     function appendTutorTip(text) {
@@ -851,7 +861,6 @@
       if (nv.active) {
         shellPaneEl.classList.add('hidden');
         nvimPaneEl.classList.remove('hidden');
-        nvimPaneEl.classList.add('flex');
         if (nv.mode === 'COMMAND' || nv.mode === 'SEARCH') {
           nvimCmdPrefix.textContent = nv.cmdPrefix;
           nvimCmdPrefix.classList.remove('hidden');
@@ -869,12 +878,27 @@
         }
       } else {
         nvimPaneEl.classList.add('hidden');
-        nvimPaneEl.classList.remove('flex');
         shellPaneEl.classList.remove('hidden');
         renderActiveViewport();
         inputEl.value = mach.inputDraft || '';
         if (focusTarget) inputEl.focus();
       }
+    }
+
+    // Put a suggested command on the input line (from a chip, a mission or the Files window).
+    function suggestCommand(cmdStr) {
+      const mach = M();
+      openWindow('terminal-win');
+      if (mach.nvim.active) {
+        mach.nvim.statusMsg = `Exit Neovim on ${mach.spec.hostname} (:wq or :q!) or switch to another PC (Alt+1..4)`;
+        mach.nvim.statusIsError = true;
+        renderNvim();
+        nvimPaneEl.focus();
+        return;
+      }
+      inputEl.value = cmdStr;
+      mach.inputDraft = cmdStr;
+      inputEl.focus();
     }
 
     function switchShell(nextShell) {
@@ -887,7 +911,7 @@
         }
       } else {
         prevMach.inputDraft = inputEl.value;
-        prevMach.scrollTop = viewportEl.scrollTop;
+        prevMach.scrollTop = scrollEl.scrollTop;
       }
 
       state.shell = nextShell;
@@ -1199,51 +1223,37 @@
 
       const pill = document.getElementById('nvim-mode-pill');
       pill.textContent = nv.mode === 'SEARCH' ? 'SEARCH' : nv.mode;
-      if (nv.mode === 'INSERT') {
-        pill.className = 'px-2 py-0.5 rounded font-bold text-xs bg-[var(--success)] text-[var(--primary-foreground)]';
-      } else if (nv.mode === 'COMMAND' || nv.mode === 'SEARCH') {
-        pill.className = 'px-2 py-0.5 rounded font-bold text-xs bg-[var(--warning)] text-[var(--primary-foreground)]';
-      } else {
-        pill.className = 'px-2 py-0.5 rounded font-bold text-xs bg-[var(--primary)] text-[var(--primary-foreground)]';
-      }
+      pill.className = nv.mode;
 
       nvimStatusMsg.textContent = nv.mode === 'INSERT' ? '-- INSERT --' : nv.statusMsg;
-      nvimStatusMsg.className = `text-xs truncate ${
-        nv.statusIsError && nv.mode !== 'INSERT'
-          ? 'text-[var(--error)] font-semibold'
-          : nv.mode === 'INSERT'
-          ? 'text-[var(--success)] font-bold'
-          : 'text-[var(--muted-foreground)]'
-      }`;
+      nvimStatusMsg.className = nv.mode === 'INSERT' ? 'ins' : nv.statusIsError ? 'err' : 'soft';
 
       const htmlRows = [];
       nv.lines.forEach((line, rIdx) => {
         const isCurrRow = rIdx === nv.row;
         const gutter = nv.showNumbers
-          ? `<span class="w-9 shrink-0 text-right pr-3 select-none ${isCurrRow ? 'text-[var(--primary)] font-bold' : 'text-[var(--muted-foreground)]'}">${rIdx + 1}</span>`
-          : `<span class="w-3 shrink-0"></span>`;
+          ? `<span class="num">${rIdx + 1}</span>`
+          : '';
 
         let lineHtml = '';
         if (isCurrRow) {
           const before = escapeHtml(line.slice(0, nv.col));
           const charUnder = nv.col < line.length ? escapeHtml(line[nv.col]) : '&nbsp;';
           const after = nv.col < line.length ? escapeHtml(line.slice(nv.col + 1)) : '';
-          const cursorStyle = nv.mode === 'INSERT'
-            ? 'border-l-2 border-[var(--success)] bg-[var(--sidebar)]'
-            : 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+          const cursorStyle = nv.mode === 'INSERT' ? 'cur ins' : 'cur';
           lineHtml = `${before}<span id="nvim-active-cursor" class="${cursorStyle}">${charUnder}</span>${after}`;
         } else {
           lineHtml = line.length > 0 ? escapeHtml(line) : '&nbsp;';
         }
 
         htmlRows.push(
-          `<div data-row="${rIdx}" class="nvim-row flex items-start px-2 py-0.5 whitespace-pre ${isCurrRow ? 'bg-[var(--sidebar)]' : ''}">${gutter}<span class="min-w-0 break-all whitespace-pre-wrap">${lineHtml}</span></div>`
+          `<div data-row="${rIdx}" class="nvim-row ${isCurrRow ? 'now' : ''}">${gutter}<span class="txt">${lineHtml}</span></div>`
         );
       });
 
       const tildeCount = Math.max(2, 12 - nv.lines.length);
       for (let i = 0; i < tildeCount; i++) {
-        htmlRows.push(`<div class="px-2 py-0.5 text-[var(--muted-foreground)] opacity-60 select-none">~</div>`);
+        htmlRows.push(`<div class="nvim-tilde">~</div>`);
       }
 
       nvimEditorArea.innerHTML = htmlRows.join('');
@@ -2332,102 +2342,71 @@
     // =========================================================================
     function renderShellUI() {
       const mach = M();
-      const tabsContainer = document.getElementById('shell-tabs');
-      tabsContainer.innerHTML = '';
-
-      SHELL_ORDER.forEach(key => {
-        const comp = state.machines[key];
-        const active = key === state.shell;
-        const hasNvim = comp.nvim.active;
-
+      const makeButton = (key, html) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = active
-          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition flex items-center gap-1.5'
-          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--card-border)] transition flex items-center gap-1.5';
+        btn.innerHTML = html;
+        if (key === state.shell) { btn.className = 'now'; btn.setAttribute('aria-current', 'true'); }
+        btn.addEventListener('click', () => { openWindow('terminal-win'); switchShell(key); });
+        return btn;
+      };
+      const eachComputer = html => SHELL_ORDER.map(key => makeButton(key, html(state.machines[key])));
 
-        const nvimBadge = hasNvim
-          ? `<span class="px-1 rounded text-[10px] font-mono font-bold bg-[var(--success)] text-[var(--primary-foreground)]" title="Neovim is running on ${comp.spec.hostname}">NVIM</span>`
-          : '';
+      document.getElementById('shell-tabs').replaceChildren(...eachComputer(comp =>
+        `${escapeHtml(comp.spec.tabLabel)}${comp.nvim.active ? ' <span class="nv">nvim</span>' : ''}`));
+      document.getElementById('places-list').replaceChildren(...eachComputer(comp =>
+        `<svg aria-hidden="true"><use href="#i-pc"/></svg>${comp.spec.hostname}`));
+      document.getElementById('menu-computers').replaceChildren(...eachComputer(comp =>
+        `<span>${comp.spec.hostname}, ${escapeHtml(comp.spec.tabLabel.replace(/^PC \d: /, ''))}</span> <kbd>${comp.spec.shortcut}</kbd>`));
 
-        btn.innerHTML = `
-          <span>🖥️ ${escapeHtml(comp.spec.tabLabel)}</span>
-          ${nvimBadge}
-          <kbd class="px-1 rounded text-[11px] font-mono opacity-80 border border-current">${comp.spec.shortcut}</kbd>
-        `;
-        btn.addEventListener('click', () => switchShell(key));
-        tabsContainer.appendChild(btn);
-      });
-
-      document.getElementById('machine-spec-bar').innerHTML = `
-        <div class="min-w-0">${mach.spec.specNote}</div>
-        <span class="px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono text-xs shrink-0">
-          LAN: ${mach.spec.ip}
-        </span>
-      `;
+      document.getElementById('term-title').textContent = `admin@${mach.spec.hostname}: ${mach.spec.osName}`;
       document.getElementById('prompt-label').textContent = getPromptText();
 
-      const chipsContainer = document.getElementById('quick-chips');
-      chipsContainer.innerHTML = '';
-      mach.spec.chips.forEach(cmdStr => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--sidebar)] hover:border-[var(--primary)] font-mono text-xs transition';
-        b.textContent = cmdStr;
-        b.addEventListener('click', () => {
-          inputEl.value = cmdStr;
-          mach.inputDraft = cmdStr;
-          inputEl.focus();
-        });
-        chipsContainer.appendChild(b);
-      });
+      document.getElementById('quick-chips').replaceChildren(...mach.spec.chips.map(commandChip));
+    }
+
+    function commandChip(cmdStr) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = cmdStr;
+      b.addEventListener('click', () => suggestCommand(cmdStr));
+      return b;
     }
 
     function renderFileTree() {
       const mach = M();
       const treeEl = document.getElementById('fs-tree');
-      document.getElementById('disk-hostname').textContent = `${mach.spec.hostname}`;
-      document.getElementById('disk-ip-badge').textContent = `${mach.spec.ip}`;
+      document.getElementById('disk-hostname').textContent = `Files on ${mach.spec.hostname}`;
+      document.getElementById('disk-ip-badge').textContent = mach.spec.ip;
 
-      const lines = [];
-      const isHomeActive = mach.cwd.length === 0;
-      lines.push(
-        `<div class="px-1.5 py-0.5 rounded ${isHomeActive ? 'bg-[var(--sidebar)] font-bold text-[var(--primary)] border border-[var(--card-border)]' : ''}">💽 ${escapeHtml(mach.spec.homePrefix)} ${isHomeActive ? '← (you are here)' : ''}</div>`
-      );
-
-      function walk(node, prefix, segsSoFar) {
-        const names = Object.keys(node.children).sort((a, b) => {
-          const aDir = node.children[a].type === 'dir' ? 0 : 1;
-          const bDir = node.children[b].type === 'dir' ? 0 : 1;
-          return aDir - bDir || a.localeCompare(b);
-        });
-        names.forEach((name, idx) => {
-          const child = node.children[name];
-          const isLast = idx === names.length - 1;
-          const branch = isLast ? '└── ' : '├── ';
-          const childSegs = [...segsSoFar, name];
-          const isHere =
-            child.type === 'dir' &&
-            childSegs.length === mach.cwd.length &&
-            childSegs.every((s, i) => s === mach.cwd[i]);
-
-          const icon = child.type === 'dir' ? '📁' : (name.endsWith('.csv') ? '📊' : (name.endsWith('.py') ? '🐍' : '📄'));
-          const activeClass = isHere
-            ? 'bg-[var(--sidebar)] font-bold text-[var(--primary)] border border-[var(--card-border)]'
-            : (name.startsWith('.') ? 'text-[var(--muted-foreground)]' : '');
-
-          lines.push(
-            `<div class="px-1.5 py-0.5 rounded ${activeClass}">${escapeHtml(prefix + branch)}${icon} ${escapeHtml(name)}${isHere ? ' ← (here)' : ''}</div>`
-          );
-
-          if (child.type === 'dir') {
-            walk(child, prefix + (isLast ? '    ' : '│   '), childSegs);
-          }
-        });
+      const here = mach.cwd.join('/');
+      const rows = [];
+      function addRow(name, node, segs) {
+        const isDir = node.type === 'dir';
+        const isHere = isDir && segs.join('/') === here;
+        const icon = isDir ? 'dir' : name.endsWith('.csv') ? 'csv' : name.endsWith('.py') ? 'py' : 'file';
+        const path = ['~', ...segs].join(mach.spec.sep);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.paddingLeft = `${8 + segs.length * 18}px`;
+        btn.className = isHere ? 'here' : name.startsWith('.') ? 'dot' : '';
+        btn.innerHTML = `<svg aria-hidden="true"><use href="#i-${icon}"/></svg>${escapeHtml(name)}${isHere ? ' (you are here)' : ''}`;
+        btn.addEventListener('click', () => suggestCommand(`${isDir ? 'cd' : 'cat'} ${/\s/.test(path) ? `"${path}"` : path}`));
+        rows.push(btn);
       }
-
-      walk(mach.fs, '', []);
-      treeEl.innerHTML = lines.join('');
+      function walk(node, segs) {
+        Object.keys(node.children)
+          .sort((a, b) => (node.children[a].type === 'dir' ? 0 : 1) - (node.children[b].type === 'dir' ? 0 : 1) || a.localeCompare(b))
+          .forEach(name => {
+            const child = node.children[name];
+            addRow(name, child, [...segs, name]);
+            if (child.type === 'dir') walk(child, [...segs, name]);
+          });
+      }
+      addRow(mach.spec.homePrefix, mach.fs, []);
+      walk(mach.fs, []);
+      treeEl.replaceChildren(...rows);
     }
 
     function evaluateMissions() {
@@ -2460,14 +2439,10 @@
         const active = m.id === state.activeMission;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `px-2.5 py-1 rounded-md text-xs font-semibold border transition ${
-          active
-            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
-            : done
-            ? 'bg-[var(--sidebar)] text-[var(--success)] border-[var(--card-border)]'
-            : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)]'
-        }`;
-        btn.textContent = `${done ? '✓ ' : ''}M${m.id + 1}`;
+        btn.className = active ? 'now' : done ? 'done' : '';
+        btn.setAttribute('aria-label', `Mission ${m.id + 1}${done ? ', completed' : ''}`);
+        if (active) btn.setAttribute('aria-current', 'true');
+        btn.textContent = done ? '✓' : m.id + 1;
         btn.addEventListener('click', () => {
           state.activeMission = m.id;
           renderMissions();
@@ -2487,46 +2462,16 @@
 
       const bodyEl = document.getElementById('mission-body');
       bodyEl.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <h3 class="text-sm font-bold">${escapeHtml(m.title)}</h3>
-          <span class="px-2 py-0.5 rounded text-xs font-semibold shrink-0 ${done ? 'bg-[var(--sidebar)] text-[var(--success)]' : 'bg-[var(--sidebar)] text-[var(--warning)]'}">
-            ${done ? 'Completed' : 'In Progress'}
-          </span>
+        <div><h3>${escapeHtml(m.title)}</h3><span class="state ${done ? 'done' : ''}">${done ? 'Completed' : 'Not done yet'}</span></div>
+        <p>${escapeHtml(m.why)}</p>
+        <div class="goal">
+          <p><strong>Goal:</strong> ${escapeHtml(m.goalText)}</p>
+          <p class="soft">Commands for ${escapeHtml(M().spec.hostname)}. Click one to put it in the terminal.</p>
+          <div class="chips" id="mission-hint-btns"></div>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(m.why)}</p>
-        <div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] space-y-2">
-          <div class="text-xs font-semibold">🎯 Goal: <span class="font-normal">${escapeHtml(m.goalText)}</span></div>
-          <div class="text-xs space-y-1">
-            <div class="text-[var(--muted-foreground)]">Paste into <strong>${escapeHtml(M().spec.hostname)} (${escapeHtml(M().spec.tabLabel)})</strong>:</div>
-            <div class="flex flex-wrap gap-1.5" id="mission-hint-btns"></div>
-          </div>
-          <div class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
-            Compare on <strong>${otherLabel}</strong>: <code class="font-mono text-[var(--code-foreground)]">${escapeHtml(otherHints.join('  →  '))}</code>
-          </div>
-        </div>
+        <p class="soft">On ${otherLabel}: <code>${escapeHtml(otherHints.join('  →  '))}</code></p>
       `;
-
-      const hintContainer = document.getElementById('mission-hint-btns');
-      activeHints.forEach(cmdStr => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-xs font-semibold transition';
-        b.textContent = cmdStr;
-        b.addEventListener('click', () => {
-          const mach = M();
-          if (mach.nvim.active) {
-            mach.nvim.statusMsg = `Exit Neovim on ${mach.spec.hostname} (:wq or :q!) or switch to another PC (Alt+1..4)`;
-            mach.nvim.statusIsError = true;
-            renderNvim();
-            nvimPaneEl.focus();
-            return;
-          }
-          inputEl.value = cmdStr;
-          mach.inputDraft = cmdStr;
-          inputEl.focus();
-        });
-        hintContainer.appendChild(b);
-      });
+      document.getElementById('mission-hint-btns').replaceChildren(...activeHints.map(commandChip));
     }
 
     function afterCommandSync() {
@@ -2554,7 +2499,7 @@
       executeCommand(val);
     });
 
-    viewportEl.addEventListener('click', () => {
+    scrollEl.addEventListener('click', () => {
       if (window.getSelection().toString().length === 0) inputEl.focus();
     });
 
@@ -2633,14 +2578,110 @@
       syncActivePaneVisibility(true);
     });
 
-    const cheatPanel = document.getElementById('cheatsheet-panel');
-    document.getElementById('btn-toggle-cheatsheet').addEventListener('click', () => cheatPanel.classList.toggle('hidden'));
-    document.getElementById('btn-close-cheatsheet').addEventListener('click', () => cheatPanel.classList.add('hidden'));
+    // =========================================================================
+    // 8. DESKTOP: WINDOWS, MENUS, DOCK & CLOCK
+    // =========================================================================
+    const wins = [...document.querySelectorAll('.win')];
+    const dockBtns = [...document.querySelectorAll('#dock [data-win]')];
+    const isDesktop = matchMedia('(min-width: 1024px) and (min-height: 620px)');
+    let topZ = 10;
+
+    function syncDock() {
+      dockBtns.forEach(b => b.classList.toggle('open', !document.getElementById(b.dataset.win).classList.contains('away')));
+    }
+
+    function openWindow(id) {
+      const win = document.getElementById(id);
+      win.classList.remove('away');
+      wins.forEach(w => w.classList.toggle('front', w === win));
+      win.style.zIndex = ++topZ;
+      if (!isDesktop.matches) win.scrollIntoView({ block: 'nearest' });
+      syncDock();
+    }
+
+    function hideWindow(id) {
+      document.getElementById(id).classList.add('away');
+      syncDock();
+    }
+
+    function resetWindow(win) {
+      win.classList.remove('zoomed');
+      win.removeAttribute('style');
+    }
+
+    wins.forEach(win => {
+      const name = win.getAttribute('aria-label');
+      const light = (label, fill, path) => `<button type="button" aria-label="${label} ${name}" title="${label}"><svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="${fill}" stroke="rgba(0,0,0,0.2)"/><path fill="none" stroke="#3b1d00" stroke-width="1.3" d="${path}"/></svg></button>`;
+      const lights = win.querySelector('.lights');
+      lights.innerHTML = light('Close', '#ff5f57', 'm4 4 5 5M9 4 4 9') + light('Minimise', '#febc2e', 'M3.500 6.500h6') + light('Zoom', '#28c840', 'M6.500 3.500v6M3.500 6.500h6');
+      const [close, minimise, zoom] = lights.children;
+      close.addEventListener('click', () => hideWindow(win.id));
+      minimise.addEventListener('click', () => hideWindow(win.id));
+      zoom.addEventListener('click', () => win.classList.toggle('zoomed'));
+
+      win.addEventListener('pointerdown', () => { if (isDesktop.matches) openWindow(win.id); });
+
+      const bar = win.querySelector('.bar');
+      bar.addEventListener('dblclick', e => { if (!e.target.closest('button') && isDesktop.matches) win.classList.toggle('zoomed'); });
+      bar.addEventListener('pointerdown', e => {
+        if (!isDesktop.matches || e.button !== 0 || e.target.closest('button') || win.classList.contains('zoomed')) return;
+        const box = win.getBoundingClientRect(), dx = e.clientX - box.left, dy = e.clientY - box.top;
+        const move = ev => {
+          // Keep part of the title bar on screen so that the window can always be dragged back.
+          const x = Math.min(innerWidth - 90, Math.max(90 - box.width, ev.clientX - dx));
+          const y = Math.min(innerHeight - 130, Math.max(30, ev.clientY - dy));
+          Object.assign(win.style, { left: x + 'px', top: y - 30 + 'px', width: box.width + 'px', height: box.height + 'px', right: 'auto', bottom: 'auto', margin: 0, transition: 'none' });
+        };
+        const stop = () => {
+          win.style.transition = '';
+          bar.removeEventListener('pointermove', move);
+          bar.removeEventListener('pointerup', stop);
+          bar.removeEventListener('pointercancel', stop);
+        };
+        bar.setPointerCapture(e.pointerId);
+        bar.addEventListener('pointermove', move);
+        bar.addEventListener('pointerup', stop);
+        bar.addEventListener('pointercancel', stop);
+      });
+    });
+
+    dockBtns.forEach(b => b.addEventListener('click', () => {
+      openWindow(b.dataset.win);
+      if (b.dataset.win === 'terminal-win') syncActivePaneVisibility(true);
+    }));
+    document.getElementById('btn-tidy').addEventListener('click', () => {
+      wins.forEach(resetWindow);
+      ['missions-win', 'files-win', 'terminal-win'].forEach(openWindow);
+      hideWindow('cheatsheet-panel');
+    });
+    addEventListener('resize', () => {
+      wins.forEach(resetWindow);
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+    });
+
+    document.getElementById('btn-toggle-cheatsheet').addEventListener('click', () => openWindow('cheatsheet-panel'));
+    document.getElementById('btn-close-cheatsheet').addEventListener('click', () => hideWindow('cheatsheet-panel'));
+
+    const menus = [...document.querySelectorAll('.menu')];
+    const closeMenus = () => menus.forEach(m => { m.open = false; });
+    document.addEventListener('click', e => { if (!e.target.closest('.menu summary')) closeMenus(); });
+    document.addEventListener('keydown', e => {
+      const open = menus.find(m => m.open);
+      if (e.key === 'Escape' && open) { closeMenus(); open.querySelector('summary').focus(); }
+    });
+    menus.forEach(m => m.addEventListener('pointerenter', () => { if (menus.some(o => o.open)) { closeMenus(); m.open = true; } }));
+
+    function tick() {
+      document.getElementById('clock').textContent = new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(/,/g, '');
+    }
+    tick();
+    setInterval(tick, 10000);
 
     renderShellUI();
     renderFileTree();
     renderMissions();
-    syncActivePaneVisibility(false);
+    syncDock();
+    syncActivePaneVisibility(isDesktop.matches);
   </script>
 </body>
 </html>
