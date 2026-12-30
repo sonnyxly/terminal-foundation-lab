@@ -3,323 +3,324 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stage 2: Foundation Python Lab — Bridge to Pandas</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Python Foundation Lab</title>
   <style>
     :root {
-      --background: #f8fafc;
-      --content: #f1f5f9;
-      --card: #ffffff;
-      --sidebar: #f1f5f9;
-      --border: #cbd5e1;
-      --card-border: #e2e8f0;
-      --foreground: #0f172a;
-      --muted-foreground: #475569;
-      --placeholder: #94a3b8;
-      --code-foreground: #0369a1;
-      --primary: #2563eb;
-      --primary-foreground: #ffffff;
-      --success: #16a34a;
-      --warning: #d97706;
-      --error: #dc2626;
+      color-scheme: light;
+      --background: #ffffff; --content: #f3f3f5; --card: #ffffff; --sidebar: #ececef;
+      --border: #cfcfd4; --card-border: #dfdfe3;
+      --foreground: #1d1d1f; --muted-foreground: #5f5f66; --placeholder: #73737a;
+      --code-foreground: #0a58b8; --primary: #0a62cc; --primary-foreground: #ffffff;
+      --success: #19752f; --warning: #8f5200; --error: #c0232c;
+      --bar: rgba(255, 255, 255, 0.72); --shadow: 0 18px 50px rgba(20, 24, 60, 0.32), 0 2px 8px rgba(20, 24, 60, 0.16);
+      --sky-1: #f6c79c; --sky-2: #d98fb0; --sky-3: #6d86d6; --hill-1: #5b6fc4; --hill-2: #45519f; --hill-3: #2f3778;
     }
     html.dark {
-      --background: #0b1120;
-      --content: #111827;
-      --card: #151e32;
-      --sidebar: #0f172a;
-      --border: #283548;
-      --card-border: #1e293b;
-      --foreground: #e2e8f0;
-      --muted-foreground: #94a3b8;
-      --placeholder: #64748b;
-      --code-foreground: #38bdf8;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      color-scheme: dark;
+      --background: #1c1c1f; --content: #2a2a2e; --card: #242427; --sidebar: #313136;
+      --border: #48484e; --card-border: #3b3b41;
+      --foreground: #f2f2f4; --muted-foreground: #b0b0b8; --placeholder: #92929b;
+      --code-foreground: #8cc4ff; --primary: #66b0ff; --primary-foreground: #071a2e;
+      --success: #62d783; --warning: #ffbd4a; --error: #ff8a80;
+      --bar: rgba(30, 30, 36, 0.72); --shadow: 0 22px 60px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+      --sky-1: #5c3a5e; --sky-2: #33305f; --sky-3: #141a3a; --hill-1: #28306a; --hill-2: #1b2150; --hill-3: #0f1433;
     }
+    * { box-sizing: border-box; }
+    ::selection { background: var(--primary); color: var(--primary-foreground); }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     body {
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0; min-height: 100vh; color: var(--foreground);
+      font: 13px/1.5 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+      background: linear-gradient(to top, var(--sky-1), var(--sky-2) 45%, var(--sky-3)) fixed;
     }
+    h1, h2, h3, p { margin: 0; }
+    code, kbd, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    a { color: var(--primary); }
+    #hills { position: fixed; inset: auto 0 0; width: 100%; height: 58vh; pointer-events: none; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    /* ---- Menu bar ---- */
+    #menubar { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; gap: 2px; min-height: 30px; padding: 0 10px; background: var(--bar); backdrop-filter: blur(24px) saturate(1.6); }
+    #menubar .app { font-weight: 700; padding: 0 10px; }
+    .menu { position: relative; }
+    .menu summary { list-style: none; padding: 4px 10px; border-radius: 5px; cursor: default; user-select: none; }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu summary:hover, .menu[open] summary { background: color-mix(in srgb, var(--foreground) 14%, transparent); }
+    .menu > div { position: absolute; top: calc(100% + 3px); left: 0; min-width: 250px; padding: 5px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+    .menu > div > * { display: flex; justify-content: space-between; gap: 24px; width: 100%; padding: 5px 10px; border: 0; border-radius: 5px; background: none; color: var(--foreground); text-align: left; text-decoration: none; }
+    .menu > div > hr { height: 1px; padding: 0; margin: 5px 10px; width: auto; background: var(--card-border); }
+    .menu > div > :is(a, button):is(:hover, :focus-visible) { background: var(--primary); color: var(--primary-foreground); outline: none; }
+    #menu-lessons { white-space: nowrap; }
+    .menu kbd { opacity: 0.75; }
+    .menu [aria-current] { font-weight: 700; }
+    #menubar .right { margin-left: auto; display: flex; align-items: center; gap: 14px; padding-right: 6px; font-variant-numeric: tabular-nums; }
+
+    /* ---- Windows ---- */
+    .win { display: flex; flex-direction: column; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 11px; box-shadow: var(--shadow); overflow: hidden; }
+    .bar { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; background: var(--content); border-bottom: 1px solid var(--card-border); user-select: none; flex: none; }
+    .bar h1, .bar h2 { font-size: 13px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar .end { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+    .lights { display: flex; gap: 0; margin-left: -4px; }
+    .lights button { width: 20px; height: 24px; padding: 0; border: 0; background: none; display: grid; place-items: center; border-radius: 50%; }
+    .lights svg { width: 13px; height: 13px; display: block; }
+    .lights path { opacity: 0; }
+    .lights:hover path, .lights button:focus-visible path { opacity: 1; }
+    .btn { padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+    .btn:not(:disabled):hover { border-color: var(--primary); }
+    .btn.main { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+    .scroll { overflow-y: auto; min-height: 0; flex: 1; scrollbar-width: thin; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); font: 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: left; }
+    .chip:hover { border-color: var(--primary); }
+
+    /* Lessons */
+    #module-pills { display: flex; gap: 5px; padding: 12px 16px 0; }
+    #module-pills button { flex: 1; height: 26px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--muted-foreground); font-weight: 600; }
+    #module-pills button.done { color: var(--success); }
+    #module-pills button.now { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+    #module-body { padding: 14px 16px 16px; display: grid; gap: 10px; align-content: start; }
+    #module-body h3 { font-size: 16px; line-height: 1.3; }
+    #module-body .state { font-weight: 600; color: var(--warning); }
+    #module-body .state.done { color: var(--success); }
+    #module-body .goal { padding: 12px; border-radius: 8px; background: var(--content); display: grid; gap: 8px; }
+    .soft { color: var(--muted-foreground); }
+
+    .foot { flex: none; padding: 6px 14px; border-top: 1px solid var(--card-border); background: var(--content); color: var(--muted-foreground); font-size: 12px; }
+
+    /* Editor */
+    #active-filename { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    #nvim-mode-indicator { padding: 0 8px; border-radius: 4px; font: 700 12px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--primary-foreground); background: var(--primary); }
+    #nvim-mode-indicator.INSERT { background: var(--success); }
+    #btn-toggle-nvim[aria-pressed="true"] { border-color: var(--success); color: var(--success); font-weight: 600; }
+    #editor-body { flex: 1; display: flex; min-height: 0; background: var(--background); font: 14px/22px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    #editor-gutter { flex: none; width: 46px; padding: 10px 10px 40px 0; overflow: hidden; text-align: right; color: var(--muted-foreground); user-select: none; }
+    #code-editor { flex: 1; min-width: 0; padding: 10px 12px 10px 6px; border: 0; background: none; color: var(--foreground); font: inherit; white-space: pre; resize: none; tab-size: 4; scrollbar-width: thin; }
+    #nvim-ex-bar { flex: none; display: flex; gap: 4px; padding: 4px 14px; border-top: 1px solid var(--card-border); font: 14px/22px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    #nvim-ex-input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--foreground); font: inherit; }
+    #code-editor:focus, #nvim-ex-input:focus, #repl-input:focus { outline: none; }
+
+    /* Console */
+    #console-scroll { padding: 10px 14px; background: var(--background); cursor: text; font: 14px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .line { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .line.note { font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; }
+    .err { color: var(--error); font-weight: 600; }
+    .tip { color: var(--primary); }
+    .good { color: var(--success); font-weight: 600; }
+    .value { color: var(--code-foreground); }
+    #repl-form { display: flex; align-items: center; gap: 9px; }
+    #repl-form label { color: var(--success); font-weight: 600; }
+    #repl-input { flex: 1; min-width: 0; padding: 2px 0; border: 0; background: none; color: var(--foreground); font: inherit; }
+    #repl-input::placeholder { color: var(--placeholder); }
+    #repl-form button { display: none; }
+
+    /* Variables */
+    .tray { flex: none; display: flex; align-items: baseline; gap: 10px; padding: 8px 14px; background: var(--content); border-top: 1px solid var(--card-border); }
+    #vars-win .scroll { padding: 12px 16px; display: grid; gap: 12px; align-content: start; }
+    #memory-inspector { min-width: 0; }
+    .var { padding: 6px 0; border-bottom: 1px solid var(--card-border); font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    .var:last-child { border-bottom: 0; }
+    .var div { display: flex; justify-content: space-between; gap: 10px; }
+    .var strong { color: var(--primary); overflow-wrap: anywhere; }
+    .var p { overflow-wrap: anywhere; }
+    #table-preview-box { min-width: 0; }
+    #table-preview-content { overflow-x: auto; scrollbar-width: thin; margin-top: 4px; border: 1px solid var(--card-border); border-radius: 6px; }
+    #table-preview-content table { width: 100%; border-collapse: collapse; font: 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: left; white-space: nowrap; }
+    #table-preview-content :is(th, td) { padding: 3px 9px; }
+    #table-preview-content th { background: var(--content); font-weight: 600; }
+    #table-preview-content tr:nth-child(even) td { background: var(--content); }
+    #dataset-preview { flex: none; max-height: 45%; margin: 0; padding: 8px 14px; overflow: auto; border-top: 1px solid var(--card-border); background: var(--background); font: 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+    /* Cheat sheet */
+    #cheatsheet-panel .scroll { padding: 16px; display: grid; gap: 18px; align-content: start; }
+    #cheatsheet-panel table { width: 100%; border-collapse: collapse; text-align: left; }
+    #cheatsheet-panel :is(th, td) { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--card-border); vertical-align: top; }
+    #cheatsheet-panel td.mono { color: var(--code-foreground); }
+    #keys { display: grid; gap: 4px; }
+    #keys h3 { font-size: 13px; }
+    .table { overflow-x: auto; }
+
+    /* ---- Dock ---- */
+    #dock { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 900; display: flex; align-items: flex-end; gap: 8px; padding: 7px 10px 9px; background: var(--bar); backdrop-filter: blur(24px) saturate(1.6); border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); border-radius: 18px; }
+    #dock hr { align-self: stretch; width: 1px; margin: 4px 2px; border: 0; background: color-mix(in srgb, var(--foreground) 25%, transparent); }
+    #dock :is(a, button) { position: relative; display: block; width: 48px; height: 48px; padding: 0; border: 0; background: none; border-radius: 11px; transform-origin: bottom; transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    #dock :is(a, button):hover { transform: scale(1.18); }
+    #dock svg { display: block; width: 100%; height: 100%; }
+    #dock span { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); padding: 3px 9px; border-radius: 6px; background: var(--card); color: var(--foreground); border: 1px solid var(--border); font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; }
+    #dock :is(a, button):is(:hover, :focus-visible) span { opacity: 1; }
+    #dock button.open::after { content: ""; position: absolute; bottom: -6px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--foreground); }
+
+    .hidden { display: none !important; }
+
+    /* ---- Desktop layout: free windows. Small screens: a simple stack ---- */
+    @media (min-width: 1024px) and (min-height: 620px) {
+      body { height: 100vh; overflow: hidden; }
+      #desktop { position: absolute; inset: 30px 0 0; overflow: clip; }
+      .win { position: absolute; transition: opacity 0.2s, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      .win.away { opacity: 0; visibility: hidden; transform: translateY(45vh) scale(0.25); transition: opacity 0.2s, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.28s; }
+      .bar { cursor: default; touch-action: none; }
+      #lessons-win, #vars-win { left: 16px; width: clamp(340px, 31vw, 460px); }
+      #lessons-win { top: 14px; height: calc(52% - 56px); }
+      #vars-win { top: calc(52% - 30px); height: calc(48% - 56px); }
+      #editor-win, #console-win { left: calc(clamp(340px, 31vw, 460px) + 30px); right: 16px; }
+      #editor-win { top: 14px; height: calc(58% - 56px); }
+      #console-win { top: calc(58% - 30px); height: calc(42% - 56px); }
+      #dataset-files-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+      #dataset-files-list .chip { flex: none; }
+      #cheatsheet-panel { left: 50%; top: 40px; width: min(960px, 90vw); margin-left: calc(min(960px, 90vw) / -2); height: calc(100% - 150px); }
+      .win.zoomed { inset: 6px 8px 84px !important; width: auto !important; height: auto !important; margin: 0 !important; }
+      .win.front .bar { background: var(--sidebar); }
+    }
+    @media (max-width: 1023px), (max-height: 619px) {
+      #desktop { position: relative; display: grid; gap: 14px; padding: 14px 12px 28px; }
+      .lights, #dock, #menubar .wide { display: none; }
+      #cheatsheet-panel.away { display: none; }
+      #editor-win { height: 440px; }
+      #editor-win .bar { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; }
+      #editor-win .end { flex-wrap: wrap; margin-left: 0; }
+      #console-win { height: 360px; }
+      #vars-win { max-height: 480px; }
+      #editor-body, #repl-input, #nvim-ex-input { font-size: 16px; }
+      #repl-form button { display: block; }
+      #menubar { padding: 0 4px; }
+      #menubar .app { display: none; }
+      .menu summary { padding: 9px 9px; }
+      .menu > div { position: fixed; top: 44px; left: 8px; right: 8px; }
+      .menu > div > * { padding: 10px; }
+      .chip, .btn { padding: 7px 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5 min-h-screen">
-  <div class="max-w-7xl mx-auto space-y-4">
+<body>
+  <svg id="hills" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--hill-1)" d="M0 210C180 120 330 90 520 170s330 150 520 60 290-120 400-90v370H0z"/>
+    <path fill="var(--hill-2)" d="M0 330c200-90 380-60 560 10s370 60 520-30 260-90 360-60v270H0z"/>
+    <path fill="var(--hill-3)" d="M0 430c260-70 470-20 700 10s480 0 740-90v170H0z"/>
+  </svg>
 
-    <!-- Multi-Stage Academy Navigation Bar -->
-    <nav class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex flex-wrap items-center gap-2">
-        <a href="./index.html" class="font-semibold text-[var(--primary)] hover:underline mr-1">Home</a>
-        <span class="font-bold text-[var(--muted-foreground)] uppercase tracking-wider mr-1">Learning Path:</span>
-        <a href="./terminal.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--sidebar)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition">
-          ✓ 1. Terminal &amp; Neovim Lab
-        </a>
-        <span class="text-[var(--muted-foreground)]">→</span>
-        <a href="./python.html" class="px-3 py-1 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
-          2. Python Foundations Lab
-        </a>
-        <span class="text-[var(--muted-foreground)]">→</span>
-        <span class="px-3 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] opacity-75">
-          3. Pandas Data Lab (Next)
-        </span>
+  <header id="menubar">
+    <span class="app">Python</span>
+    <details class="menu" name="menubar"><summary>Lesson</summary><div id="menu-lessons"></div></details>
+    <details class="menu" name="menubar"><summary>Go</summary><div>
+      <a href="./index.html">Home</a>
+      <a href="./terminal.html">Terminal lab</a>
+      <a href="./python.html" aria-current="page">Python lab</a>
+      <a href="./cs50p-textbook.html">Eleven Missions textbook</a>
+    </div></details>
+    <details class="menu" name="menubar"><summary>View</summary><div>
+      <button id="btn-theme-toggle" type="button">Switch to light</button>
+      <button id="btn-tidy" type="button">Put windows back</button>
+    </div></details>
+    <details class="menu" name="menubar"><summary>Help</summary><div>
+      <button id="btn-toggle-cheatsheet" type="button">Python to Pandas cheat sheet</button>
+      <button id="btn-toggle-keys" type="button">Keyboard shortcuts</button>
+    </div></details>
+    <div class="right">
+      <span><span id="progress-badge">0 / 8</span> lessons</span>
+      <span id="clock" class="wide"></span>
+    </div>
+  </header>
+
+  <main id="desktop">
+    <section id="lessons-win" class="win" aria-label="Lessons">
+      <div class="bar"><div class="lights"></div><h2>Lessons</h2>
+        <div class="end"><button id="prev-module" class="btn" type="button">Back</button><button id="next-module" class="btn" type="button">Next</button></div>
       </div>
-      <a href="./terminal.html" class="font-semibold text-[var(--muted-foreground)] hover:text-[var(--primary)]">
-        ← Back to Stage 1: Terminal Lab
-      </a>
-    </nav>
+      <div class="scroll"><div id="module-pills"></div><div id="module-body"></div></div>
+    </section>
 
-    <!-- Header & Roadmap Banner -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div class="space-y-1 min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--sidebar)] text-[var(--success)] border border-[var(--card-border)]">
-            ✓ Stage 1: Terminal &amp; Neovim
-          </span>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
-            Stage 2 of 3: Python Foundations
-          </span>
-          <span class="text-xs text-[var(--muted-foreground)]">
-            → Next: Stage 3 Pandas Data Analysis
-          </span>
+    <section id="editor-win" class="win front" aria-label="Editor">
+      <div class="bar"><div class="lights"></div><h1 id="active-filename"></h1><span id="nvim-mode-indicator" class="hidden">NORMAL</span>
+        <div class="end">
+          <button id="btn-toggle-nvim" class="btn" type="button" aria-pressed="false" title="Alt+V">Neovim keys</button>
+          <button id="btn-reset-lesson" class="btn" type="button" title="Bring back this lesson’s starting code">Reset</button>
+          <button id="btn-load-solution" class="btn" type="button" title="Replace your code with a working example">Show example</button>
+          <button id="btn-run-script" class="btn main" type="button" title="Ctrl+Enter">Run</button>
         </div>
-        <h1 class="text-base sm:text-lg font-bold tracking-tight">
-          Interactive Python 3 Foundation Lab (Editor + REPL + Live Memory Inspector)
-        </h1>
-        <p class="text-xs text-[var(--muted-foreground)]">
-          Run scripts with <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Ctrl+Enter</kbd> · Switch lessons with <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+1..8</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+[ / ]</kbd> · Toggle Neovim keys with <kbd class="px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] font-mono">Alt+V</kbd>.
-        </p>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <div class="px-3 py-1.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] text-xs font-medium">
-          Progress: <span id="progress-badge" class="font-bold text-[var(--primary)]">0 / 8</span> modules
-        </div>
-        <button id="btn-toggle-cheatsheet" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs font-medium transition">
-          Python → Pandas Sheet
-        </button>
-        <button id="btn-reset-lesson" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs text-[var(--muted-foreground)] transition" title="Restore starter code for current lesson">
-          Reset Code
-        </button>
-        <button id="btn-theme-toggle" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-90 text-xs font-medium transition" title="Toggle Dark / Light mode">
-          ☀️ Light
-        </button>
+      <div id="editor-body">
+        <div id="editor-gutter" aria-hidden="true">1</div>
+        <textarea id="code-editor" aria-label="Python code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
       </div>
-    </header>
+      <div id="nvim-ex-bar" class="hidden"><span>:</span><input id="nvim-ex-input" type="text" aria-label="Neovim command" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="w runs the script" /></div>
+    </section>
 
-    <!-- Collapsible Python Foundation -> Pandas Bridge Cheat Sheet -->
-    <section id="cheatsheet-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold">Python Foundations → Future Pandas Mental Model</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            Every Python concept in Stage 2 maps directly to how you will manipulate tables in <strong>Stage 3: Pandas</strong>!
-          </p>
-        </div>
-        <button id="btn-close-cheatsheet" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs">Close</button>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-              <th class="py-2 pr-3 font-semibold">Topic</th>
-              <th class="py-2 px-3 font-semibold">Core Python Syntax (Stage 2)</th>
-              <th class="py-2 pl-3 font-semibold">Why It Matters for Pandas (Stage 3)</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-[var(--card-border)] font-mono">
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Variables &amp; f-Strings</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">f"Total: {rev * 1.1:.2f}"</td>
-              <td class="py-2 pl-3 font-sans">Clean metric reporting &amp; column names</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">String Cleaning</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">s.strip().title().replace("$", "")</td>
-              <td class="py-2 pl-3 font-sans">Maps directly to <code class="font-mono">df["col"].str.strip().str.title()</code></td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Lists &amp; Slicing</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">nums[0], nums[-1], nums[1:4]</td>
-              <td class="py-2 pl-3 font-sans">Same slicing syntax as <code class="font-mono">df.iloc[1:4]</code> &amp; Series</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Dictionaries</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">row["city"], row.get("tax", 0)</td>
-              <td class="py-2 pl-3 font-sans"><code class="font-mono">pd.DataFrame(list_of_dicts)</code> builds tables from dicts!</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Loops &amp; Filtering</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">[r for r in rows if r["rev"] &gt; 300]</td>
-              <td class="py-2 pl-3 font-sans">Mental model for boolean masks: <code class="font-mono">df[df["rev"] &gt; 300]</code></td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">Functions &amp; Lambda</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">def clean(x): ... / lambda r: r["rev"]</td>
-              <td class="py-2 pl-3 font-sans">Used inside <code class="font-mono">df["col"].apply(clean)</code></td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-3 font-sans font-medium">CSV &amp; Dict Aggregations</td>
-              <td class="py-2 px-3 text-[var(--code-foreground)]">with open("sales.csv") as f: csv.DictReader(f)</td>
-              <td class="py-2 pl-3 font-sans">Under the hood of <code class="font-mono">pd.read_csv()</code> &amp; <code class="font-mono">df.groupby()</code>!</td>
-            </tr>
-          </tbody>
-        </table>
+    <section id="console-win" class="win" aria-label="Console">
+      <div class="bar"><div class="lights"></div><h2>Console</h2><div class="end"><button id="btn-clear-console" class="btn" type="button">Clear</button></div></div>
+      <div id="console-scroll" class="scroll">
+        <div id="console-output"></div>
+        <form id="repl-form">
+          <label for="repl-input" aria-label="Python prompt">&gt;&gt;&gt;</label>
+          <input id="repl-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type one line, for example 1200 * 1.1" />
+          <button type="submit" class="btn main">Run</button>
+        </form>
       </div>
     </section>
 
-    <!-- Main 12-Column Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-      <!-- Left Column (5 cols): Guided Python Modules + Virtual Data Files + Live Memory Inspector -->
-      <div class="lg:col-span-5 space-y-4">
-
-        <!-- Guided Module Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">8 Foundation Python Modules</span>
-            <div class="flex items-center gap-1">
-              <button id="prev-module" type="button" class="px-2 py-1 rounded border border-[var(--border)] text-xs disabled:opacity-40">← Prev</button>
-              <button id="next-module" type="button" class="px-2 py-1 rounded border border-[var(--border)] text-xs disabled:opacity-40">Next →</button>
-            </div>
-          </div>
-
-          <div id="module-pills" class="flex flex-wrap gap-1.5"></div>
-          <div id="module-body" class="space-y-2.5 pt-2 border-t border-[var(--card-border)]"></div>
+    <section id="vars-win" class="win" aria-label="Variables">
+      <div class="bar"><div class="lights"></div><h2>Variables</h2><div class="end soft" id="var-count-badge">0 variables</div></div>
+      <div class="scroll">
+        <div id="table-preview-box" class="hidden">
+          <p><strong><code id="table-var-name"></code></strong> <span class="soft">as a table, the way Pandas will show it</span></p>
+          <div id="table-preview-content"></div>
         </div>
-
-        <!-- Live Variable Memory & DataFrame-Preview Inspector -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
-                Live Memory &amp; Data Table Inspector
-              </h2>
-              <p class="text-xs text-[var(--muted-foreground)]">
-                Variables in memory after running your script or REPL commands.
-              </p>
-            </div>
-            <span id="var-count-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)]">0 vars</span>
-          </div>
-
-          <!-- Auto Table Preview when a list of dicts exists! -->
-          <div id="table-preview-box" class="hidden p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--primary)] space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-[var(--primary)]">📊 Tabular Preview (<code id="table-var-name" class="font-mono"></code>)</span>
-              <span class="text-[var(--muted-foreground)]">Stage 3 Pandas DataFrame preview!</span>
-            </div>
-            <div id="table-preview-content" class="overflow-x-auto"></div>
-          </div>
-
-          <div id="memory-inspector" class="font-mono text-xs space-y-1.5 max-h-64 overflow-y-auto pr-1">
-            <div class="text-[var(--muted-foreground)] font-sans text-xs">Press <strong>Run Script (Ctrl+Enter)</strong> to inspect live variables here.</div>
-          </div>
-        </div>
-
-        <!-- Virtual Workspace Datasets (Click to view raw CSV) -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Workspace Data Files (for Module 8 &amp; REPL)</h2>
-            <span class="text-xs font-mono text-[var(--muted-foreground)]">open("...")</span>
-          </div>
-          <div id="dataset-files-list" class="flex flex-wrap gap-1.5"></div>
-          <pre id="dataset-preview" class="hidden p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] font-mono text-xs overflow-x-auto whitespace-pre"></pre>
-        </div>
-
+        <div id="memory-inspector"><p class="soft">Run your script and every variable it made shows up here.</p></div>
       </div>
+      <pre id="dataset-preview" class="hidden" tabindex="0" aria-label="File contents"></pre>
+      <div class="tray"><span class="soft">Files</span><div id="dataset-files-list" class="chips"></div></div>
+    </section>
 
-      <!-- Right Column (7 cols): Code Editor (with optional Neovim Mode!) + Output Console & Interactive >>> REPL -->
-      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
-
-        <!-- Editor Top Bar -->
-        <div class="bg-[var(--sidebar)] border-b border-[var(--border)] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xs font-mono font-bold text-[var(--primary)]" id="active-filename">lesson_01_types.py</span>
-            <span id="nvim-mode-indicator" class="hidden px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">NORMAL</span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btn-toggle-nvim" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono transition" title="Toggle Neovim modal keys (Alt+V)">
-              NVIM Keys: OFF (Alt+V)
-            </button>
-            <button id="btn-load-solution" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Fill working example code">
-              Show Example
-            </button>
-            <button id="btn-run-script" type="button" class="px-3 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold transition flex items-center gap-1.5">
-              <span>▶ Run Script</span>
-              <kbd class="px-1 rounded text-[11px] font-mono opacity-85 border border-current">Ctrl+Enter</kbd>
-            </button>
-          </div>
-        </div>
-
-        <!-- Optional Neovim Command Bar (when NVIM Keys: ON and ':' pressed) -->
-        <div id="nvim-ex-bar" class="hidden px-3 py-1 bg-[var(--content)] border-b border-[var(--card-border)] font-mono text-xs items-center gap-1">
-          <span class="font-bold text-[var(--primary)]">:</span>
-          <input id="nvim-ex-input" type="text" autocomplete="off" spellcheck="false" placeholder="w (run & save), wq, set nu..." class="w-full bg-transparent focus:outline-none text-xs font-mono" />
-        </div>
-
-        <!-- Python Code Editor Area with Line Numbers -->
-        <div class="relative flex bg-[var(--background)] border-b border-[var(--border)] h-[280px] overflow-hidden">
-          <div id="editor-gutter" class="w-10 py-3 pr-2 text-right font-mono text-xs text-[var(--muted-foreground)] bg-[var(--sidebar)] border-r border-[var(--card-border)] select-none overflow-hidden leading-5">
-            1
-          </div>
-          <textarea
-            id="code-editor"
-            spellcheck="false"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            class="w-full h-full p-3 bg-transparent text-[var(--foreground)] font-mono text-xs leading-5 resize-none focus:outline-none overflow-y-auto whitespace-pre"
-          ></textarea>
-        </div>
-
-        <!-- Terminal Output + Interactive Python >>> REPL -->
-        <div class="bg-[var(--sidebar)] px-3 py-1.5 border-b border-[var(--card-border)] flex items-center justify-between text-xs">
-          <span class="font-mono font-semibold text-[var(--muted-foreground)]">
-            Terminal Output &amp; Interactive Python 3.12 REPL (<code class="font-mono">&gt;&gt;&gt;</code>)
-          </span>
-          <button id="btn-clear-console" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-            Clear Output
-          </button>
-        </div>
-
-        <div id="console-output" class="p-3.5 font-mono text-xs space-y-1.5 h-[195px] overflow-y-auto bg-[var(--background)] cursor-text"></div>
-
-        <!-- Interactive >>> REPL Form -->
-        <form id="repl-form" class="px-3.5 py-2.5 bg-[var(--sidebar)] border-t border-[var(--border)] flex items-center gap-2 font-mono text-xs">
-          <span class="font-bold text-[var(--success)] shrink-0 select-none">&gt;&gt;&gt;</span>
-          <input
-            id="repl-input"
-            type="text"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder="Try any Python expression live (e.g. type(revenues), len(sales_rows), 1200 * 1.1)..."
-            class="w-full min-w-0 bg-transparent text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none text-xs"
-          />
-          <button type="submit" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-sans font-semibold text-xs shrink-0 hover:border-[var(--primary)]">
-            Eval
-          </button>
-        </form>
-
+    <section id="cheatsheet-panel" class="win away" aria-label="Cheat sheet">
+      <div class="bar"><div class="lights"></div><h2>Cheat sheet</h2><div class="end"><button id="btn-close-cheatsheet" class="btn" type="button">Close</button></div></div>
+      <div class="scroll">
+        <p>Each Python idea here comes back later when you work with tables in Pandas.</p>
+        <div class="table"><table>
+          <thead><tr><th>Topic</th><th>Python</th><th>Where you meet it in Pandas</th></tr></thead>
+          <tbody>
+            <tr><td>Variables &amp; f-Strings</td><td class="mono">f"Total: {rev * 1.1:.2f}"</td><td>Clean metric reporting &amp; column names</td></tr>
+            <tr><td>String Cleaning</td><td class="mono">s.strip().title().replace("$", "")</td><td>Maps directly to <code>df["col"].str.strip().str.title()</code></td></tr>
+            <tr><td>Lists &amp; Slicing</td><td class="mono">nums[0], nums[-1], nums[1:4]</td><td>Same slicing syntax as <code>df.iloc[1:4]</code> &amp; Series</td></tr>
+            <tr><td>Dictionaries</td><td class="mono">row["city"], row.get("tax", 0)</td><td><code>pd.DataFrame(list_of_dicts)</code> builds tables from dicts!</td></tr>
+            <tr><td>Loops &amp; Filtering</td><td class="mono">[r for r in rows if r["rev"] &gt; 300]</td><td>Mental model for boolean masks: <code>df[df["rev"] &gt; 300]</code></td></tr>
+            <tr><td>Functions &amp; Lambda</td><td class="mono">def clean(x): ... / lambda r: r["rev"]</td><td>Used inside <code>df["col"].apply(clean)</code></td></tr>
+            <tr><td>CSV &amp; Dict Aggregations</td><td class="mono">with open("sales.csv") as f: csv.DictReader(f)</td><td>Under the hood of <code>pd.read_csv()</code> &amp; <code>df.groupby()</code>!</td></tr>
+          </tbody>
+        </table></div>
+        <div id="keys"><h3>Keyboard</h3>
+          <div><code>Ctrl+Enter</code> run the script</div>
+          <div><code>Alt+1</code> to <code>Alt+8</code> open a lesson, <code>Alt+[</code> and <code>Alt+]</code> previous and next</div>
+          <div><code>Alt+E</code> go to the editor, <code>Alt+R</code> go to the <code>&gt;&gt;&gt;</code> prompt</div>
+          <div><code>Alt+V</code> turn Neovim keys on or off</div>
+          <div>With Neovim keys on: <code>h j k l</code> move, <code>i a o</code> insert, <code>Esc</code> normal, <code>dd</code> delete line, <code>yy p</code> copy and paste, <code>:w</code> run</div></div>
       </div>
+    </section>
+  </main>
 
-    </div>
-  </div>
+  <nav id="dock" aria-label="Dock">
+    <button type="button" data-win="editor-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#2c5c96"/><path fill="none" stroke="#ffd65c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" d="m18 15-8 9 8 9M30 15l8 9-8 9"/></svg><span>Editor</span></button>
+    <button type="button" data-win="console-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17171a"/><rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#6a6a72"/><path fill="none" stroke="#62d783" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m9 17 7 7-7 7M20 17l7 7-7 7M31 17l7 7-7 7"/></svg><span>Console</span></button>
+    <button type="button" data-win="vars-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#e8f5ec"/><path fill="#fff" stroke="#2f8f4e" stroke-width="2.500" stroke-linejoin="round" d="M11 12h26v24H11zM11 20h26M11 28h26M21 12v24"/></svg><span>Variables</span></button>
+    <button type="button" data-win="lessons-win"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff"/><path stroke="#c9c9cf" stroke-width="2.500" stroke-linecap="round" d="M22 15h15M22 24h15M22 33h15"/><circle cx="13" cy="15" r="3.500" fill="#2f8f4e"/><circle cx="13" cy="24" r="3.500" fill="#e08a1e"/><circle cx="13" cy="33" r="3.500" fill="#3b7de0"/></svg><span>Lessons</span></button>
+    <button type="button" data-win="cheatsheet-panel"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#f2b632"/><path fill="none" stroke="#3a2a00" stroke-width="3.500" stroke-linecap="round" d="M18 19a6 6 0 1 1 9 5.200c-2 1.200-3 2.300-3 4.800"/><circle cx="24" cy="35.500" r="2.300" fill="#3a2a00"/></svg><span>Cheat sheet</span></button>
+    <hr>
+    <a href="./terminal.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#17171a"/><rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#6a6a72"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m12 15 8 8-8 8M24 32h11"/></svg><span>Terminal lab</span></a>
+    <a href="./cs50p-textbook.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#23263a"/><circle cx="24" cy="24" r="13" fill="#e4e2dc"/><circle cx="19" cy="20" r="3" fill="#b9b6ad"/><circle cx="28" cy="28" r="4" fill="#b9b6ad"/><circle cx="29" cy="17" r="1.800" fill="#b9b6ad"/></svg><span>Eleven Missions</span></a>
+    <a href="./index.html"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fdfcf9"/><path fill="none" stroke="#1d5fc4" stroke-width="3" stroke-linejoin="round" d="M12 23 24 12l12 11v13H12zM21 36v-8h6v8"/></svg><span>Home</span></a>
+  </nav>
 
   <script>
     const themeBtn = document.getElementById('btn-theme-toggle');
-    if (localStorage.getItem('lab-theme') === 'light') {
-      document.documentElement.classList.remove('dark');
-      themeBtn.textContent = '🌙 Dark';
+    function setTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      themeBtn.textContent = dark ? 'Switch to light' : 'Switch to dark';
     }
+    setTheme(localStorage.getItem('lab-theme') !== 'light');
     themeBtn.addEventListener('click', () => {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('lab-theme', isDark ? 'dark' : 'light');
-      themeBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      const dark = !document.documentElement.classList.contains('dark');
+      localStorage.setItem('lab-theme', dark ? 'dark' : 'light');
+      setTheme(dark);
     });
     // =========================================================================
     // 1. VIRTUAL WORKSPACE DATA FILES (Shared with Python open() & csv module!)
@@ -2243,7 +2244,7 @@ print("First 3:", first_three, "| Avg:", round(avg_revenue, 2))`,
         id: 3,
         filename: 'lesson_04_dicts.py',
         title: '4. Dictionaries (Key-Value Records)',
-        why: 'In Pandas, pd.DataFrame(orders) turns a list of dictionaries directly into a spreadsheet table! Watch the Tabular Preview on the left light up when you run this.',
+        why: 'In Pandas, pd.DataFrame(orders) turns a list of dictionaries directly into a spreadsheet table! Watch the table appear in the Variables window when you run this.',
         goal: 'Append a 3rd dictionary record (e.g. DaNang with revenue 520) to orders so len(orders) is at least 3.',
         starter: `# Module 4: Dictionaries & Structured Records
 orders = [
@@ -2415,18 +2416,19 @@ print("Revenue by City:", city_totals)`,
     const editorEl = document.getElementById('code-editor');
     const gutterEl = document.getElementById('editor-gutter');
     const consoleEl = document.getElementById('console-output');
+    const scrollEl = document.getElementById('console-scroll');
     const replInputEl = document.getElementById('repl-input');
 
     function escapeHtml(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function appendConsole(html) {
+    function appendConsole(html, note = false) {
       const div = document.createElement('div');
-      div.className = 'whitespace-pre-wrap break-words leading-relaxed';
+      div.className = note ? 'line note' : 'line';
       div.innerHTML = html;
       consoleEl.appendChild(div);
-      consoleEl.scrollTop = consoleEl.scrollHeight;
+      scrollEl.scrollTop = scrollEl.scrollHeight;
     }
 
     function updateGutter() {
@@ -2453,8 +2455,8 @@ print("Revenue by City:", city_totals)`,
       Object.keys(VIRTUAL_FILES).forEach(path => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--sidebar)] hover:border-[var(--primary)] font-mono text-xs transition';
-        btn.textContent = `📄 ${path}`;
+        btn.className = 'chip';
+        btn.textContent = path;
         btn.addEventListener('click', () => {
           if (!previewEl.classList.contains('hidden') && previewEl.dataset.activePath === path) {
             previewEl.classList.add('hidden');
@@ -2477,7 +2479,7 @@ print("Revenue by City:", city_totals)`,
       const tableContentEl = document.getElementById('table-preview-content');
 
       if (!state.env) {
-        badge.textContent = '0 vars';
+        badge.textContent = '0 variables';
         tableBox.classList.add('hidden');
         return;
       }
@@ -2494,19 +2496,19 @@ print("Revenue by City:", city_totals)`,
         }
       }
 
-      badge.textContent = `${userEntries.length} var${userEntries.length === 1 ? '' : 's'}`;
+      badge.textContent = `${userEntries.length} variable${userEntries.length === 1 ? '' : 's'}`;
 
       if (candidateTable) {
         const cols = candidateTable.rows[0].keys();
-        const ths = cols.map(c => `<th class="px-2 py-1 border-b border-[var(--border)] text-left font-semibold">${escapeHtml(c)}</th>`).join('');
+        const ths = cols.map(c => `<th>${escapeHtml(c)}</th>`).join('');
         const trs = candidateTable.rows.slice(0, 8).map((r, idx) => {
-          const tds = cols.map(c => `<td class="px-2 py-1 border-b border-[var(--card-border)]">${escapeHtml(pyStr(r.get(c, '')))}</td>`).join('');
-          return `<tr><td class="px-2 py-1 border-b border-[var(--card-border)] text-[var(--muted-foreground)]">${idx}</td>${tds}</tr>`;
+          const tds = cols.map(c => `<td>${escapeHtml(pyStr(r.get(c, '')))}</td>`).join('');
+          return `<tr><td class="soft">${idx}</td>${tds}</tr>`;
         }).join('');
         tableNameEl.textContent = `${candidateTable.name} (${candidateTable.rows.length} rows)`;
         tableContentEl.innerHTML = `
-          <table class="w-full text-xs font-mono border-collapse">
-            <thead><tr><th class="px-2 py-1 border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">#</th>${ths}</tr></thead>
+          <table>
+            <thead><tr><th></th>${ths}</tr></thead>
             <tbody>${trs}</tbody>
           </table>
         `;
@@ -2516,19 +2518,16 @@ print("Revenue by City:", city_totals)`,
       }
 
       if (userEntries.length === 0) {
-        container.innerHTML = `<div class="text-[var(--muted-foreground)] font-sans text-xs">No user variables defined yet.</div>`;
+        container.innerHTML = `<p class="soft">Your script made no variables.</p>`;
         return;
       }
 
       container.innerHTML = userEntries.map(([name, val]) => {
         const tName = pyTypeName(val);
         return `
-          <div class="p-2 rounded bg-[var(--sidebar)] border border-[var(--card-border)] flex flex-col gap-0.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-[var(--primary)]">${escapeHtml(name)}</span>
-              <span class="px-1.5 py-0.2 rounded text-[11px] bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${escapeHtml(tName)}</span>
-            </div>
-            <div class="text-[var(--foreground)] break-all">${escapeHtml(pyRepr(val, true))}</div>
+          <div class="var">
+            <div><strong>${escapeHtml(name)}</strong><span class="soft">${escapeHtml(tName)}</span></div>
+            <p>${escapeHtml(pyRepr(val, true))}</p>
           </div>
         `;
       }).join('');
@@ -2547,7 +2546,8 @@ print("Revenue by City:", city_totals)`,
         lineBuf += text + end;
       });
 
-      appendConsole(`<span class="text-[var(--muted-foreground)]">$ python ${escapeHtml(mod.filename)}</span>`);
+      if (!isDesktop.matches || document.getElementById('console-win').classList.contains('away')) openWindow('console-win');
+      appendConsole(`<span class="soft">$ python ${escapeHtml(mod.filename)}</span>`);
 
       try {
         stepCounter = 0;
@@ -2559,7 +2559,7 @@ print("Revenue by City:", city_totals)`,
         if (lineBuf.length > 0) {
           appendConsole(escapeHtml(lineBuf));
         } else {
-          appendConsole(`<span class="text-[var(--muted-foreground)]">(script finished with no printed output)</span>`);
+          appendConsole(`<span class="soft">(script finished with no printed output)</span>`);
         }
 
         state.env = env;
@@ -2573,7 +2573,7 @@ print("Revenue by City:", city_totals)`,
           document.getElementById('progress-badge').textContent = `${state.completedModules.size} / ${MODULES.length}`;
           if (firstTime) {
             appendConsole(
-              `<span class="inline-block mt-1 px-2 py-1 rounded bg-[var(--sidebar)] border border-[var(--primary)] text-[var(--success)] font-sans font-semibold text-xs">✅ Completed ${escapeHtml(mod.title)}!${mod.id === 7 ? ' 🎉 Stage 2 Complete — You are ready for Stage 3: Pandas!' : ''}</span>`
+              `<span class="good">✓ Lesson done: ${escapeHtml(mod.title)}${state.completedModules.size === MODULES.length ? ' (the last one). You are ready for Pandas.' : ''}</span>`, true
             );
           }
           renderModules();
@@ -2581,19 +2581,19 @@ print("Revenue by City:", city_totals)`,
       } catch (err) {
         if (err instanceof PyError) {
           const loc = err.line ? ` (line ${err.line})` : '';
-          appendConsole(`<span class="text-[var(--error)] font-semibold">${escapeHtml(err.pyType)}${loc}: ${escapeHtml(err.message)}</span>`);
+          appendConsole(`<span class="err">${escapeHtml(err.pyType)}${loc}: ${escapeHtml(err.message)}</span>`);
           if (err.tip) {
-            appendConsole(`<span class="inline-block px-1.5 py-0.5 rounded bg-[var(--sidebar)] border border-[var(--card-border)] text-[var(--primary)] font-sans text-xs">💡 Tutor Tip: ${escapeHtml(err.tip)}</span>`);
+            appendConsole(`<span class="tip">Tip: ${escapeHtml(err.tip)}</span>`, true);
           }
         } else {
-          appendConsole(`<span class="text-[var(--error)]">RuntimeError: ${escapeHtml(err.message)}</span>`);
+          appendConsole(`<span class="err">RuntimeError: ${escapeHtml(err.message)}</span>`);
         }
       }
     }
 
     function evalReplLine(rawLine) {
       const trimmed = rawLine.trim();
-      appendConsole(`<span class="text-[var(--success)] font-bold">&gt;&gt;&gt;</span> <span class="font-semibold">${escapeHtml(trimmed)}</span>`);
+      appendConsole(`<span class="good">&gt;&gt;&gt;</span> ${escapeHtml(trimmed)}`);
       if (!trimmed) return;
 
       state.replHistory.push(trimmed);
@@ -2630,7 +2630,7 @@ print("Revenue by City:", city_totals)`,
           appendConsole(escapeHtml(printed.endsWith('\n') ? printed.slice(0, -1) : printed));
         }
         if (lastVal !== null && lastVal !== undefined) {
-          appendConsole(`<span class="text-[var(--code-foreground)]">${escapeHtml(pyRepr(lastVal, true))}</span>`);
+          appendConsole(`<span class="value">${escapeHtml(pyRepr(lastVal, true))}</span>`);
         }
         renderMemoryInspector();
         renderDatasetFiles();
@@ -2639,15 +2639,15 @@ print("Revenue by City:", city_totals)`,
         if (!state.completedModules.has(mod.id) && mod.verify(state.env, printed)) {
           state.completedModules.add(mod.id);
           document.getElementById('progress-badge').textContent = `${state.completedModules.size} / ${MODULES.length}`;
-          appendConsole(`<span class="text-[var(--success)] font-sans font-semibold text-xs">✅ Completed ${escapeHtml(mod.title)} via REPL!</span>`);
+          appendConsole(`<span class="good">✓ Lesson done: ${escapeHtml(mod.title)}</span>`, true);
           renderModules();
         }
       } catch (err) {
         if (err instanceof PyError) {
-          appendConsole(`<span class="text-[var(--error)] font-semibold">${escapeHtml(err.pyType)}: ${escapeHtml(err.message)}</span>`);
-          if (err.tip) appendConsole(`<span class="text-[var(--primary)] font-sans text-xs">💡 ${escapeHtml(err.tip)}</span>`);
+          appendConsole(`<span class="err">${escapeHtml(err.pyType)}: ${escapeHtml(err.message)}</span>`);
+          if (err.tip) appendConsole(`<span class="tip">Tip: ${escapeHtml(err.tip)}</span>`, true);
         } else {
-          appendConsole(`<span class="text-[var(--error)]">${escapeHtml(err.message)}</span>`);
+          appendConsole(`<span class="err">${escapeHtml(err.message)}</span>`);
         }
       }
     }
@@ -2674,18 +2674,22 @@ print("Revenue by City:", city_totals)`,
         const active = m.id === state.activeModule;
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = `px-2.5 py-1 rounded-md text-xs font-semibold border transition ${
-          active
-            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
-            : done
-            ? 'bg-[var(--sidebar)] text-[var(--success)] border-[var(--card-border)]'
-            : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)]'
-        }`;
-        b.textContent = `${done ? '✓ ' : ''}P${m.id + 1}`;
+        b.className = active ? 'now' : done ? 'done' : '';
+        if (active) b.setAttribute('aria-current', 'step');
+        b.textContent = done && !active ? '✓' : m.id + 1;
+        b.setAttribute('aria-label', `Lesson ${m.id + 1}: ${m.title}${done ? ', done' : ''}`);
         b.title = `Alt+${m.id + 1}: ${m.title}`;
         b.addEventListener('click', () => selectModule(m.id));
         pillsEl.appendChild(b);
       });
+      document.getElementById('menu-lessons').replaceChildren(...MODULES.map(m => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        if (m.id === state.activeModule) b.setAttribute('aria-current', 'true');
+        b.innerHTML = `<span>${state.completedModules.has(m.id) ? '✓ ' : ''}${escapeHtml(m.title)}</span><kbd>Alt+${m.id + 1}</kbd>`;
+        b.addEventListener('click', () => selectModule(m.id));
+        return b;
+      }));
 
       document.getElementById('prev-module').disabled = state.activeModule === 0;
       document.getElementById('next-module').disabled = state.activeModule === MODULES.length - 1;
@@ -2693,16 +2697,12 @@ print("Revenue by City:", city_totals)`,
       const mod = MODULES[state.activeModule];
       const done = state.completedModules.has(mod.id);
       document.getElementById('module-body').innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <h3 class="text-sm font-bold">${escapeHtml(mod.title)}</h3>
-          <span class="px-2 py-0.5 rounded text-xs font-semibold shrink-0 ${done ? 'bg-[var(--sidebar)] text-[var(--success)]' : 'bg-[var(--sidebar)] text-[var(--warning)]'}">
-            ${done ? 'Completed' : 'In Progress'}
-          </span>
-        </div>
-        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(mod.why)}</p>
-        <div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] text-xs space-y-1">
-          <div><strong>🎯 Goal:</strong> ${escapeHtml(mod.goal)}</div>
-          <div class="text-[var(--muted-foreground)]">Press <kbd class="px-1 rounded bg-[var(--card)] border border-[var(--card-border)] font-mono">Ctrl+Enter</kbd> to run <code class="font-mono">${escapeHtml(mod.filename)}</code>, then test variables live in the <code class="font-mono">&gt;&gt;&gt;</code> REPL!</div>
+        <h3>${escapeHtml(mod.title)}</h3>
+        <p class="state ${done ? 'done' : ''}">${done ? '✓ Done' : 'Not done yet'}</p>
+        <p>${escapeHtml(mod.why)}</p>
+        <div class="goal">
+          <p><strong>Goal:</strong> ${escapeHtml(mod.goal)}</p>
+          <p class="soft">Press <kbd>Ctrl+Enter</kbd> to run <code>${escapeHtml(mod.filename)}</code>, then try its variables at the <code>&gt;&gt;&gt;</code> prompt.</p>
         </div>
       `;
     }
@@ -2715,21 +2715,10 @@ print("Revenue by City:", city_totals)`,
     let nvimPending = '';
 
     function syncNvimUI() {
-      nvimBtn.textContent = `NVIM Keys: ${state.nvimEnabled ? 'ON' : 'OFF'} (Alt+V)`;
-      nvimBtn.className = state.nvimEnabled
-        ? 'px-2.5 py-1 rounded border border-[var(--success)] bg-[var(--sidebar)] text-[var(--success)] text-xs font-mono font-bold transition'
-        : 'px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono transition';
-      if (state.nvimEnabled) {
-        nvimBadge.classList.remove('hidden');
-        nvimBadge.textContent = state.nvimMode;
-        nvimBadge.className = state.nvimMode === 'INSERT'
-          ? 'px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--success)] text-[var(--primary-foreground)]'
-          : 'px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)]';
-      } else {
-        nvimBadge.classList.add('hidden');
-        nvimExBar.classList.add('hidden');
-        nvimExBar.classList.remove('flex');
-      }
+      nvimBtn.setAttribute('aria-pressed', state.nvimEnabled);
+      nvimBadge.textContent = state.nvimMode;
+      nvimBadge.className = state.nvimEnabled ? state.nvimMode : 'hidden';
+      if (!state.nvimEnabled) nvimExBar.classList.add('hidden');
     }
 
     function toggleNvimMode() {
@@ -2764,13 +2753,6 @@ print("Revenue by City:", city_totals)`,
     }
 
     editorEl.addEventListener('keydown', (e) => {
-      // Run script on Ctrl+Enter or Cmd+Enter
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        runPythonScript();
-        return;
-      }
-
       // Tab inserts 4 spaces in Python editor
       if (e.key === 'Tab' && (!state.nvimEnabled || state.nvimMode === 'INSERT')) {
         e.preventDefault();
@@ -2849,7 +2831,6 @@ print("Revenue by City:", city_totals)`,
         }
       } else if (e.key === ':') {
         nvimExBar.classList.remove('hidden');
-        nvimExBar.classList.add('flex');
         nvimExInput.value = '';
         nvimExInput.focus();
       }
@@ -2859,13 +2840,11 @@ print("Revenue by City:", city_totals)`,
       if (e.key === 'Escape') {
         e.preventDefault();
         nvimExBar.classList.add('hidden');
-        nvimExBar.classList.remove('flex');
         editorEl.focus();
       } else if (e.key === 'Enter') {
         e.preventDefault();
         const cmd = nvimExInput.value.trim();
         nvimExBar.classList.add('hidden');
-        nvimExBar.classList.remove('flex');
         if (cmd === 'w' || cmd === 'wq' || cmd === 'run') {
           runPythonScript();
         }
@@ -2900,7 +2879,7 @@ print("Revenue by City:", city_totals)`,
       }
     });
 
-    consoleEl.addEventListener('click', () => {
+    scrollEl.addEventListener('click', () => {
       if (window.getSelection().toString().length === 0) replInputEl.focus();
     });
 
@@ -2910,12 +2889,14 @@ print("Revenue by City:", city_totals)`,
       editorEl.value = MODULES[state.activeModule].solution;
       state.drafts[state.activeModule] = editorEl.value;
       updateGutter();
+      editorEl.setSelectionRange(0, 0);
       editorEl.focus();
     });
     document.getElementById('btn-reset-lesson').addEventListener('click', () => {
       editorEl.value = MODULES[state.activeModule].starter;
       state.drafts[state.activeModule] = editorEl.value;
       updateGutter();
+      editorEl.setSelectionRange(0, 0);
       editorEl.focus();
     });
     document.getElementById('btn-clear-console').addEventListener('click', () => {
@@ -2923,10 +2904,6 @@ print("Revenue by City:", city_totals)`,
     });
     document.getElementById('prev-module').addEventListener('click', () => selectModule(state.activeModule - 1));
     document.getElementById('next-module').addEventListener('click', () => selectModule(state.activeModule + 1));
-
-    const cheatPanel = document.getElementById('cheatsheet-panel');
-    document.getElementById('btn-toggle-cheatsheet').addEventListener('click', () => cheatPanel.classList.toggle('hidden'));
-    document.getElementById('btn-close-cheatsheet').addEventListener('click', () => cheatPanel.classList.add('hidden'));
 
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -2949,21 +2926,125 @@ print("Revenue by City:", city_totals)`,
         toggleNvimMode();
       } else if (e.key.toLowerCase() === 'r') {
         e.preventDefault();
+        openWindow('console-win');
         replInputEl.focus();
       } else if (e.key.toLowerCase() === 'e') {
         e.preventDefault();
+        openWindow('editor-win');
         editorEl.focus();
       }
     });
 
-    // Boot
-    appendConsole(
-`<span class="font-bold text-[var(--primary)]">Python 3.12.7 Foundation Lab Ready!</span>
-• Edit code above and press <code class="font-bold">Ctrl+Enter</code> (or click <strong>▶ Run Script</strong>) to run and inspect variables in memory.
-• Use the <code class="font-bold text-[var(--success)]">&gt;&gt;&gt;</code> REPL below to test expressions live, or press <code class="font-bold">Alt+V</code> to practice with Neovim keys!`
-    );
+    // =========================================================================
+    // 6. DESKTOP: WINDOWS, MENUS, DOCK & CLOCK
+    // =========================================================================
+    const wins = [...document.querySelectorAll('.win')];
+    const dockBtns = [...document.querySelectorAll('#dock [data-win]')];
+    const isDesktop = matchMedia('(min-width: 1024px) and (min-height: 620px)');
+    let topZ = 10;
+
+    function syncDock() {
+      dockBtns.forEach(b => b.classList.toggle('open', !document.getElementById(b.dataset.win).classList.contains('away')));
+    }
+
+    function openWindow(id) {
+      const win = document.getElementById(id);
+      win.classList.remove('away');
+      wins.forEach(w => w.classList.toggle('front', w === win));
+      win.style.zIndex = ++topZ;
+      if (!isDesktop.matches) win.scrollIntoView({ block: 'nearest' });
+      syncDock();
+    }
+
+    function hideWindow(id) {
+      document.getElementById(id).classList.add('away');
+      syncDock();
+    }
+
+    function resetWindow(win) {
+      win.classList.remove('zoomed');
+      win.removeAttribute('style');
+    }
+
+    wins.forEach(win => {
+      const name = win.getAttribute('aria-label');
+      const light = (label, fill, path) => `<button type="button" aria-label="${label} ${name}" title="${label}"><svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="${fill}" stroke="rgba(0,0,0,0.2)"/><path fill="none" stroke="#3b1d00" stroke-width="1.3" d="${path}"/></svg></button>`;
+      const lights = win.querySelector('.lights');
+      lights.innerHTML = light('Close', '#ff5f57', 'm4 4 5 5M9 4 4 9') + light('Minimise', '#febc2e', 'M3.500 6.500h6') + light('Zoom', '#28c840', 'M6.500 3.500v6M3.500 6.500h6');
+      const [close, minimise, zoom] = lights.children;
+      close.addEventListener('click', () => hideWindow(win.id));
+      minimise.addEventListener('click', () => hideWindow(win.id));
+      zoom.addEventListener('click', () => win.classList.toggle('zoomed'));
+
+      win.addEventListener('pointerdown', () => { if (isDesktop.matches) openWindow(win.id); });
+
+      const bar = win.querySelector('.bar');
+      bar.addEventListener('dblclick', e => { if (!e.target.closest('button') && isDesktop.matches) win.classList.toggle('zoomed'); });
+      bar.addEventListener('pointerdown', e => {
+        if (!isDesktop.matches || e.button !== 0 || e.target.closest('button') || win.classList.contains('zoomed')) return;
+        const box = win.getBoundingClientRect(), dx = e.clientX - box.left, dy = e.clientY - box.top;
+        const move = ev => {
+          // Keep part of the title bar on screen so that the window can always be dragged back.
+          const x = Math.min(innerWidth - 90, Math.max(90 - box.width, ev.clientX - dx));
+          const y = Math.min(innerHeight - 130, Math.max(30, ev.clientY - dy));
+          Object.assign(win.style, { left: x + 'px', top: y - 30 + 'px', width: box.width + 'px', height: box.height + 'px', right: 'auto', bottom: 'auto', margin: 0, transition: 'none' });
+        };
+        const stop = () => {
+          win.style.transition = '';
+          bar.removeEventListener('pointermove', move);
+          bar.removeEventListener('pointerup', stop);
+          bar.removeEventListener('pointercancel', stop);
+        };
+        bar.setPointerCapture(e.pointerId);
+        bar.addEventListener('pointermove', move);
+        bar.addEventListener('pointerup', stop);
+        bar.addEventListener('pointercancel', stop);
+      });
+    });
+
+    dockBtns.forEach(b => b.addEventListener('click', () => {
+      openWindow(b.dataset.win);
+      if (b.dataset.win === 'editor-win') editorEl.focus();
+      if (b.dataset.win === 'console-win') replInputEl.focus();
+    }));
+    document.getElementById('btn-tidy').addEventListener('click', () => {
+      wins.forEach(resetWindow);
+      ['lessons-win', 'vars-win', 'console-win', 'editor-win'].forEach(openWindow);
+      hideWindow('cheatsheet-panel');
+    });
+    addEventListener('resize', () => {
+      wins.forEach(resetWindow);
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+    });
+
+    document.getElementById('btn-toggle-cheatsheet').addEventListener('click', () => openWindow('cheatsheet-panel'));
+    document.getElementById('btn-toggle-keys').addEventListener('click', () => {
+      openWindow('cheatsheet-panel');
+      document.getElementById('keys').scrollIntoView({ block: 'nearest' });
+    });
+    document.getElementById('btn-close-cheatsheet').addEventListener('click', () => hideWindow('cheatsheet-panel'));
+
+    const menus = [...document.querySelectorAll('.menu')];
+    const closeMenus = () => menus.forEach(m => { m.open = false; });
+    document.addEventListener('click', e => { if (!e.target.closest('.menu summary')) closeMenus(); });
+    document.addEventListener('keydown', e => {
+      const open = menus.find(m => m.open);
+      if (e.key === 'Escape' && open) { closeMenus(); open.querySelector('summary').focus(); }
+    });
+    menus.forEach(m => m.addEventListener('pointerenter', () => { if (menus.some(o => o.open)) { closeMenus(); m.open = true; } }));
+
+    function tick() {
+      document.getElementById('clock').textContent = new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(/,/g, '');
+    }
+    tick();
+    setInterval(tick, 10000);
+
+    appendConsole(`<span class="soft">Press Run, or Ctrl+Enter in the editor, and the output appears here. The &gt;&gt;&gt; prompt runs one line at a time and remembers the variables from your last run.</span>`, true);
     renderDatasetFiles();
+    editorEl.value = state.drafts[0]; // selectModule saves the editor into the draft first
     selectModule(0);
+    syncDock();
+    if (isDesktop.matches) editorEl.focus();
   </script>
 </body>
 </html>
