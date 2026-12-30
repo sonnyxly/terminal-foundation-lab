@@ -2930,11 +2930,26 @@ print("Revenue by City:", city_totals)`,
     }
 
     editorEl.addEventListener('keydown', (e) => {
-      // Tab inserts 4 spaces in Python editor
+      // Tab inserts 4 spaces in Python editor; Shift+Tab removes up to 4 from each selected line
       if (e.key === 'Tab' && (!state.nvimEnabled || state.nvimMode === 'INSERT')) {
         e.preventDefault();
         const start = editorEl.selectionStart;
         const end = editorEl.selectionEnd;
+        if (e.shiftKey) {
+          let pos = 0, newStart = start, newEnd = end;
+          editorEl.value = editorEl.value.split('\n').map(line => {
+            const lineStart = pos;
+            pos += line.length + 1;
+            if (pos <= start || (lineStart >= end && lineStart > start)) return line;
+            const cut = line.match(/^ {0,4}/)[0].length;
+            newStart -= Math.min(cut, Math.max(0, start - lineStart));
+            newEnd -= Math.min(cut, end - lineStart);
+            return line.slice(cut);
+          }).join('\n');
+          editorEl.setSelectionRange(newStart, newEnd);
+          state.drafts[state.activeModule] = editorEl.value;
+          return;
+        }
         editorEl.value = editorEl.value.slice(0, start) + '    ' + editorEl.value.slice(end);
         editorEl.setSelectionRange(start + 4, start + 4);
         state.drafts[state.activeModule] = editorEl.value;
